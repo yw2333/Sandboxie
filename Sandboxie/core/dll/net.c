@@ -1882,9 +1882,10 @@ _FX void WSA_InitNetFwRules()
             continue;
         }
 
-		NetFw_ParseRule(rule, value);
-
-        NetFw_AddRule(&WSA_FwList, rule);
+		if (NetFw_ParseRule(rule, value))
+			NetFw_AddRule(&WSA_FwList, rule);
+		else
+			NetFw_FreeRule(rule);
     }
 }
 
@@ -1892,8 +1893,6 @@ _FX void WSA_InitNetFwRules()
 //---------------------------------------------------------------------------
 // WSA_ParseNetProxy
 //---------------------------------------------------------------------------
-
-void NetFw_RuleAddIpRange(rbtree_t* tree, IP_ADDRESS* IpBegin, IP_ADDRESS* IpEnd, POOL* pool);
 
 const WCHAR* wcsnchr(const WCHAR* str, size_t max, WCHAR ch);
 
@@ -1974,46 +1973,44 @@ BOOLEAN WSA_ParseNetProxy(NETPROXY_RULE* proxy, const WCHAR* found_value)
     // NetworkUseProxy=explorer.exe,Address=198.98.55.77;Port=40000;Auth=No;Login=l2sxbnjqR5JJAAoCnA;Password=12OxyLTW9nma5HbNjC
     // NetworkUseProxy=*,Address=abcd:0123:ffff:1d5c;Port=24;Auth=No
 
-    WCHAR* addr_value;
+    const WCHAR* addr_value;
     ULONG addr_len;
-    if (SbieDll_FindTagValuePtr(found_value, L"Address", &addr_value, &addr_len, L'=', L';')) {
-        addr_value[addr_len] = L'\0';
-        if (_inet_aton(addr_value, &proxy->WSA_ProxyAddr.sin_addr) == 1) {
-            proxy->WSA_ProxyAddr.sin_family = AF_INET;
-        }
-        else if (_inet_pton(AF_INET6, addr_value, &proxy->WSA_ProxyAddr6.sin6_addr) == 1) {
-            proxy->WSA_ProxyAddr6.sin6_family = AF_INET6;
-        } 
-        else { // host name?
-        
-            ADDRINFOW hints = { 0 };
-            hints.ai_family = AF_UNSPEC;       // Allow IPv4 or IPv6
-            hints.ai_socktype = SOCK_STREAM;   // TCP
-            hints.ai_protocol = IPPROTO_TCP;
-
-            ADDRINFOW* res = NULL;
-            int ret = __sys_GetAddrInfoW(addr_value, NULL, &hints, &res);
-            if (ret == SOCKS_SUCCESS) {
-
-                for (ADDRINFOW* ptr = res; ptr != NULL; ptr = ptr->ai_next) {
-                    if (ptr->ai_family == AF_INET && proxy->WSA_ProxyAddr.sin_family == 0) {
-                        memcpy(&proxy->WSA_ProxyAddr, ptr->ai_addr, sizeof(SOCKADDR_IN));
-                    }
-                    else if (ptr->ai_family == AF_INET6 && proxy->WSA_ProxyAddr6.sin6_family == 0) {
-                        memcpy(&proxy->WSA_ProxyAddr6, ptr->ai_addr, sizeof(SOCKADDR_IN6_LH));
-                    }
-                }
-
-                __sys_FreeAddrInfoW(res);
-            }
-
-            if(proxy->WSA_ProxyAddr.sin_family != AF_INET && proxy->WSA_ProxyAddr6.sin6_family != AF_INET6)
-                return FALSE; // no ip found
-        }
-        addr_value[addr_len] = L';';
-    } 
-    else
+    WCHAR address[256];
+    if (!SbieDll_FindTagValuePtr(found_value, L"Address", &addr_value, &addr_len, L'=', L';') ||
+            addr_len == 0 || addr_len >= ARRAYSIZE(address))
         return FALSE;
+
+    wmemcpy(address, addr_value, addr_len);
+    address[addr_len] = L'\0';
+    if (_inet_aton(address, &proxy->WSA_ProxyAddr.sin_addr) == 1) {
+        proxy->WSA_ProxyAddr.sin_family = AF_INET;
+    }
+    else if (_inet_pton(AF_INET6, address, &proxy->WSA_ProxyAddr6.sin6_addr) == 1) {
+        proxy->WSA_ProxyAddr6.sin6_family = AF_INET6;
+    }
+    else {
+        ADDRINFOW hints = { 0 };
+        hints.ai_family = AF_UNSPEC;
+        hints.ai_socktype = SOCK_STREAM;
+        hints.ai_protocol = IPPROTO_TCP;
+
+        ADDRINFOW* res = NULL;
+        if (__sys_GetAddrInfoW(address, NULL, &hints, &res) != 0)
+            return FALSE;
+
+        for (const ADDRINFOW* ptr = res; ptr != NULL; ptr = ptr->ai_next) {
+            if (ptr->ai_family == AF_INET && proxy->WSA_ProxyAddr.sin_family == 0) {
+                memcpy(&proxy->WSA_ProxyAddr, ptr->ai_addr, sizeof(SOCKADDR_IN));
+            }
+            else if (ptr->ai_family == AF_INET6 && proxy->WSA_ProxyAddr6.sin6_family == 0) {
+                memcpy(&proxy->WSA_ProxyAddr6, ptr->ai_addr, sizeof(SOCKADDR_IN6_LH));
+            }
+        }
+        __sys_FreeAddrInfoW(res);
+
+        if (proxy->WSA_ProxyAddr.sin_family != AF_INET && proxy->WSA_ProxyAddr6.sin6_family != AF_INET6)
+            return FALSE;
+    }
 
     WCHAR* port_value;
     ULONG port_len;
@@ -2031,34 +2028,8 @@ BOOLEAN WSA_ParseNetProxy(NETPROXY_RULE* proxy, const WCHAR* found_value)
 
     const WCHAR* ip_value;
     ULONG ip_len;
-    if (SbieDll_FindTagValuePtr(found_value, L"Bypass", &ip_value, &ip_len, L'=', L';')) {
-
-        for (const WCHAR* ip_end = ip_value + ip_len; ip_value < ip_end;) {
-            const WCHAR* ip_str1;
-            ULONG ip_len1;
-            ip_value = SbieDll_GetTagValue(ip_value, ip_end, &ip_str1, &ip_len1, L',');
-
-            const WCHAR* ip_str2 = wcsnchr(ip_str1, ip_len1, L'-');
-            if (ip_str2) {
-                ip_len1 = (ULONG)(ip_str2 - ip_str1);
-                ip_str2++; // skip dash
-                ULONG ip_len2 = (ULONG)(ip_value - ip_str2);
-
-                IP_ADDRESS ip1;
-                _inet_xton(ip_str1, ip_len1, &ip1, NULL);
-                IP_ADDRESS ip2;
-                _inet_xton(ip_str2, ip_len2, &ip2, NULL);
-
-                NetFw_RuleAddIpRange(&proxy->ip_map, &ip1, &ip2, Dll_Pool);
-            }
-            else
-            {
-                IP_ADDRESS ip;
-                _inet_xton(ip_str1, ip_len1, &ip, NULL);
-                NetFw_RuleAddIpRange(&proxy->ip_map, &ip, &ip, Dll_Pool);
-            }
-        }
-    }
+    if (SbieDll_FindTagValuePtr(found_value, L"Bypass", &ip_value, &ip_len, L'=', L';'))
+        NetFw_AddIpList(&proxy->ip_map, ip_value, ip_len, Dll_Pool);
 
     WCHAR* auth_value;
     ULONG auth_len;

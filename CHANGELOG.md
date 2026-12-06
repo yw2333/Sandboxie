@@ -16,6 +16,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 - made log auto-scroll resume indicators compact, with labels shown on hover or keyboard focus; set `Options/CompactAutoScrollButton=false` to keep labels visible
 
 ### Fixed
+- fixed proxy hostnames being misread as IPv6 literals and invalid addresses being added to firewall rules or proxy bypass lists
 - fixed incorrect pending-change highlighting and Apply behavior for AI Integration settings
 - fixed INI editor correction suggestions for case-insensitive subsequence matches
 

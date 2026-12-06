@@ -406,7 +406,7 @@ void CTestProxyDialog::OnTestSettingsSave()
 void CTestProxyDialog::RestoreDefaults()
 {
 	m_TestTimeout = 5 * 1000; // 5000ms
-	m_TestHost = QString("www.google.com");
+	m_TestHost = QString("my.ip.cn");
 	m_TestPort = 80;
 	m_TestPingCount = 4;
 

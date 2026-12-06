@@ -4,6 +4,7 @@
 #include "common/rbtree.h"
 #include "common/my_wsa.h"
 #include "common/str_util.h"
+#include <ip2string.h>
 
 struct _NETFW_RULE 
 {
@@ -486,20 +487,51 @@ const WCHAR* wcsnchr(const WCHAR* str, size_t max, WCHAR ch)
     return NULL;
 }
 
-int _inet_pton(int af, const wchar_t* src, void* dst);
-
 int _inet_xton(const WCHAR* src, ULONG src_len, IP_ADDRESS *dst, USHORT *type)
 {
-	WCHAR tmp[46 + 1]; // INET6_ADDRSTRLEN 
-	if (src_len > ARRAYSIZE(tmp) - 1) src_len = ARRAYSIZE(tmp) - 1;
+	WCHAR tmp[46]; // INET6_ADDRSTRLEN
+	while (src_len && (*src == L' ' || *src == L'\t')) {
+		++src;
+		--src_len;
+	}
+	while (src_len && (src[src_len - 1] == L' ' || src[src_len - 1] == L'\t'))
+		--src_len;
+	if (src_len == 0 || src_len >= ARRAYSIZE(tmp))
+		return 0;
+
 	wmemcpy(tmp, src, src_len);
 	tmp[src_len] = L'\0';
-	
+	if (wcslen(tmp) != src_len)
+		return 0;
+
 	USHORT af = wcschr(tmp, L':') != NULL ? AF_INET6 : AF_INET;
-	//dst->Type = af
-    int ret = _inet_pton(af, tmp, dst->Data);
-	if (type) *type = af;
-    return ret;
+	int ret = _inet_pton(af, tmp, dst->Data);
+	if (ret == 1 && type)
+		*type = af;
+	return ret;
+}
+
+void NetFw_AddIpList(rbtree_t* tree, const WCHAR* value, ULONG len, POOL* pool)
+{
+    const WCHAR* end = value + len;
+    while (value < end) {
+        const WCHAR* token;
+        ULONG token_len;
+        value = SbieDll_GetTagValue(value, end, &token, &token_len, L',');
+        if (!token)
+            break;
+
+        const WCHAR* dash = wcsnchr(token, token_len, L'-');
+        IP_ADDRESS first;
+        if (_inet_xton(token, dash ? (ULONG)(dash - token) : token_len, &first, NULL) != 1)
+            continue;
+
+        IP_ADDRESS last = first;
+        if (dash && _inet_xton(dash + 1, (ULONG)(token + token_len - (dash + 1)), &last, NULL) != 1)
+            continue;
+
+        NetFw_RuleAddIpRange(tree, &first, &last, pool);
+    }
 }
 
 int _wntoi(const WCHAR* str, ULONG max)
@@ -551,34 +583,10 @@ BOOLEAN NetFw_ParseRule(NETFW_RULE* rule, const WCHAR* found_value)
 
     const WCHAR* ip_value;
     ULONG ip_len;
-    if (SbieDll_FindTagValuePtr(tag_list, L"Address", &ip_value, &ip_len, L'=', L';')) {
-        for (const WCHAR* ip_end = ip_value + ip_len; ip_value < ip_end;) {
-            const WCHAR* ip_str1;
-            ULONG ip_len1;
-            ip_value = SbieDll_GetTagValue(ip_value, ip_end, &ip_str1, &ip_len1, L',');
-            if (! ip_str1)
-                break;
-
-            const WCHAR* ip_str2 = wcsnchr(ip_str1, ip_len1, L'-');
-            if (ip_str2) {
-                ip_len1 = (ULONG)(ip_str2 - ip_str1);
-                ip_str2++; // skip dash
-                ULONG ip_len2 = (ULONG)(ip_value - ip_str2);
-
-                IP_ADDRESS ip1;
-                _inet_xton(ip_str1, ip_len1, &ip1, NULL);
-                IP_ADDRESS ip2;
-                _inet_xton(ip_str2, ip_len2, &ip2, NULL);
-
-                NetFw_RuleAddIpRange(&rule->ip_map, &ip1, &ip2, rule->pool);
-            }
-            else
-            {
-                IP_ADDRESS ip;
-                _inet_xton(ip_str1, ip_len1, &ip, NULL);
-                NetFw_RuleAddIpRange(&rule->ip_map, &ip, &ip, rule->pool);
-            }
-        }
+    if (SbieDll_FindTagValuePtr(tag_list, L"Address", &ip_value, &ip_len, L'=', L';') && ip_len) {
+        NetFw_AddIpList(&rule->ip_map, ip_value, ip_len, rule->pool);
+        if (!rule->ip_map.count)
+            return FALSE;
     }
 
     WCHAR* prot_value;
@@ -619,15 +627,6 @@ BOOLEAN is_inet(const struct sockaddr* name)
 }
 
 
-
-#include <inaddr.h>
-#include <in6addr.h>
-
-static int isdigit_(int c) { return (c >= '0' && c <= '9'); }
-static int isxdigit_(int c) { return (isdigit_(c) || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f')); }
-#undef isascii
-static int isascii(int iChar) { return((iChar <= 127) && (iChar >= 0)); }
-static int isalnum_(int c) { return (isdigit_(c) || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')); }
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -693,11 +692,13 @@ int _inet_aton(const wchar_t *from, struct in_addr *in)
 		if(x != (unsigned char)x || p == from)
 			return 0;       /* parse error */
 		to[i] = (unsigned char)x;
-		if(*p == L'.')
+		if(*p == L'.' && p[1] != L'\0')
 			p++;
 		else if(*p != 0)
 			return 0;       /* parse error */
 	}
+	if (*from)
+		return 0;
 
 	switch(CLASS(to)){
 	case 0: /* class A - 1 byte net */
@@ -721,73 +722,29 @@ int _inet_aton(const wchar_t *from, struct in_addr *in)
 	return 1;
 }
 
-static int ipcharok(int c)
-{
-	return c == ':' || isascii(c) && isxdigit_(c);
-}
-
-static int delimchar(int c)
-{
-	if(c == '\0')
-		return 1;
-	if(c == ':' || isascii(c) && isalnum_(c))
-		return 0;
-	return 1;
-}
-
 int _inet_pton(int af, const wchar_t *src, void *dst) // ip is always in network order !!!
 {
-	int i, ellipsis = 0;
-	unsigned char *to;
-	unsigned long x;
-	const wchar_t *p, *op;
-
 	if (af == AF_INET) {
 		struct in_addr temp;
-		int ret = _inet_aton(src, &temp);
+		if (_inet_aton(src, &temp) != 1)
+			return 0;
 		// IPv4-mapped IPv6 addresses, eg. ::FFFF:192.168.0.1
 		ULONG* Data32 = (ULONG*)dst;
         Data32[0] = 0;
         Data32[1] = 0;
         Data32[2] = 0xFFFF0000;
 		Data32[3] = temp.S_un.S_addr;
-		return ret;
-		//return _inet_aton(src, dst);
+		return 1;
 	}
 
-	if(af != AF_INET6){
-		//errno = EAFNOSUPPORT;
+	if (af != AF_INET6)
 		return -1;
-	}
 
-	to = ((struct in6_addr*)dst)->s6_addr;
-	memset(to, 0, 16);
+	struct in6_addr temp;
+	PCWSTR end;
+	if (!NT_SUCCESS(RtlIpv6StringToAddressW(src, &end, &temp)) || *end != L'\0')
+		return 0;
 
-	p = src;
-	for(i = 0; i < 16 && ipcharok(*p); i+=2){
-		op = p;
-		x = wcstoul(p, (wchar_t**)&p, 16);
-
-		if(x != (unsigned short)x || *p != L':' && !delimchar(*p))
-			return 0;                       /* parse error */
-
-		to[i] = (unsigned char)(x>>8);
-		to[i+1] = (unsigned char)x;
-		if(*p == L':'){
-			if(*++p == L':'){        /* :: is elided zero short(s) */
-				if (ellipsis)
-					return 0;       /* second :: */
-				ellipsis = i+2;
-				p++;
-			}
-		} else if (p == op)             /* strtoul made no progress? */
-			break;
-	}
-	if (p == src || !delimchar(*p))
-		return 0;                               /* parse error */
-	if(i < 16){
-		memmove(&to[ellipsis+16-i], &to[ellipsis], i-ellipsis);
-		memset(&to[ellipsis], 0, 16-i);
-	}
+	memcpy(dst, &temp, sizeof(temp));
 	return 1;
 }

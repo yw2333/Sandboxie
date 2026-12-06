@@ -646,9 +646,10 @@ BOOLEAN WFP_LoadRules(LIST* NetFwRules, PROCESS* proc)
 			return FALSE;
         }
 
-		NetFw_ParseRule(rule, found_value);
-
-		NetFw_AddRule(NetFwRules, rule);
+		if (NetFw_ParseRule(rule, found_value))
+			NetFw_AddRule(NetFwRules, rule);
+		else
+			NetFw_FreeRule(rule);
     }
 
 	return TRUE;

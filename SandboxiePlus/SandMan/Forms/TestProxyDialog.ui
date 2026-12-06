@@ -337,7 +337,7 @@
               <item>
                <widget class="QLineEdit" name="lineEditHost">
                 <property name="text">
-                 <string>www.google.com</string>
+                 <string>my.ip.cn</string>
                 </property>
                 <property name="cursorPosition">
                  <number>0</number>

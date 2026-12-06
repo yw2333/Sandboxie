@@ -3,6 +3,7 @@
 
 
 #include "common/pool.h"
+#include "common/rbtree.h"
 
 typedef struct _NETFW_RULE NETFW_RULE;
 
@@ -24,6 +25,8 @@ void NetFw_AddRule(LIST* list, NETFW_RULE* rule);
 BOOLEAN NetFw_BlockTraffic(LIST* list, IP_ADDRESS* Ip, USHORT Port, int Protocol);
 
 BOOLEAN NetFw_ParseRule(NETFW_RULE* rule, const WCHAR* RuleStr);
+
+void NetFw_AddIpList(rbtree_t* tree, const WCHAR* value, ULONG len, POOL* pool);
 
 void NetFw_FreeRule(NETFW_RULE* rule);
 
