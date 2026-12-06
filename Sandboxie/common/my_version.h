@@ -72,6 +72,9 @@
 
 #define START_EXE               L"Start.exe"
 
+#define SBIERPCSS_EXE           L"MyRpcSs.exe"
+#define SBIEDCOMLAUNCH_EXE      L"MyDcomLaunch.exe"
+
 #define SBIEDLL                 L"MyDll"
 
 #define SBIEMSG_DLL             L"MyMsg.dll"

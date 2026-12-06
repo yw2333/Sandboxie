@@ -1258,8 +1258,6 @@ BOOL ProcessServer::RunSandboxedStartProcess(
         // RunSandboxedDupAndCloseHandles will un-suspend if necessary
         crflags2 |= CREATE_SUSPENDED | CREATE_UNICODE_ENVIRONMENT;
 
-        const WCHAR* service = NULL;
-
 #ifndef DRV_BREAKOUT
         if (BoxNameOrModelPid == 0) { // breakout process
             StartProgramInSandbox = false;
@@ -1280,14 +1278,8 @@ BOOL ProcessServer::RunSandboxedStartProcess(
             *FilterHandles = TRUE;
         }
 
-        // check if we are starting rpcss or dcomlaunch
-        else if ((service = wcscmp(cmd, L"*RPCSS*") == 0 ? L"RpcSs" : NULL, service) 
-              /*|| (service = wcscmp(cmd, L"*DCOM*") == 0 ? L"DcomLaunch" : NULL, service)*/) {
-            WCHAR program[64];
-            wcscpy(program, L"My");
-            wcscat(program, service);
-            wcscat(program, L".exe");
-
+        // Resolve the internal request to start the boxed RPC service.
+        else if (wcscmp(cmd, L"*RPCSS*") == 0) {
             WCHAR homedir[MAX_PATH];
             MyApi_GetHomePath(NULL, 0, homedir, MAX_PATH);
 
@@ -1296,7 +1288,7 @@ BOOL ProcessServer::RunSandboxedStartProcess(
                 SetLastError(ERROR_ACCESS_DENIED);
                 return FALSE;
             }
-            _snwprintf(cmd, 512, L"\"%s\\%s\"", homedir, program);
+            _snwprintf(cmd, 512, L"\"%s\\%s\"", homedir, SBIERPCSS_EXE);
             dir = NULL;
             CmdAltered = true;
         }

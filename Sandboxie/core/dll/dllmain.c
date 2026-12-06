@@ -783,8 +783,8 @@ _FX ULONG Dll_GetImageType(const WCHAR *ImageName)
 
     static const WCHAR *_ImageNames[] = {
 
-        L"MyRpcSs.exe",     (WCHAR *)DLL_IMAGE_SANDBOXIE_RPCSS,
-        L"MyDcomLaunch.exe",(WCHAR *)DLL_IMAGE_SANDBOXIE_DCOMLAUNCH,
+        SBIERPCSS_EXE,              (WCHAR *)DLL_IMAGE_SANDBOXIE_RPCSS,
+        SBIEDCOMLAUNCH_EXE,         (WCHAR *)DLL_IMAGE_SANDBOXIE_DCOMLAUNCH,
         L"MyCrypto.exe",    (WCHAR *)DLL_IMAGE_SANDBOXIE_CRYPTO,
         L"MyWUAU.exe",      (WCHAR *)DLL_IMAGE_SANDBOXIE_WUAU,
         L"MyBITS.exe",      (WCHAR *)DLL_IMAGE_SANDBOXIE_BITS,
