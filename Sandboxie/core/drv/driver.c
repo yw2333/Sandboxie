@@ -566,7 +566,7 @@ _FX BOOLEAN Driver_FindHomePath(UNICODE_STRING *RegistryPath)
     ULONG NameLength = 0;
 
     //
-    // find the path to SbieDrv.sys
+    // find the path to MyDrv.sys
     //
 
     InitializeObjectAttributes(&objattrs,
@@ -598,7 +598,7 @@ _FX BOOLEAN Driver_FindHomePath(UNICODE_STRING *RegistryPath)
         return FALSE;
     }
 
-    // the path should be \??\<home>\SbieDrv.sys, where <home> is the
+    // the path should be \??\<home>\MyDrv.sys, where <home> is the
     // Sandboxie installation directory.  We need to remove Sandbox.sys,
     // and prepend \??\ if it's missing
 

@@ -334,7 +334,7 @@ _FX void Com_LoadClsidList(const WCHAR* setting, GUID** pClsids, ULONG* pNumClsi
     counter = 0;
     for (index = 0; ; ++index) {
         WCHAR* buf = wbuf;
-        status = SbieApi_QueryConfAsIs(
+        status = MyApi_QueryConfAsIs(
             BoxName, setting, index, wbuf, 190 * sizeof(WCHAR));
         if (!NT_SUCCESS(status))
             break;
@@ -368,7 +368,7 @@ _FX void Com_LoadClsidList(const WCHAR* setting, GUID** pClsids, ULONG* pNumClsi
         for (index = 0; counter > 0; ++index) {
             WCHAR* buf = wbuf;
 
-            status = SbieApi_QueryConfAsIs(
+            status = MyApi_QueryConfAsIs(
                 BoxName, setting, index, wbuf, 190 * sizeof(WCHAR));
             if (!NT_SUCCESS(status))
                 break;
@@ -517,7 +517,7 @@ _FX BOOLEAN Com_IsFirewallClsid(REFCLSID rclsid, const WCHAR *BoxName)
             if (! File_IsBlockedNetParam(BoxName))
                 return TRUE;
             /*if ((! BoxName) && (*(ULONG *)rclsid != 0xE2B3C97F))
-                SbieApi_Log(1314, Dll_ImageName);*/
+                MyApi_Log(1314, Dll_ImageName);*/
             break;
         }
     }
@@ -1003,7 +1003,7 @@ _FX BOOLEAN Com_Hook_CoUnmarshalInterface_W8(UCHAR *code, HMODULE module)
 
 #endif _WIN64
 
-    SbieApi_Log(2205, L"CoUnmarshalInterface (W8)");
+    MyApi_Log(2205, L"CoUnmarshalInterface (W8)");
     return FALSE;
 }
 
@@ -1377,7 +1377,7 @@ _FX BOOLEAN Com_Init_ComBase(HMODULE module)
 
     if (SbieDll_IsOpenCOM()
     // DisableComProxy BEGIN
-    || SbieApi_QueryConfBool(NULL, L"DisableComProxy", FALSE))
+    || MyApi_QueryConfBool(NULL, L"DisableComProxy", FALSE))
     // DisableComProxy END
         Ipc_OpenCOM = TRUE;
     
@@ -1415,7 +1415,7 @@ _FX BOOLEAN Com_Init_ComBase(HMODULE module)
 
     // If there are any ClsidTrace options set, then output this debug string
     WCHAR wsTraceOptions[4];
-    if (SbieApi_QueryConf(NULL, L"ClsidTrace", 0, wsTraceOptions, sizeof(wsTraceOptions)) == STATUS_SUCCESS && wsTraceOptions[0] != L'\0')
+    if (MyApi_QueryConf(NULL, L"ClsidTrace", 0, wsTraceOptions, sizeof(wsTraceOptions)) == STATUS_SUCCESS && wsTraceOptions[0] != L'\0')
         Com_TraceFlag = TRUE;
 
     if (!__sys_RegOpenKeyExW) {
@@ -1503,7 +1503,7 @@ _FX HRESULT Com_CreateProxyStubFactoryBuffer(
         ||  (! __sys_RegOpenKeyExW)
         ||  (! __sys_RegCloseKey)) {
 
-        SbieApi_Log(2205, L"CreateProxyStubFactoryBuffer");
+        MyApi_Log(2205, L"CreateProxyStubFactoryBuffer");
         return E_FAIL;
     }
 
@@ -1677,7 +1677,7 @@ _FX HRESULT Com_CreateTypeInfo(REFIID riid, ITypeInfo **pTypeInfo)
         ||  (! __sys_CreateProxyFromTypeInfo)
         ||  (! __sys_CreateStubFromTypeInfo)) {
 
-        SbieApi_Log(2205, L"CreateTypeInfo");
+        MyApi_Log(2205, L"CreateTypeInfo");
         return E_FAIL;
     }
 
@@ -1918,7 +1918,7 @@ _FX HRESULT SbieDll_ComCreateProxy(
                 *ppUnknown = pUnknown;
 
                 if (! pUnknown)
-                    SbieApi_Log(2205, L"Zero Proxy");
+                    MyApi_Log(2205, L"Zero Proxy");
 
             } else {
 
@@ -2092,7 +2092,7 @@ _FX HRESULT SbieDll_ComCreateStub(
                     *ppChannel = pChannel;
 
                     if (! pStub)
-                        SbieApi_Log(2205, L"Zero Stub");
+                        MyApi_Log(2205, L"Zero Stub");
 
                 } else
                     IRpcChannelBuffer_Release(pChannel);
@@ -2269,7 +2269,7 @@ _FX HRESULT Com_IClassFactory_CreateInstance(
     ULONG hr;
 
     if (pUnkOuter)
-        SbieApi_Log(2205, L"IClassFactory::CreateInstance");
+        MyApi_Log(2205, L"IClassFactory::CreateInstance");
 
     *ppv = NULL;
 
@@ -2320,7 +2320,7 @@ _FX HRESULT Com_IClassFactory_CreateInstance(
 _FX HRESULT Com_IClassFactory_LockServer(
     COM_IUNKNOWN *This, BOOL fLock)
 {
-    SbieApi_Log(2205, L"IClassFactory::LockServer");
+    MyApi_Log(2205, L"IClassFactory::LockServer");
     return 0;
 }
 
@@ -2360,8 +2360,8 @@ _FX HRESULT Com_IClassFactory_New(
         if (hr != S_OK) {
             Com_Free(rpl);
             if (hr == ERROR_ELEVATION_REQUIRED && StringGUID) {
-                SbieApi_Log(2214, StringGUID);
-                SbieApi_Log(2219, L"%S [%S]", Dll_ImageName, Dll_BoxName);
+                MyApi_Log(2214, StringGUID);
+                MyApi_Log(2219, L"%S [%S]", Dll_ImageName, Dll_BoxName);
                 hr = RPC_S_SERVER_UNAVAILABLE;
             }
         }
@@ -2807,7 +2807,7 @@ _FX HRESULT Com_IMarshal_MarshalInterface(
 _FX HRESULT Com_IMarshal_UnmarshalInterface(
     COM_IUNKNOWN *This, IStream *pStm, REFIID riid, void **pv)
 {
-    SbieApi_Log(2205, L"IMarshal::UnmarshalInterface");
+    MyApi_Log(2205, L"IMarshal::UnmarshalInterface");
     return E_NOTIMPL;
 }
 
@@ -2820,7 +2820,7 @@ _FX HRESULT Com_IMarshal_UnmarshalInterface(
 _FX HRESULT Com_IMarshal_ReleaseMarshalData(
     COM_IUNKNOWN *This, IStream *pStm)
 {
-    SbieApi_Log(2205, L"IMarshal::ReleaseMarshalData");
+    MyApi_Log(2205, L"IMarshal::ReleaseMarshalData");
     return S_OK;
 }
 
@@ -2833,7 +2833,7 @@ _FX HRESULT Com_IMarshal_ReleaseMarshalData(
 _FX HRESULT Com_IMarshal_DisconnectObject(
     COM_IUNKNOWN *This, ULONG dwReserved)
 {
-    SbieApi_Log(2205, L"IMarshal::DisconnectObject");
+    MyApi_Log(2205, L"IMarshal::DisconnectObject");
     return S_OK;
 }
 
@@ -3404,7 +3404,7 @@ _FX void Com_Trace2(
     //ptr[1] = L'\0';
     //OutputDebugString(text);
     *ptr = L'\0';
-    SbieApi_MonitorPut2(MONITOR_COMCLASS | monflag, text, FALSE);
+    MyApi_MonitorPut2(MONITOR_COMCLASS | monflag, text, FALSE);
 
     Com_Free(text);
 }
@@ -3421,7 +3421,7 @@ _FX void Com_Monitor(REFCLSID rclsid, ULONG monflag)
 
         WCHAR text[160];
         Com_Trace_Guid(text, rclsid, L"CLSID");
-        SbieApi_MonitorPut2(MONITOR_COMCLASS | monflag, text, FALSE);
+        MyApi_MonitorPut2(MONITOR_COMCLASS | monflag, text, FALSE);
     }
 }
 
@@ -3446,7 +3446,7 @@ _FX void Com_LoadRTList(const WCHAR* setting, WCHAR** pNames)
     total_len = 1;
     for (index = 0; ; ++index) {
         WCHAR* buf = wbuf;
-        status = SbieApi_QueryConfAsIs(
+        status = MyApi_QueryConfAsIs(
             NULL, setting, index, wbuf, 190 * sizeof(WCHAR));
         if (!NT_SUCCESS(status))
             break;
@@ -3476,7 +3476,7 @@ _FX void Com_LoadRTList(const WCHAR* setting, WCHAR** pNames)
     for (index = 0; total_len > cur_pos; ++index) {
         WCHAR* buf = wbuf;
 
-        status = SbieApi_QueryConfAsIs(
+        status = MyApi_QueryConfAsIs(
             NULL, setting, index, wbuf, 190 * sizeof(WCHAR));
         if (!NT_SUCCESS(status))
             break;
@@ -3511,7 +3511,7 @@ _FX BOOLEAN Com_IsClosedRT(const wchar_t* strClassId)
     // Even in compartment mode, these things are functional only in combination with open COM
     //
 
-    if (!(Ipc_OpenCOM && Dll_CompartmentMode) && !SbieApi_QueryConfBool(NULL, L"DisableRTBlacklist", FALSE)) {
+    if (!(Ipc_OpenCOM && Dll_CompartmentMode) && !MyApi_QueryConfBool(NULL, L"DisableRTBlacklist", FALSE)) {
 
         //
         // Chrome uses the FindAppUriHandlersAsync, which fails returning a NULL value when we don't have com open and more rights
@@ -3559,11 +3559,11 @@ _FX HRESULT Com_RoGetActivationFactory(HSTRING activatableClassId, REFIID  iid, 
     const wchar_t* strClassId = __sys_WindowsGetStringRawBuffer(activatableClassId, NULL);
 
     if (Com_IsClosedRT(strClassId)) {
-        SbieApi_MonitorPut2(MONITOR_RTCLASS | MONITOR_DENY, strClassId, FALSE);
+        MyApi_MonitorPut2(MONITOR_RTCLASS | MONITOR_DENY, strClassId, FALSE);
         return E_ACCESSDENIED;
     }
 
-    SbieApi_MonitorPut2(MONITOR_RTCLASS, strClassId, FALSE);
+    MyApi_MonitorPut2(MONITOR_RTCLASS, strClassId, FALSE);
     return __sys_RoGetActivationFactory(activatableClassId, iid, factory);
 }
 
@@ -3576,7 +3576,7 @@ _FX HRESULT Com_RoGetActivationFactory(HSTRING activatableClassId, REFIID  iid, 
 _FX HRESULT Com_OuterIUnknown_QueryInterface_NotImpl(
     COM_IUNKNOWN* This, REFIID riid, void** ppv)
 {
-    SbieApi_Log(2205, L"IUnknown::QueryInterface");
+    MyApi_Log(2205, L"IUnknown::QueryInterface");
     return E_NOTIMPL;
 }
 
@@ -3608,7 +3608,7 @@ _FX HRESULT Com_IClassFactoryEx_CreateInstance(
     COM_IUNKNOWN *pUnknown;
 
     if (pUnkOuter)
-        SbieApi_Log(2205, L"IClassFactory::CreateInstance");
+        MyApi_Log(2205, L"IClassFactory::CreateInstance");
 
     for (ULONG i = 0; i < ARRAYSIZE(Com_Interfaces); i++) {
 

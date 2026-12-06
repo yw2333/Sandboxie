@@ -40,8 +40,8 @@
 
 // These #defines are used by either Resource Compiler or NSIS installer
 #define SBIE_INSTALLER_PATH		"..\\Bin\\"
-#define SBIE_INSTALLER_PATH_32  "..\\Bin\\Win32\\SandboxieInstall32.exe"
-#define SBIE_INSTALLER_PATH_64  "..\\Bin\\x64\\SandboxieInstall64.exe"
+#define SBIE_INSTALLER_PATH_32  "..\\Bin\\Win32\\MyInstall32.exe"
+#define SBIE_INSTALLER_PATH_64  "..\\Bin\\x64\\MyInstall64.exe"
 
 #define MY_PRODUCT_NAME_STRING  "Sandboxie"
 #define MY_COMPANY_NAME_STRING  "Sandboxie-Plus.com"
@@ -61,24 +61,24 @@
 #define SANDBOXIE_INI           L"Sandboxie.ini"
 
 #define SBIEDRV                 L"SbieDrv"
-#define SBIEDRV_SYS             L"SbieDrv.sys"
+#define SBIEDRV_SYS             L"MyDrv.sys"
 
 #define SBIESVC                 L"SbieSvc"
-#define SBIESVC_EXE             L"SbieSvc.exe"
+#define SBIESVC_EXE             L"MySvc.exe"
 
 #define SANDBOXIE_CONTROL       L"SandboxieControl"
-#define SBIECTRL_EXE            L"SbieCtrl.exe"
+#define SBIECTRL_EXE            L"MyCtrl.exe"
 #define SBIECTRL_               L"SbieCtrl_"
 
 #define START_EXE               L"Start.exe"
 
-#define SBIEDLL                 L"SbieDll"
+#define SBIEDLL                 L"MyDll"
 
-#define SBIEMSG_DLL             L"SbieMsg.dll"
+#define SBIEMSG_DLL             L"MyMsg.dll"
 #define SBIE_IN_MSGS            L"SBIE"
 
-#define SBIEINI                 L"SbieIni"
-#define SBIEINI_EXE             L"SbieIni.exe"
+#define SBIEINI                 L"MyIni"
+#define SBIEINI_EXE             L"MyIni.exe"
 
 #define SANDBOX_VERB            L"sandbox"
 

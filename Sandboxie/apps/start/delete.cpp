@@ -319,13 +319,13 @@ void DeleteSandbox(
     g_Logoff = bLogoff ? true : false;
     g_Silent = bSilent ? true : false;
 
-    if (SbieApi_QueryProcess(NULL, NULL, NULL, NULL, NULL) == 0) {
+    if (MyApi_QueryProcess(NULL, NULL, NULL, NULL, NULL) == 0) {
         SetLastError(0);
         Error(SbieDll_FormatMessage0(MSG_3221), 0);
     }
 
     if ((phase <= 1) &&
-            SbieApi_QueryConfBool(g_BoxName, L"NeverDelete", FALSE)) {
+            MyApi_QueryConfBool(g_BoxName, L"NeverDelete", FALSE)) {
 
         SetLastError(0);
         Error(SbieDll_FormatMessage0(MSG_3051), 0);
@@ -459,7 +459,7 @@ void RenameSandbox(void)
             status == STATUS_SHARING_VIOLATION) {
 
             ULONG pid_count = 0;
-            SbieApi_EnumProcessEx(g_BoxName, FALSE, -1, NULL, &pid_count);
+            MyApi_EnumProcessEx(g_BoxName, FALSE, -1, NULL, &pid_count);
             if (pid_count) {
 
                 SetLastError(0);
@@ -550,7 +550,7 @@ NOINLINE void DeleteFiles(void)
     WCHAR boxname[BOXNAME_COUNT];
     int index = -1;
     while (1) {
-        index = SbieApi_EnumBoxes(index, boxname);
+        index = MyApi_EnumBoxes(index, boxname);
         if (index == -1)
             break;
         g_BoxName = boxname;
@@ -597,7 +597,7 @@ void DeleteFilesInBox(const WCHAR *boxname)
     memzero(cmd, len);
     len -= 8;
 
-    SbieApi_QueryConfAsIs(boxname, _DeleteCommand, 0, cmd, len);
+    MyApi_QueryConfAsIs(boxname, _DeleteCommand, 0, cmd, len);
 
     if (! cmd[0])
         wcscpy(cmd, _DefaultDeleteCommand);
@@ -1129,7 +1129,7 @@ ALIGNED WCHAR *GetBoxFilePath(const WCHAR *boxname, ULONG extra)
 
     len = 0;
 
-    status = SbieApi_QueryBoxPath(
+    status = MyApi_QueryBoxPath(
         boxname, NULL, NULL, NULL, &len, NULL, NULL);
     if (status != 0)
         return NULL;
@@ -1137,7 +1137,7 @@ ALIGNED WCHAR *GetBoxFilePath(const WCHAR *boxname, ULONG extra)
     path = (WCHAR *)HeapAlloc(GetProcessHeap(), 0, len + extra);
     if (path) {
 
-        status = SbieApi_QueryBoxPath(
+        status = MyApi_QueryBoxPath(
             boxname, path, NULL, NULL, &len, NULL, NULL);
 
         if (status == 0) {
@@ -1168,7 +1168,7 @@ int Delete_All_Sandboxes()
     int index = -1;
     WCHAR BoxName[BOXNAME_COUNT];
     while (1) {
-        index = SbieApi_EnumBoxes(index, BoxName);
+        index = MyApi_EnumBoxes(index, BoxName);
         if (index == -1)
             break;
         WCHAR* buf = GetBoxFilePath(BoxName, 0);

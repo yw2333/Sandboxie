@@ -394,12 +394,12 @@ _FX int __stdcall WinMain(
     BOOL ok;
     BOOL hook_success = TRUE;
 
-    if (! (SbieApi_QueryProcessInfo(0, 0) & SBIE_FLAG_VALID_PROCESS))
+    if (! (MyApi_QueryProcessInfo(0, 0) & SBIE_FLAG_VALID_PROCESS))
         return EXIT_FAILURE;
 
     if (! CheckSingleInstance()) {
         // return special error code to indicate elective termination
-        // because this is a duplicate copy of SandboxieRpcSs.exe
+        // because this is a duplicate copy of MyRpcSs.exe
         // see also core/dll/ipc_start.c
         return STATUS_LICENSE_QUOTA_EXCEEDED;
     }
@@ -460,7 +460,7 @@ _FX int __stdcall WinMain(
         InitComplete(myData);
     }
 
-    if (!SbieApi_QueryConfBool(NULL, L"RunRpcssAsSystem", FALSE)) {
+    if (!MyApi_QueryConfBool(NULL, L"RunRpcssAsSystem", FALSE)) {
         ULONG idThread;
         HANDLE hThread = CreateThread(
             NULL, 0, (LPTHREAD_START_ROUTINE)Dde_Thread, 0, CREATE_SUSPENDED, &idThread);

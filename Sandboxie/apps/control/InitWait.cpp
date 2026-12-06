@@ -199,7 +199,7 @@ void CInitWait::GetVersions()
 
     if (m_drv_ver.GetAt(0) == L'?') {
 
-        SbieApi_GetVersionEx(drv_ver, &m_drv_abi);
+        MyApi_GetVersionEx(drv_ver, &m_drv_abi);
         if (drv_ver[0] && _wcsicmp(drv_ver, L"unknown") != 0) {
             m_drv_ver = drv_ver;
             if (m_drv_abi != MY_ABI_VERSION)

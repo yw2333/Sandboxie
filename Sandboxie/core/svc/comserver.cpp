@@ -690,13 +690,13 @@ void *ComServer::LockSlave(HANDLE idProcess, ULONG msgid)
     // create the proper SbieSvc proxy COM server for it
     //
 
-    LONG rc = SbieApi_QueryProcess(
+    LONG rc = MyApi_QueryProcess(
                     idProcess, u.s.boxname, NULL, u.s.sid, &session_id);
     if (rc != 0)
         return NULL;
 
     //
-    // SbieApi_QueryProcess returns the SID of the user who started the sandbox,
+    // MyApi_QueryProcess returns the SID of the user who started the sandbox,
     // but we need the actual SID of the process token for proper DPAPI routing.
     // For example, elevation_service.exe runs as SYSTEM but the box was started
     // by a normal user - we need to route its DPAPI calls to a SYSTEM slave.
@@ -711,11 +711,11 @@ void *ComServer::LockSlave(HANDLE idProcess, ULONG msgid)
     ULONG idThread = PipeServer::GetCallerThreadId();
 
     // Try impersonation token first (for cases like elevation_service impersonating user)
-    TokenHandle = (HANDLE)SbieApi_QueryProcessInfoEx(idProcess, 'itok', idThread);
+    TokenHandle = (HANDLE)MyApi_QueryProcessInfoEx(idProcess, 'itok', idThread);
 
     // Fall back to primary token
     if (!TokenHandle)
-        TokenHandle = (HANDLE)SbieApi_QueryProcessInfo(idProcess, 'ptok');
+        TokenHandle = (HANDLE)MyApi_QueryProcessInfo(idProcess, 'ptok');
 
     // Fall back to actual process token (app compartment boxes)
     if (!TokenHandle) {
@@ -1354,7 +1354,7 @@ void ComServer::DeleteAllSlaves()
 
 void ComServer::LogErr(ULONG session, ULONG n1, ULONG n2)
 {
-    SbieApi_LogEx(session, 2327, L"[%02X / %d]", n1, n2);
+    MyApi_LogEx(session, 2327, L"[%02X / %d]", n1, n2);
 }
 
 
@@ -2073,7 +2073,7 @@ void ComServer::InvokeMethodSlave(void *_map, LIST *ObjectsList,
             //
             // issue error if IWbemServices method is not approved
             //
-            SbieApi_Log(2205, L"WMI IWbemServices %d", pMap->ProcNum);
+            MyApi_Log(2205, L"WMI IWbemServices %d", pMap->ProcNum);
             *hr = 0x80041003;   // WBEM_E_ACCESS_DENIED
             return;
         }
@@ -2662,14 +2662,14 @@ BOOLEAN ComServer::CheckWmiExecMethod(UCHAR *BufPtr, ULONG BufLen)
             }
 
         if (! ok) {
-            SbieApi_Log(2205, L"WMI %S", CombinedName);
+            MyApi_Log(2205, L"WMI %S", CombinedName);
             logged = TRUE;
         }
 
     } while (0);
 
     if ((! ok) && (! logged)) {
-        SbieApi_Log(2205, L"WMI ExecMethod Error");
+        MyApi_Log(2205, L"WMI ExecMethod Error");
 #ifdef DEBUG_COMSERVER
         while (! IsDebuggerPresent()) Sleep(500);
         __debugbreak();

@@ -1659,7 +1659,7 @@ _FX WCHAR *File_GetName_TranslateSymlinks(
             memcpy(path, objname.Buffer, objname.Length);
             path[objname.Length / sizeof(WCHAR)] = L'\0';
 
-            status = SbieApi_QuerySymbolicLink(path, 1024 * sizeof(WCHAR));
+            status = MyApi_QuerySymbolicLink(path, 1024 * sizeof(WCHAR));
             if (NT_SUCCESS(status)) {
 
                 path_len = wcslen(path) * sizeof(WCHAR);
@@ -2974,7 +2974,7 @@ _FX NTSTATUS File_NtOpenFile(
 
     if (pRetAddr > Dll_xtajit64 && pRetAddr < Dll_xtajit64 + 0x180000) {
 
-        //SbieApi_Log(2301, L"NtOpenFile bypass on ARM64EC for %S", 
+        //MyApi_Log(2301, L"NtOpenFile bypass on ARM64EC for %S",
         // ObjectAttributes && ObjectAttributes->ObjectName && ObjectAttributes->ObjectName->Buffer ? ObjectAttributes->ObjectName->Buffer : L"[UNNAMED]");
 
         status = __sys_NtOpenFile(
@@ -3388,7 +3388,7 @@ _FX NTSTATUS File_NtCreateFileImpl(
 
             if (Dll_CompartmentMode){
 
-                SbieApi_MonitorPut2(MONITOR_PIPE, TruePath, FALSE);
+                MyApi_MonitorPut2(MONITOR_PIPE, TruePath, FALSE);
 
                 Dll_PopTlsNameBuffer(TlsData);
 
@@ -3403,7 +3403,7 @@ _FX NTSTATUS File_NtCreateFileImpl(
                     CreateOptions, EaBuffer, EaLength);
 
             } else {
-                SbieApi_MonitorPut2(MONITOR_PIPE | MONITOR_DENY, TruePath, FALSE);
+                MyApi_MonitorPut2(MONITOR_PIPE | MONITOR_DENY, TruePath, FALSE);
             }
         }
     }
@@ -3411,7 +3411,7 @@ _FX NTSTATUS File_NtCreateFileImpl(
     if (Dll_ApiTrace || Dll_FileTrace) {
         WCHAR trace_str[2048];
         ULONG len = Sbie_snwprintf(trace_str, 2048, L"File_NtCreateFileImpl %s DesiredAccess=0x%08X CreateDisposition=0x%08X CreateOptions=0x%08X", TruePath, DesiredAccess, CreateDisposition, CreateOptions);
-        SbieApi_MonitorPut2Ex(MONITOR_APICALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
+        MyApi_MonitorPut2Ex(MONITOR_APICALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
     }
 
     SkipOriginalTry = (status == STATUS_BAD_INITIAL_PC);
@@ -3488,7 +3488,7 @@ ReparseLoop:
                         && wcsncmp(ObjectAttributes->ObjectName->Buffer, L"\\??\\", 4) == 0
                         && (DesiredAccess & ~(SYNCHRONIZE | READ_CONTROL | FILE_READ_EA | FILE_READ_ATTRIBUTES)) != 0)
                     {
-                        if (!SbieApi_QueryConfBool(NULL, L"AllowRawDiskRead", FALSE))
+                        if (!MyApi_QueryConfBool(NULL, L"AllowRawDiskRead", FALSE))
                         if ((ObjectAttributes->ObjectName->Length == (6 * sizeof(WCHAR)) && ObjectAttributes->ObjectName->Buffer[5] == L':') // \??\C:
                             || wcsncmp(&ObjectAttributes->ObjectName->Buffer[4], L"PhysicalDrive", 13) == 0 // \??\PhysicalDrive1
                             || wcsncmp(&ObjectAttributes->ObjectName->Buffer[4], L"Volume", 6) == 0) // \??\Volume{2b985816-4b6f-11ea-bd33-48a4725d5bbe}
@@ -3817,7 +3817,7 @@ ReparseLoop:
                 // for a write-only path, the directory must be the
                 // first (or: highest level) directory which matches
                 // the write-only setting.  note that File_GetFileType
-                // will need to use SbieApi_OpenFile in this case
+                // will need to use MyApi_OpenFile in this case
                 //
                 // if the request is for a path below the highest level,
                 // we pretend the path does not exist
@@ -3861,7 +3861,7 @@ ReparseLoop:
 
         if (!Dll_CompartmentMode)
         if ((FileType & TYPE_EFS) != 0) {
-            SbieApi_Log(2225, TruePath);
+            MyApi_Log(2225, TruePath);
         }
 
 		//
@@ -4605,7 +4605,7 @@ ReparseLoop:
     if (Dll_ApiTrace || Dll_FileTrace) {
         WCHAR trace_str[2048];
         ULONG len = Sbie_snwprintf(trace_str, 2048, L"File_NtCreateFileImpl status = 0x%08X", status);
-        SbieApi_MonitorPut2Ex(MONITOR_APICALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
+        MyApi_MonitorPut2Ex(MONITOR_APICALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
     }
 
     if(pSecurityDescriptor)
@@ -4642,7 +4642,7 @@ _FX NTSTATUS File_NtCreateTrueFile(
 
     if (!Dll_CompartmentMode)
     if (status == STATUS_ACCESS_DENIED
-      && SbieApi_QueryConfBool(NULL, L"EnableEFS", FALSE)) {
+      && MyApi_QueryConfBool(NULL, L"EnableEFS", FALSE)) {
 
         WCHAR* TruePath = ObjectAttributes->ObjectName->Buffer;
 
@@ -4682,7 +4682,7 @@ _FX NTSTATUS File_NtCreateTrueFile(
                 EaBuffer, EaLength);
 
             if(!NT_SUCCESS(status))
-                SbieApi_Log(2225, TruePath);
+                MyApi_Log(2225, TruePath);
         }
     }
 
@@ -4746,7 +4746,7 @@ NTSTATUS File_NtCreateFileProxy(
 
     if (ObjectAttributes->RootDirectory != NULL || ObjectAttributes->ObjectName == NULL) {
 
-        SbieApi_Log(2205, L"NtCreateFile (EFS)");
+        MyApi_Log(2205, L"NtCreateFile (EFS)");
         return STATUS_ACCESS_DENIED;
     }
 
@@ -5889,12 +5889,12 @@ _FX NTSTATUS File_QueryFullAttributesDirectoryFile(
     NTSTATUS status;
 
     //
-    // try to use SbieApi_OpenFile which will open the file, bypassing
+    // try to use MyApi_OpenFile which will open the file, bypassing
     // ClosedFilePath settings, but only if it a directory file.  it
     // returns a handle that can only be used to query file attributes
     //
 
-    status = SbieApi_OpenFile(&FileHandle, TruePath);
+    status = MyApi_OpenFile(&FileHandle, TruePath);
     if (NT_SUCCESS(status)) {
 
         status = __sys_NtQueryInformationFile(
@@ -6109,7 +6109,7 @@ _FX NTSTATUS File_NtQueryFullAttributesFileImpl(
     if (Dll_ApiTrace || Dll_FileTrace) {
         WCHAR trace_str[2048];
         ULONG len = Sbie_snwprintf(trace_str, 2048, L"File_NtQueryFullAttributesFileImpl %s", TruePath);
-        SbieApi_MonitorPut2Ex(MONITOR_APICALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
+        MyApi_MonitorPut2Ex(MONITOR_APICALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
     }
 
     if (! NT_SUCCESS(status)) {
@@ -6311,7 +6311,7 @@ _FX NTSTATUS File_NtQueryFullAttributesFileImpl(
     if (Dll_ApiTrace || Dll_FileTrace) {
         WCHAR trace_str[2048];
         ULONG len = Sbie_snwprintf(trace_str, 2048, L"File_NtQueryFullAttributesFileImpl status = 0x%08X", status);
-        SbieApi_MonitorPut2Ex(MONITOR_APICALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
+        MyApi_MonitorPut2Ex(MONITOR_APICALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
     }
 
     Dll_PopTlsNameBuffer(TlsData);
@@ -6719,7 +6719,7 @@ _FX NTSTATUS File_NtQueryInformationByName(
         if (Dll_ApiTrace || Dll_FileTrace) {
             WCHAR trace_str[2048];
             ULONG len = Sbie_snwprintf(trace_str, 2048, L"File_NtQueryInformationByName %s", TruePath);
-            SbieApi_MonitorPut2Ex(MONITOR_APICALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
+            MyApi_MonitorPut2Ex(MONITOR_APICALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
         }
 
         if (! NT_SUCCESS(status)) {
@@ -6923,7 +6923,7 @@ _FX NTSTATUS File_NtQueryInformationByName(
     if (Dll_ApiTrace || Dll_FileTrace) {
         WCHAR trace_str[2048];
         ULONG len = Sbie_snwprintf(trace_str, 2048, L"File_NtQueryInformationByName status = 0x%08X", status);
-        SbieApi_MonitorPut2Ex(MONITOR_APICALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
+        MyApi_MonitorPut2Ex(MONITOR_APICALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
     }
 
     Dll_PopTlsNameBuffer(TlsData);
@@ -7008,7 +7008,7 @@ _FX ULONG File_GetFinalPathNameByHandleW(
     if (Dll_ApiTrace || Dll_FileTrace) {
         WCHAR trace_str[2048];
         ULONG len = Sbie_snwprintf(trace_str, 2048, L"File_GetFinalPathNameByHandleW %s", lpszFilePath);
-        SbieApi_MonitorPut2Ex(MONITOR_APICALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
+        MyApi_MonitorPut2Ex(MONITOR_APICALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
     }
 
     SetLastError(err);
@@ -8328,7 +8328,7 @@ _FX NTSTATUS File_RenameFile(
         if (! ReparsedPath)
             ReparsedPath = TargetTruePath;
 
-        status = SbieApi_RenameFile(SourceHandle, ReparsedPath, TargetFileName, ReplaceIfExists);
+        status = MyApi_RenameFile(SourceHandle, ReparsedPath, TargetFileName, ReplaceIfExists);
 
         if (ReparsedPath != TargetTruePath)
             Dll_Free(ReparsedPath);

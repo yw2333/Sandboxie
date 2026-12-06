@@ -434,7 +434,7 @@ QJsonArray Describe()
 
 	Tools.append(Tool("workaround_export", QObject::tr("Save a workaround others can apply"),
 		QObject::tr("Writes a file holding the settings as an INI snippet plus the equivalent "
-			"SbieIni.exe commands, so the fix can be shared or reapplied. Local only - nothing "
+			"MyIni.exe commands, so the fix can be shared or reapplied. Local only - nothing "
 			"leaves the machine. The user picks where it goes."),
 		ExportSchema(), false));
 
@@ -643,7 +643,7 @@ static QJsonObject CallWorkaroundExport(const QJsonObject& Arguments, CMcpSessio
 		const int Eq = Change.indexOf('=');
 		if (Eq <= 0)
 			continue;
-		Out += QString("; SbieIni.exe append %1 %2 \"%3\"\n")
+		Out += QString("; MyIni.exe append %1 %2 \"%3\"\n")
 			.arg(BoxName).arg(Change.left(Eq).trimmed()).arg(McpRedact::Apply(Change.mid(Eq + 1).trimmed()));
 	}
 
@@ -668,7 +668,7 @@ static QJsonObject CallWorkaroundExport(const QJsonObject& Arguments, CMcpSessio
 	Data["path"] = Path;
 	Data["settings"] = Changes.count();
 	return McpTools::MakeTextResult(QObject::tr(
-		"Written to %1 - %2 setting(s), as an INI section plus the equivalent SbieIni.exe "
+		"Written to %1 - %2 setting(s), as an INI section plus the equivalent MyIni.exe "
 		"commands.").arg(Path).arg(Changes.count()), Data);
 }
 

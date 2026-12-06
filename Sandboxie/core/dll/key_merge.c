@@ -763,7 +763,7 @@ _FX NTSTATUS Key_MergeCacheDummys(KEY_MERGE *merge, const WCHAR *TruePath)
                 end[name_len] = L'\0';
 
                 HANDLE KeyHandle;
-                status = SbieApi_OpenKey(&KeyHandle, FakePath);
+                status = MyApi_OpenKey(&KeyHandle, FakePath);
 
                 Dll_Free(FakePath);
 

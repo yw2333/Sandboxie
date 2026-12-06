@@ -6,7 +6,7 @@
 *
 */
 
-if(msgData[0] == "SandboxieDcomLaunch.exe (346)")
+if(msgData[0] == "MyDcomLaunch.exe (346)")
 {
   invoke("SBIEFIXPC");
   try_fix_PC_SRP();

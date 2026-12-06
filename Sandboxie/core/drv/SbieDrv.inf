@@ -28,10 +28,10 @@ DefaultDestDir          = 12
 MiniFilter.DriverFiles  = 12            ;%windir%\system32\drivers
 
 [MiniFilter.DriverFiles]
-SbieDrv.sys
+MyDrv.sys
 
 [SourceDisksFiles]
-SbieDrv.sys = 1,,
+MyDrv.sys = 1,,
 
 [SourceDisksNames]
 1 = %DiskId1%,,,
@@ -46,7 +46,7 @@ AddService          = %ServiceName%,,MiniFilter.Service
 [MiniFilter.Service]
 DisplayName    = %ServiceName%
 Description    = %ServiceDescription%
-ServiceBinary  = %12%\examplefilesystem.sys
+ServiceBinary  = %12%\MyDrv.sys
 ServiceType    = 2 ;    SERVICE_FILE_SYSTEM_DRIVER
 StartType      = 1 ;    SERVICE_SYSTEM_START
 ErrorControl   = 1 ;    SERVICE_ERROR_NORMAL

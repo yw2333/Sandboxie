@@ -73,7 +73,7 @@ BOOLEAN CanDisableForce(void)
 
     if (! init) {
 
-        if (SbieApi_QueryConfBool(NULL, L"ForceDisableAdminOnly", FALSE)) {
+        if (MyApi_QueryConfBool(NULL, L"ForceDisableAdminOnly", FALSE)) {
 
             extern void *CallSbieSvcGetUser(void);
             SBIE_INI_GET_USER_RPL *rpl =
@@ -232,7 +232,7 @@ void TrackToolTip(HWND hwnd, int first_time)
         LocalFree(text);
         SendMessage(hlist, LB_GETTEXT, (int)index, (LPARAM)boxname);
 
-    } else if (0 != SbieApi_QueryConfAsIs(boxname, L"Description", 0,
+    } else if (0 != MyApi_QueryConfAsIs(boxname, L"Description", 0,
                                           boxtext, 2048 * sizeof(WCHAR))) {
 
         boxtext[0] = L'\0';
@@ -549,7 +549,7 @@ INT_PTR BoxDialogProc(
             index = -1;
             set_sel = TRUE;
 
-            if (0 == SbieApi_QueryProcess(
+            if (0 == MyApi_QueryProcess(
                         (HANDLE)(ULONG_PTR)GetCurrentProcessId(),
                         boxname, NULL, NULL, NULL)) {
 

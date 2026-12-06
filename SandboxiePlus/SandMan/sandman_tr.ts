@@ -2171,8 +2171,8 @@ Siz açana kadar kapalıdır, korumalı alanın içinden erişilemez ve herhangi
     </message>
     <message>
         <location filename="Mcp/McpConnectDialog.cpp" line="115"/>
-        <source>SbieMcp.exe was not found next to SandMan, so this installation cannot accept agent connections.</source>
-        <translation>SbieMcp.exe, SandMan&apos;in yanında bulunamadı; bu nedenle bu kurulum aracı bağlantılarını kabul edemez.</translation>
+        <source>MyMcp.exe was not found next to SandMan, so this installation cannot accept agent connections.</source>
+        <translation>MyMcp.exe, SandMan&apos;in yanında bulunamadı; bu nedenle bu kurulum aracı bağlantılarını kabul edemez.</translation>
     </message>
     <message>
         <location filename="Mcp/McpConnectDialog.cpp" line="138"/>
@@ -6371,8 +6371,8 @@ This file is part of Sandboxie and all change done to it will be reverted next t
     </message>
     <message>
         <location filename="SandMan.cpp" line="5633"/>
-        <source>Sandboxie-Plus is an open source continuation of Sandboxie.&lt;br /&gt;Visit &lt;a href=&quot;https://sandboxie-plus.com&quot;&gt;sandboxie-plus.com&lt;/a&gt; for more information.&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;Features: %3&lt;br /&gt;&lt;br /&gt;Installation: %1&lt;br /&gt;SbieDrv.sys: %4&lt;br /&gt; SbieSvc.exe: %5&lt;br /&gt; SbieDll.dll: %6&lt;br /&gt;&lt;br /&gt;Icons from &lt;a href=&quot;https://icons8.com&quot;&gt;icons8.com&lt;/a&gt;</source>
-        <translation>Sandboxie-Plus, Sandboxie&apos;nin açık kaynaklı bir devamıdır.&lt;br /&gt;Daha fazla bilgi için &lt;a href=&quot;https://sandboxie-plus.com&quot;&gt;sandboxie-plus.com&lt;/a&gt; adresini ziyaret ediniz.&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;Özellikler: %3&lt;br /&gt;&lt;br /&gt;Kurulum: %1&lt;br /&gt;SbieDrv.sys: %4&lt;br /&gt; SbieSvc.exe: %5&lt;br /&gt; SbieDll.dll: %6&lt;br /&gt;&lt;br /&gt;Simgeler için &lt;a href=&quot;https://icons8.com&quot;&gt;icons8.com&lt;/a&gt;</translation>
+        <source>Sandboxie-Plus is an open source continuation of Sandboxie.&lt;br /&gt;Visit &lt;a href=&quot;https://sandboxie-plus.com&quot;&gt;sandboxie-plus.com&lt;/a&gt; for more information.&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;Features: %3&lt;br /&gt;&lt;br /&gt;Installation: %1&lt;br /&gt;MyDrv.sys: %4&lt;br /&gt; MySvc.exe: %5&lt;br /&gt; MyDll.dll: %6&lt;br /&gt;&lt;br /&gt;Icons from &lt;a href=&quot;https://icons8.com&quot;&gt;icons8.com&lt;/a&gt;</source>
+        <translation>Sandboxie-Plus, Sandboxie&apos;nin açık kaynaklı bir devamıdır.&lt;br /&gt;Daha fazla bilgi için &lt;a href=&quot;https://sandboxie-plus.com&quot;&gt;sandboxie-plus.com&lt;/a&gt; adresini ziyaret ediniz.&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;Özellikler: %3&lt;br /&gt;&lt;br /&gt;Kurulum: %1&lt;br /&gt;MyDrv.sys: %4&lt;br /&gt; MySvc.exe: %5&lt;br /&gt; MyDll.dll: %6&lt;br /&gt;&lt;br /&gt;Simgeler için &lt;a href=&quot;https://icons8.com&quot;&gt;icons8.com&lt;/a&gt;</translation>
     </message>
     <message>
         <location filename="SandMan.cpp" line="4691"/>
@@ -6477,8 +6477,8 @@ This file is part of Sandboxie and all change done to it will be reverted next t
     </message>
     <message>
         <location filename="SandMan.cpp" line="4588"/>
-        <source>CAUTION: Another agent (probably SbieCtrl.exe) is already managing this Sandboxie session, please close it first and reconnect to take over.</source>
-        <translation>DİKKAT: Bu Sandboxie oturumunu başka bir aracı (muhtemelen SbieCtrl.exe) zaten yönetiyor, lütfen önce onu kapatın ve devralmak için yeniden bağlanın.</translation>
+        <source>CAUTION: Another agent (probably MyCtrl.exe) is already managing this Sandboxie session, please close it first and reconnect to take over.</source>
+        <translation>DİKKAT: Bu Sandboxie oturumunu başka bir aracı (muhtemelen MyCtrl.exe) zaten yönetiyor, lütfen önce onu kapatın ve devralmak için yeniden bağlanın.</translation>
     </message>
     <message>
         <location filename="SandMan.cpp" line="5263"/>
@@ -9835,8 +9835,8 @@ If you are a Great Supporter on Patreon already, Sandboxie can check online for 
     </message>
     <message>
         <location filename="Wizards/SetupWizard.cpp" line="433"/>
-        <source>&amp;Vintage SbieCtrl.exe UI</source>
-        <translation>&amp;Eski SbieCtrl.exe Kullanıcı Arayüzü</translation>
+        <source>&amp;Vintage MyCtrl.exe UI</source>
+        <translation>&amp;Eski MyCtrl.exe Kullanıcı Arayüzü</translation>
     </message>
     <message>
         <location filename="Wizards/SetupWizard.cpp" line="458"/>
@@ -11015,8 +11015,8 @@ Bu, korumalı alan içindeki haydut işlemlerin kendilerinin yeniden adlandırı
     </message>
     <message>
         <location filename="Forms/OptionsWindow.ui" line="5088"/>
-        <source>Sandboxie&apos;s functionality can be enhanced by using optional DLLs which can be loaded into each sandboxed process on start by the SbieDll.dll file, the add-on manager in the global settings offers a couple of useful extensions, once installed they can be enabled here for the current box.</source>
-        <translation>Sandboxie&apos;nin işlevselliği, korumalı alanda herhangi bir işlem başlatıldığında SbieDll.dll tarafından ona yüklenebilen, isteğe bağlı DLL&apos;ler kullanılarak genişletilebilir. Genel ayarlardaki Eklenti Yöneticisinde bazı yararlı uzantılar sunulmaktadır. Bunlar kurulduktan sonra geçerli korumalı alan için buradan etkinleştirilebilirler.</translation>
+        <source>Sandboxie&apos;s functionality can be enhanced by using optional DLLs which can be loaded into each sandboxed process on start by the MyDll.dll file, the add-on manager in the global settings offers a couple of useful extensions, once installed they can be enabled here for the current box.</source>
+        <translation>Sandboxie&apos;nin işlevselliği, korumalı alanda herhangi bir işlem başlatıldığında MyDll.dll tarafından ona yüklenebilen, isteğe bağlı DLL&apos;ler kullanılarak genişletilebilir. Genel ayarlardaki Eklenti Yöneticisinde bazı yararlı uzantılar sunulmaktadır. Bunlar kurulduktan sonra geçerli korumalı alan için buradan etkinleştirilebilirler.</translation>
     </message>
     <message>
         <location filename="Forms/OptionsWindow.ui" line="2433"/>
@@ -12429,8 +12429,8 @@ The process match level has a higher priority than the specificity and describes
     <message>
         <location filename="Mcp/McpClientSetup.cpp" line="173"/>
         <location filename="Mcp/McpClientSetup.cpp" line="247"/>
-        <source>SbieMcp.exe was not found next to SandMan.</source>
-        <translation>SbieMcp.exe, SandMan&apos;in yanında bulunamadı.</translation>
+        <source>MyMcp.exe was not found next to SandMan.</source>
+        <translation>MyMcp.exe, SandMan&apos;in yanında bulunamadı.</translation>
     </message>
     <message>
         <location filename="Mcp/McpClientSetup.cpp" line="187"/>
@@ -13418,8 +13418,8 @@ report_submit aracını tercih edin. Bu araç, kullanıcının bir GitHub hesab�
     </message>
     <message>
         <location filename="Mcp/McpReport.cpp" line="436"/>
-        <source>Writes a file holding the settings as an INI snippet plus the equivalent SbieIni.exe commands, so the fix can be shared or reapplied. Local only - nothing leaves the machine. The user picks where it goes.</source>
-        <translation>Düzeltmenin paylaşılabilmesi veya yeniden uygulanabilmesi için ayarları bir INI parçası ve eşdeğer SbieIni.exe komutları olarak içeren bir dosya yazar. Yalnızca yereldir - makineden hiçbir şey çıkmaz. Nereye kaydedileceğini kullanıcı seçer.</translation>
+        <source>Writes a file holding the settings as an INI snippet plus the equivalent MyIni.exe commands, so the fix can be shared or reapplied. Local only - nothing leaves the machine. The user picks where it goes.</source>
+        <translation>Düzeltmenin paylaşılabilmesi veya yeniden uygulanabilmesi için ayarları bir INI parçası ve eşdeğer MyIni.exe komutları olarak içeren bir dosya yazar. Yalnızca yereldir - makineden hiçbir şey çıkmaz. Nereye kaydedileceğini kullanıcı seçer.</translation>
     </message>
     <message>
         <location filename="Mcp/McpReport.cpp" line="456"/>
@@ -13552,8 +13552,8 @@ Formu açmak hiçbir şey göndermez - sitedeki düğmeye yine de basmanız gere
     </message>
     <message>
         <location filename="Mcp/McpReport.cpp" line="670"/>
-        <source>Written to %1 - %2 setting(s), as an INI section plus the equivalent SbieIni.exe commands.</source>
-        <translation>%1 konumuna yazıldı - %2 ayar, bir INI bölümü ve eşdeğer SbieIni.exe komutları olarak.</translation>
+        <source>Written to %1 - %2 setting(s), as an INI section plus the equivalent MyIni.exe commands.</source>
+        <translation>%1 konumuna yazıldı - %2 ayar, bir INI bölümü ve eşdeğer MyIni.exe komutları olarak.</translation>
     </message>
     <message>
         <location filename="Mcp/McpReport.cpp" line="678"/>

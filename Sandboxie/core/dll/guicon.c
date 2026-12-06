@@ -82,7 +82,7 @@ _FX BOOLEAN Gui_InitConsole1(void)
     HMODULE module = Dll_Kernel32;
 
     // NoSbieCons BEGIN
-    if (Dll_CompartmentMode || SbieApi_QueryConfBool(NULL, L"NoSandboxieConsole", FALSE)) {
+    if (Dll_CompartmentMode || MyApi_QueryConfBool(NULL, L"NoSandboxieConsole", FALSE)) {
 
         //
         // We need to set Gui_ConsoleHwnd in order for Gui_InitConsole2 to start up properly,
@@ -255,7 +255,7 @@ _FX BOOL Gui_ConnectConsole(ULONG ShowFlag)
     if (! NT_SUCCESS(status)) {
         WCHAR errtxt[48];
         Sbie_snwprintf(errtxt, 48, L"ConsoleInit (%08X)", status);
-        SbieApi_Log(2205, errtxt);
+        MyApi_Log(2205, errtxt);
         return FALSE;
     }
 

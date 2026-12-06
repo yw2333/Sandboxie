@@ -23,7 +23,7 @@ DefaultDirName={code:InstallPath}
 DefaultGroupName={#MyAppName}
 Uninstallable=not IsPortable
 UninstallDisplayIcon={app}\SandMan.exe
-OutputBaseFilename={#MyAppName}-{#MyAppArch}-v{#MyAppVersion}
+OutputBaseFilename=My-Plus-{#MyAppArch}-v{#MyAppVersion}
 Compression=lzma
 ArchitecturesAllowed={#MyAppArch}
 ArchitecturesInstallIn64BitMode=x64 arm64
@@ -62,20 +62,20 @@ Name: "InstallImDisk"; Description: "{cm:InstallImDisk}"; MinVersion: 0.0,5.0; F
 Source: ".\Release\{#MyAppSrc}\*"; DestDir: "{app}"; MinVersion: 0.0,5.0; Flags: recursesubdirs ignoreversion; Excludes: "*.pdb"
 
 ; Include the .pdb files for all builds.
-Source: ".\Release\{#MyAppSrc}\SbieDrv.pdb"; DestDir: "{app}"; MinVersion: 0.0,5.0; Flags: ignoreversion
-Source: ".\Release\{#MyAppSrc}\SbieDll.pdb"; DestDir: "{app}"; MinVersion: 0.0,5.0; Flags: ignoreversion
+Source: ".\Release\{#MyAppSrc}\MyDrv.pdb"; DestDir: "{app}"; MinVersion: 0.0,5.0; Flags: ignoreversion
+Source: ".\Release\{#MyAppSrc}\MyDll.pdb"; DestDir: "{app}"; MinVersion: 0.0,5.0; Flags: ignoreversion
 
 ; Include 32-bit .pdb file only in x64 and ARM64 builds.
 #if MyAppArch == "x64"
-Source: ".\Release\{#MyAppSrc}\32\SbieDll.pdb"; DestDir: "{app}\32\"; MinVersion: 0.0,5.0; Flags: ignoreversion
+Source: ".\Release\{#MyAppSrc}\32\MyDll.pdb"; DestDir: "{app}\32\"; MinVersion: 0.0,5.0; Flags: ignoreversion
 #endif
 #if MyAppArch == "arm64"
-Source: ".\Release\{#MyAppSrc}\32\SbieDll.pdb"; DestDir: "{app}\32\"; MinVersion: 0.0,5.0; Flags: ignoreversion
+Source: ".\Release\{#MyAppSrc}\32\MyDll.pdb"; DestDir: "{app}\32\"; MinVersion: 0.0,5.0; Flags: ignoreversion
 #endif
 
 ; Include 64-bit .pdb file only in ARM64 builds.
 #if MyAppArch == "arm64"
-Source: ".\Release\{#MyAppSrc}\64\SbieDll.pdb"; DestDir: "{app}\64\"; MinVersion: 0.0,5.0; Flags: ignoreversion
+Source: ".\Release\{#MyAppSrc}\64\MyDll.pdb"; DestDir: "{app}\64\"; MinVersion: 0.0,5.0; Flags: ignoreversion
 #endif
 
 ; Only if portable.
@@ -108,9 +108,6 @@ Filename: "{app}\{#MyAppName}.ini"; Section: "Options"; Key: "UiLanguage"; Strin
 [InstallDelete]
 ; Delete obsolete files and folders as the first step of installation.
 Type: filesandordirs; Name: "{app}\translations"
-Type: files; Name: "{app}\SbieDrv.sys.w10"
-Type: files; Name: "{app}\SbieDrv.sys.rc4"
-Type: files; Name: "{app}\SbieIni.exe.sig"
 Type: files; Name: "{app}\libcrypto-1_1-x64.dll"
 Type: files; Name: "{app}\libssl-1_1-x64.dll"
 ; No longer used since 1.15.5
@@ -155,10 +152,10 @@ Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Services\SbieDrv"; ValueType: stri
 
 [Run]
 ; Install the Sbie driver.
-Filename: "{app}\KmdUtil.exe"; Parameters: "install SbieDrv ""{app}\SbieDrv.sys"" type=kernel start=demand msgfile=""{app}\SbieMsg.dll"" altitude=86900"; StatusMsg: "KmdUtil install SbieDrv..."; Check: not IsPortable
+Filename: "{app}\KmdUtil.exe"; Parameters: "install SbieDrv ""{app}\MyDrv.sys"" type=kernel start=demand msgfile=""{app}\MyMsg.dll"" altitude=86900"; StatusMsg: "KmdUtil install SbieDrv..."; Check: not IsPortable
 
 ; Install the Sbie service.
-Filename: "{app}\KmdUtil.exe"; Parameters: "install SbieSvc ""{app}\SbieSvc.exe"" type=own start=auto msgfile=""{app}\SbieMsg.dll"" display=""Sandboxie Service"" group=UIGroup"; StatusMsg: "KmdUtil install SbieSvc..."; Check: not IsPortable
+Filename: "{app}\KmdUtil.exe"; Parameters: "install SbieSvc ""{app}\MySvc.exe"" type=own start=auto msgfile=""{app}\MyMsg.dll"" display=""Sandboxie Service"" group=UIGroup"; StatusMsg: "KmdUtil install SbieSvc..."; Check: not IsPortable
 
 ; Update metadata (templates and translations)
 Filename: "{app}\UpdUtil.exe"; Parameters: {code:GetParams}; StatusMsg: "UpdUtill checking for updates..."; Check: IsRefresh
@@ -403,8 +400,8 @@ var
   ExecRet: Integer;
 begin
   // Terminate only hosts that currently loaded our shell extension module.
-  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM dllhost.exe /FI "MODULES eq SbieShellExt.dll" /F', '', SW_HIDE, ewWaitUntilTerminated, ExecRet);
-  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM rundll32.exe /FI "MODULES eq SbieShellExt.dll" /F', '', SW_HIDE, ewWaitUntilTerminated, ExecRet);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM dllhost.exe /FI "MODULES eq MyShellExt.dll" /F', '', SW_HIDE, ewWaitUntilTerminated, ExecRet);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM rundll32.exe /FI "MODULES eq MyShellExt.dll" /F', '', SW_HIDE, ewWaitUntilTerminated, ExecRet);
 end;
 
 
@@ -436,9 +433,9 @@ begin
   begin
 
     // Stop processes.
-    Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM SandMan.exe /IM SbieCtrl.exe /IM Start.exe /F', '', SW_HIDE, ewWaitUntilTerminated, ExecRet);
+    Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM SandMan.exe /IM MyCtrl.exe /IM Start.exe /F', '', SW_HIDE, ewWaitUntilTerminated, ExecRet);
 
-    // Make sure shell extension hosts do not lock SbieShellExt.dll during file replacement.
+    // Make sure shell extension hosts do not lock MyShellExt.dll during file replacement.
     KillShellExtensionHosts();
 
     Result := ShutdownSbie();
@@ -728,7 +725,7 @@ begin
     Exec(ExpandConstant('{app}\SandMan.exe'), '/ShellUninstall', '', SW_SHOWNORMAL, ewWaitUntilTerminated, ExecRet);
   end else begin
     Log('Debug: SbieCtrl /uninstall');
-    Exec(ExpandConstant('{app}\sbiectrl.exe'), '/uninstall', '', SW_SHOWNORMAL, ewWaitUntilTerminated, ExecRet);
+    Exec(ExpandConstant('{app}\MyCtrl.exe'), '/uninstall', '', SW_SHOWNORMAL, ewWaitUntilTerminated, ExecRet);
   end;
   if RegKeyExists(HKCU, 'Software\Xanasoft\{#MyAppName}') then begin
     Log('Debug: RegDeleteKeyIncludingSubkeys HKCU\Software\Xanasoft\Sandboxie-Plus');
@@ -756,9 +753,9 @@ begin
     exit;
 
   // Stop processes.
-  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM SandMan.exe /IM SbieCtrl.exe /IM Start.exe /F', '', SW_HIDE, ewWaitUntilTerminated, ExecRet);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM SandMan.exe /IM MyCtrl.exe /IM Start.exe /F', '', SW_HIDE, ewWaitUntilTerminated, ExecRet);
 
-  // Make sure shell extension hosts do not lock SbieShellExt.dll during removal.
+  // Make sure shell extension hosts do not lock MyShellExt.dll during removal.
   KillShellExtensionHosts();
 
   // User to confirm extra files to remove.

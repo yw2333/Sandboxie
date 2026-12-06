@@ -46,21 +46,21 @@ SetCompressor /SOLID /FINAL lzma
 ;!define SBIEDRV_SYS4    "${SBIEDRV_SYS}.rc4"
 ;!define SBIEDRV_SYSX    "${SBIEDRV_SYS}.w10"
 
-!define OUTFILE_BOTH    "${PRODUCT_NAME}Install.exe"
+!define OUTFILE_BOTH    "MyInstall.exe"
 !define NAME_Win32      "${PRODUCT_FULL_NAME} ${VERSION} (32-bit)"
 !ifdef INCLUDE_VCREDIST_DNLD
-!define OUTFILE_Win32   "${PRODUCT_NAME}Install32_VCRedist.exe"
+!define OUTFILE_Win32   "MyInstall32_VCRedist.exe"
 !else
-!define OUTFILE_Win32   "${PRODUCT_NAME}Install32.exe"
+!define OUTFILE_Win32   "MyInstall32.exe"
 !endif
 !define ARCH_Win32      "Win32"
 !define BIN_ROOT_Win32  "${BIN_ROOT_BASE}\Win32\SbieRelease"
 
 !define NAME_x64        "${PRODUCT_FULL_NAME} ${VERSION} (64-bit)"
 !ifdef INCLUDE_VCREDIST_DNLD
-!define OUTFILE_x64     "${PRODUCT_NAME}Install64_VCRedist.exe"
+!define OUTFILE_x64     "MyInstall64_VCRedist.exe"
 !else
-!define OUTFILE_x64     "${PRODUCT_NAME}Install64.exe"
+!define OUTFILE_x64     "MyInstall64.exe"
 !endif
 !define ARCH_x64        "x64"
 !define BIN_ROOT_x64	"${BIN_ROOT_BASE}\x64\SbieRelease"
@@ -440,8 +440,8 @@ InstDir_CheckPath:
 
 InstDir_Check_Suffix:
 
-    Push -12
-    Pop  $2
+    StrLen $2 "\${SBIEDRV_SYS}"
+    IntOp $2 0 - $2
     StrCpy $1 $0 "" $2
     StrCmp $1 "\${SBIEDRV_SYS}" InstDir_Suffix_Good
 
@@ -883,7 +883,7 @@ Section ""
 ;
 
     File "/oname=$PLUGINSDIR\KmdUtil.exe" "${BIN_ROOT}\KmdUtil.Exe"
-    File "/oname=$PLUGINSDIR\${SBIEMSG_DLL}" "${BIN_ROOT}\SbieMsg.dll"
+    File "/oname=$PLUGINSDIR\${SBIEMSG_DLL}" "${BIN_ROOT}\MyMsg.dll"
     File "/oname=$PLUGINSDIR\${SBIEDLL_DLL}" "${BIN_ROOT}\${SBIEDLL_DLL}"
 
     StrCpy $0 ""
@@ -1054,8 +1054,8 @@ WriteLoop:
 
     File /oname=${SBIEDLL_DLL} "${BIN_ROOT}\${SBIEDLL_DLL}"
 
-    File /oname=${SBIESVC_EXE} "${BIN_ROOT}\SbieSvc.exe"
-    File /oname=${SBIESVC_EXE}.sig "${BIN_ROOT}\SbieSvc.exe.sig"
+    File /oname=${SBIESVC_EXE} "${BIN_ROOT}\MySvc.exe"
+    File /oname=${SBIESVC_EXE}.sig "${BIN_ROOT}\MySvc.exe.sig"
 
 !if "${_BUILDARCH}" == "x64"
 
@@ -1063,32 +1063,32 @@ WriteLoop:
 
     File /oname=32\${SBIEDLL_DLL} "${BIN_ROOT_Win32}\${SBIEDLL_DLL}"
 
-    File /oname=32\${SBIESVC_EXE} "${BIN_ROOT_Win32}\SbieSvc.exe"
+    File /oname=32\${SBIESVC_EXE} "${BIN_ROOT_Win32}\MySvc.exe"
 
 !endif
 
-    File /oname=${SBIEMSG_DLL} "${BIN_ROOT}\SbieMsg.dll"
+    File /oname=${SBIEMSG_DLL} "${BIN_ROOT}\MyMsg.dll"
 
-    File /oname=${SBIEDRV_SYS} "${BIN_ROOT}\SbieDrv.sys"
-;    File /oname=${SBIEDRV_SYS4} "${BIN_ROOT}\SbieDrv.sys.rc4"
-;    File /oname=${SBIEDRV_SYSX} "${BIN_ROOT}\SbieDrv.sys.w10"
+    File /oname=${SBIEDRV_SYS} "${BIN_ROOT}\MyDrv.sys"
+;    File /oname=${SBIEDRV_SYS4} "${BIN_ROOT}\MyDrv.sys.rc4"
+;    File /oname=${SBIEDRV_SYSX} "${BIN_ROOT}\MyDrv.sys.w10"
 
     File /oname=KmdUtil.exe "${BIN_ROOT}\KmdUtil.Exe"
     File /oname=UpdUtil.exe "${BIN_ROOT}\UpdUtil.Exe"
 
-    File /oname=SboxHostDll.dll			   "${BIN_ROOT}\SboxHostDll.dll"
+    File /oname=MyHostDll.dll			   "${BIN_ROOT}\MyHostDll.dll"
 
-    File /oname=${SANDBOXIE}RpcSs.exe      "${BIN_ROOT}\SandboxieRpcSs.exe"
-    File /oname=${SANDBOXIE}DcomLaunch.exe "${BIN_ROOT}\SandboxieDcomLaunch.exe"
-    File /oname=${SANDBOXIE}BITS.exe       "${BIN_ROOT}\SandboxieBITS.exe"
-    File /oname=${SANDBOXIE}Crypto.exe     "${BIN_ROOT}\SandboxieCrypto.exe"
-    File /oname=${SANDBOXIE}WUAU.exe       "${BIN_ROOT}\SandboxieWUAU.exe"
+    File /oname=MyRpcSs.exe      "${BIN_ROOT}\MyRpcSs.exe"
+    File /oname=MyDcomLaunch.exe "${BIN_ROOT}\MyDcomLaunch.exe"
+    File /oname=MyBITS.exe       "${BIN_ROOT}\MyBITS.exe"
+    File /oname=MyCrypto.exe     "${BIN_ROOT}\MyCrypto.exe"
+    File /oname=MyWUAU.exe       "${BIN_ROOT}\MyWUAU.exe"
 
     File /oname=${START_EXE} "${BIN_ROOT}\Start.exe"
     File /oname=${START_EXE}.sig "${BIN_ROOT}\Start.exe.sig"
 
-    File /oname=${SBIECTRL_EXE} "${BIN_ROOT}\SbieCtrl.exe"
-    File /oname=${SBIECTRL_EXE}.sig "${BIN_ROOT}\SbieCtrl.exe.sig"
+    File /oname=${SBIECTRL_EXE} "${BIN_ROOT}\MyCtrl.exe"
+    File /oname=${SBIECTRL_EXE}.sig "${BIN_ROOT}\MyCtrl.exe.sig"
 
     File "..\install\Templates.ini"
 
@@ -1096,7 +1096,7 @@ WriteLoop:
     File "Manifest1.txt"
     File "Manifest2.txt"
 
-    File /oname=${SBIEINI_EXE} "${BIN_ROOT}\SbieIni.exe"
+    File /oname=${SBIEINI_EXE} "${BIN_ROOT}\MyIni.exe"
 
     File "whatsnew.html"
 
@@ -1193,16 +1193,15 @@ Function DeleteProgramFiles
     Delete "$INSTDIR\KmdUtil.exe"
     Delete "$INSTDIR\UpdUtil.exe"
 
-    Delete "$INSTDIR\SboxHostDll.dll"
+    Delete "$INSTDIR\MyHostDll.dll"
 
     Delete "$INSTDIR\boxHostDll.dll"
 
-    Delete "$INSTDIR\${SANDBOXIE}WUAU.exe"
-    Delete "$INSTDIR\${SANDBOXIE}EventSys.exe"
-    Delete "$INSTDIR\${SANDBOXIE}Crypto.exe"
-    Delete "$INSTDIR\${SANDBOXIE}BITS.exe"
-    Delete "$INSTDIR\${SANDBOXIE}DcomLaunch.exe"
-    Delete "$INSTDIR\${SANDBOXIE}RpcSs.exe"
+    Delete "$INSTDIR\MyWUAU.exe"
+    Delete "$INSTDIR\MyCrypto.exe"
+    Delete "$INSTDIR\MyBITS.exe"
+    Delete "$INSTDIR\MyDcomLaunch.exe"
+    Delete "$INSTDIR\MyRpcSs.exe"
 
     Delete "$INSTDIR\${START_EXE}"
     Delete "$INSTDIR\${START_EXE}.sig"
@@ -1610,9 +1609,9 @@ Driver_Install:
 ;  StrCmp $Win7Driver "" now_w7_Drv
 ;
 ;;  MessageBox MB_OK $Win7Driver
-;  Delete "$INSTDIR\SbieDrv.sys.w10"
-;  Rename "$INSTDIR\SbieDrv.sys" "$INSTDIR\SbieDrv.sys.w10"
-;  CopyFiles $Win7Driver "$INSTDIR\SbieDrv.sys.rc4"
+;  Delete "$INSTDIR\MyDrv.sys.w10"
+;  Rename "$INSTDIR\MyDrv.sys" "$INSTDIR\MyDrv.sys.w10"
+;  CopyFiles $Win7Driver "$INSTDIR\MyDrv.sys.rc4"
 ;
 ;now_w7_Drv:
 

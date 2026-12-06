@@ -43,9 +43,9 @@ extern P_NtDeviceIoControlFile __sys_NtDeviceIoControlFile;
 //---------------------------------------------------------------------------
 
 
-static NTSTATUS SbieApi_Ioctl(ULONG64 *parms);
+static NTSTATUS MyApi_Ioctl(ULONG64 *parms);
 
-static NTSTATUS SbieApi_IoctlTrace(ULONG64 *parms);
+static NTSTATUS MyApi_IoctlTrace(ULONG64 *parms);
 
 //---------------------------------------------------------------------------
 // Variables
@@ -92,11 +92,11 @@ int __CRTDECL Sbie_snprintf(char *_Buffer, size_t Count, const char * const _For
 }
 
 //---------------------------------------------------------------------------
-// SbieApi_Ioctl
+// MyApi_Ioctl
 //---------------------------------------------------------------------------
 
 
-_FX NTSTATUS SbieApi_Ioctl(ULONG64 *parms)
+_FX NTSTATUS MyApi_Ioctl(ULONG64 *parms)
 {
     NTSTATUS status;
     OBJECT_ATTRIBUTES objattrs;
@@ -112,8 +112,8 @@ _FX NTSTATUS SbieApi_Ioctl(ULONG64 *parms)
     if (Dll_SbieTrace && parms[0] != API_MONITOR_PUT2) {
         WCHAR dbg[1024];
         extern const wchar_t* Trace_SbieDrvFunc2Str(ULONG func);
-        Sbie_snwprintf(dbg, 1024, L"SbieApi_Ioctl: %s %s", Dll_ImageName, Trace_SbieDrvFunc2Str((ULONG)parms[0]));
-        SbieApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, dbg);
+        Sbie_snwprintf(dbg, 1024, L"MyApi_Ioctl: %s %s", Dll_ImageName, Trace_SbieDrvFunc2Str((ULONG)parms[0]));
+        MyApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, dbg);
     }
 
     if (SbieApi_DeviceHandle == INVALID_HANDLE_VALUE) {
@@ -190,11 +190,11 @@ _FX NTSTATUS SbieApi_Ioctl(ULONG64 *parms)
 
 
 //---------------------------------------------------------------------------
-// SbieApi_CallFunc
+// MyApi_CallFunc
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_Call(ULONG api_code, LONG arg_num, ...) 
+_FX LONG MyApi_Call(ULONG api_code, LONG arg_num, ...)
 {
     va_list valist;
     NTSTATUS status;
@@ -211,30 +211,30 @@ _FX LONG SbieApi_Call(ULONG api_code, LONG arg_num, ...)
         parms[i] = (ULONG64)va_arg(valist, ULONG_PTR);
     va_end(valist);
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_GetVersion
+// MyApi_GetVersion
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_GetVersion(
+_FX LONG MyApi_GetVersion(
     WCHAR *out_version)     // WCHAR [16]
 {
-    return SbieApi_GetVersionEx(out_version, NULL);
+    return MyApi_GetVersionEx(out_version, NULL);
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_GetVersionEx
+// MyApi_GetVersionEx
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_GetVersionEx(
+_FX LONG MyApi_GetVersionEx(
     WCHAR* version_string,  // WCHAR [16]
     ULONG* abi_version)
 {
@@ -247,7 +247,7 @@ _FX LONG SbieApi_GetVersionEx(
     args->string.val = version_string;
     args->abi_ver.val = abi_version;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status)){
         if (version_string) wcscpy(version_string, L"unknown");
@@ -265,11 +265,11 @@ _FX LONG SbieApi_GetVersionEx(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_GetWork
+// MyApi_GetWork
 //---------------------------------------------------------------------------
 
 /*
-_FX LONG SbieApi_GetWork(
+_FX LONG MyApi_GetWork(
     ULONG SessionId,
     void *Buffer,
     ULONG *Length)
@@ -285,18 +285,18 @@ _FX LONG SbieApi_GetWork(
     args->buffer_len.val64 = *Length;
     args->result_len_ptr.val64 = (ULONG64)(ULONG_PTR)Length;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }
 */
 
 //---------------------------------------------------------------------------
-// SbieApi_GetMessage
+// MyApi_GetMessage
 //---------------------------------------------------------------------------
 
 
-_FX ULONG SbieApi_GetMessage(
+_FX ULONG MyApi_GetMessage(
 	ULONG* MessageNum,
 	ULONG SessionId,
 	ULONG *MessageId,
@@ -321,36 +321,36 @@ _FX ULONG SbieApi_GetMessage(
 	args->msgtext.val = &msgtext;
 	args->process_id.val = Pid;
 
-	status = SbieApi_Ioctl(parms);
+	status = MyApi_Ioctl(parms);
 
 	return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_Log
+// MyApi_Log
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_Log(
+_FX LONG MyApi_Log(
     ULONG msgid,
     const WCHAR *format, ...)
 {
     ULONG status;
     va_list va_args;
     va_start(va_args, format);
-    status = SbieApi_vLogEx(-1, msgid, format, va_args);
+    status = MyApi_vLogEx(-1, msgid, format, va_args);
     va_end(va_args);
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_LogEx
+// MyApi_LogEx
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_LogEx(
+_FX LONG MyApi_LogEx(
     ULONG session_id,
     ULONG msgid,
     const WCHAR *format, ...)
@@ -358,18 +358,18 @@ _FX LONG SbieApi_LogEx(
     ULONG status;
     va_list va_args;
     va_start(va_args, format);
-    status = SbieApi_vLogEx(session_id, msgid, format, va_args);
+    status = MyApi_vLogEx(session_id, msgid, format, va_args);
     va_end(va_args);
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_vLogEx
+// MyApi_vLogEx
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_vLogEx(
+_FX LONG MyApi_vLogEx(
     ULONG session_id,
     ULONG msgid,
     const WCHAR *format,
@@ -393,7 +393,7 @@ _FX LONG SbieApi_vLogEx(
 
     Sbie_snwprintf((WCHAR *)tmp1, 510, L"%S", tmp2);
 
-	status = SbieApi_LogMsgEx(session_id, msgid, (WCHAR*)tmp1, (USHORT)wcslen((WCHAR *)tmp1) * sizeof(WCHAR));
+	status = MyApi_LogMsgEx(session_id, msgid, (WCHAR*)tmp1, (USHORT)wcslen((WCHAR *)tmp1) * sizeof(WCHAR));
 
     Dll_Free(tmp1);
 
@@ -402,11 +402,11 @@ _FX LONG SbieApi_vLogEx(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_LogMsgEx
+// MyApi_LogMsgEx
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_LogMsgEx(
+_FX LONG MyApi_LogMsgEx(
 	ULONG session_id,
 	ULONG msgid,
 	const WCHAR* msg_data,
@@ -431,18 +431,18 @@ _FX LONG SbieApi_LogMsgEx(
 	args->msgid.val = msgid;
 	args->msgtext.val = &msgtext;
 	//args->process_id.val = 
-	status = SbieApi_Ioctl(parms);
+	status = MyApi_Ioctl(parms);
 
 	return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_LogMsgExt
+// MyApi_LogMsgExt
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_LogMsgExt(
+_FX LONG MyApi_LogMsgExt(
 	ULONG session_id,
 	ULONG msgid,
 	const WCHAR** strings)
@@ -464,7 +464,7 @@ _FX LONG SbieApi_LogMsgExt(
 			temp += len;
 		}
 
-		status = SbieApi_LogMsgEx(session_id, msgid, buff, (USHORT)size);
+		status = MyApi_LogMsgEx(session_id, msgid, buff, (USHORT)size);
 
 		Dll_Free(buff);
 
@@ -477,11 +477,11 @@ _FX LONG SbieApi_LogMsgExt(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_GetHomePath
+// MyApi_GetHomePath
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_GetHomePath(
+_FX LONG MyApi_GetHomePath(
     WCHAR *NtPath, ULONG NtPathMaxLen, WCHAR *DosPath, ULONG DosPathMaxLen)
 {
     NTSTATUS status;
@@ -504,7 +504,7 @@ _FX LONG SbieApi_GetHomePath(
         args->nt_path.val64     = (ULONG64)(ULONG_PTR)&nt_path_uni;
     if (DosPath)
         args->dos_path.val64    = (ULONG64)(ULONG_PTR)&dos_path_uni;
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status)) {
         if (NtPath)
@@ -518,29 +518,29 @@ _FX LONG SbieApi_GetHomePath(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryProcess
+// MyApi_QueryProcess
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_QueryProcess(
+_FX LONG MyApi_QueryProcess(
     HANDLE ProcessId,
     WCHAR *out_box_name_wchar34,
     WCHAR *out_image_name_wchar96,
     WCHAR *out_sid_wchar96,
     ULONG *out_session_id)
 {
-    return SbieApi_QueryProcessEx2(
+    return MyApi_QueryProcessEx2(
         ProcessId, 96, out_box_name_wchar34, out_image_name_wchar96,
         out_sid_wchar96, out_session_id, NULL);
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryProcessEx
+// MyApi_QueryProcessEx
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_QueryProcessEx(
+_FX LONG MyApi_QueryProcessEx(
     HANDLE ProcessId,
     ULONG image_name_len_in_wchars,
     WCHAR *out_box_name_wchar34,
@@ -548,18 +548,18 @@ _FX LONG SbieApi_QueryProcessEx(
     WCHAR *out_sid_wchar96,
     ULONG *out_session_id)
 {
-    return SbieApi_QueryProcessEx2(
+    return MyApi_QueryProcessEx2(
         ProcessId, image_name_len_in_wchars, out_box_name_wchar34,
         out_image_name_wcharXXX, out_sid_wchar96, out_session_id, NULL);
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryProcessEx2
+// MyApi_QueryProcessEx2
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_QueryProcessEx2(
+_FX LONG MyApi_QueryProcessEx2(
     HANDLE ProcessId,
     ULONG image_name_len_in_wchars,
     WCHAR *out_box_name_wchar34,
@@ -608,7 +608,7 @@ _FX LONG SbieApi_QueryProcessEx2(
     if (out_create_time)
         args->create_time.val64 = (ULONG64)(ULONG_PTR)out_create_time;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status)) {
 
@@ -636,23 +636,23 @@ _FX LONG SbieApi_QueryProcessEx2(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryProcessInfo
+// MyApi_QueryProcessInfo
 //---------------------------------------------------------------------------
 
 
-_FX ULONG64 SbieApi_QueryProcessInfo(
+_FX ULONG64 MyApi_QueryProcessInfo(
     HANDLE ProcessId,
     ULONG info_type)
 {
-    return SbieApi_QueryProcessInfoEx(ProcessId, info_type, 0);
+    return MyApi_QueryProcessInfoEx(ProcessId, info_type, 0);
 }
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryProcessInfoEx
+// MyApi_QueryProcessInfoEx
 //---------------------------------------------------------------------------
 
 
-_FX ULONG64 SbieApi_QueryProcessInfoEx(
+_FX ULONG64 MyApi_QueryProcessInfoEx(
     HANDLE ProcessId,
     ULONG info_type,
     ULONG64 ext_data)
@@ -670,7 +670,7 @@ _FX ULONG64 SbieApi_QueryProcessInfoEx(
     args->info_data.val64       = (ULONG64)(ULONG_PTR)&ResultValue;
     args->ext_data.val64        = (ULONG64)(ULONG_PTR)ext_data;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status))
         ResultValue = 0;
@@ -680,11 +680,11 @@ _FX ULONG64 SbieApi_QueryProcessInfoEx(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryProcessInfoStr
+// MyApi_QueryProcessInfoStr
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_QueryProcessInfoStr(
+_FX LONG MyApi_QueryProcessInfoStr(
     HANDLE ProcessId,
     ULONG info_type,
     WCHAR *out_str,
@@ -709,7 +709,7 @@ _FX LONG SbieApi_QueryProcessInfoStr(
         args->ext_data.val64 = (ULONG64)(ULONG_PTR)&UniStr;
     }
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (!NT_SUCCESS(status)) {
         if (out_str)
@@ -721,11 +721,11 @@ _FX LONG SbieApi_QueryProcessInfoStr(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryBoxPath
+// MyApi_QueryBoxPath
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_QueryBoxPath(
+_FX LONG MyApi_QueryBoxPath(
     const WCHAR *box_name,              // WCHAR [BOXNAME_COUNT]
     WCHAR *out_file_path,
     WCHAR *out_key_path,
@@ -771,7 +771,7 @@ _FX LONG SbieApi_QueryBoxPath(
     args->key_path_len.val  = inout_key_path_len;
     args->ipc_path_len.val  = inout_ipc_path_len;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status)) {
         if (out_file_path)
@@ -787,11 +787,11 @@ _FX LONG SbieApi_QueryBoxPath(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryProcessPath
+// MyApi_QueryProcessPath
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_QueryProcessPath(
+_FX LONG MyApi_QueryProcessPath(
     HANDLE ProcessId,
     WCHAR *out_file_path,
     WCHAR *out_key_path,
@@ -837,7 +837,7 @@ _FX LONG SbieApi_QueryProcessPath(
     args->key_path_len.val  = inout_key_path_len;
     args->ipc_path_len.val  = inout_ipc_path_len;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status)) {
         if (out_file_path)
@@ -853,11 +853,11 @@ _FX LONG SbieApi_QueryProcessPath(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryPathList
+// MyApi_QueryPathList
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_QueryPathList(
+_FX LONG MyApi_QueryPathList(
     ULONG path_code,
     ULONG *path_len,
     WCHAR *path_str,
@@ -875,18 +875,18 @@ _FX LONG SbieApi_QueryPathList(
     args->path_str.val64 = (ULONG64)(ULONG_PTR)path_str;
     args->process_id.val64 = (ULONG64)(ULONG_PTR)process_id;
     args->prepend_level.val = prepend_level;
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_EnumProcessEx
+// MyApi_EnumProcessEx
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_EnumProcessEx(
+_FX LONG MyApi_EnumProcessEx(
     const WCHAR *box_name,          // WCHAR [BOXNAME_COUNT]
     BOOLEAN all_sessions,
     ULONG which_session,            // -1 for current session
@@ -903,7 +903,7 @@ _FX LONG SbieApi_EnumProcessEx(
     parms[3] = (ULONG64)(ULONG_PTR)all_sessions;
     parms[4] = (ULONG64)(LONG_PTR)which_session;
     parms[5] = (ULONG64)(LONG_PTR)boxed_count;
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (!NT_SUCCESS(status) && boxed_pids)
         boxed_pids[0] = 0;
@@ -913,11 +913,11 @@ _FX LONG SbieApi_EnumProcessEx(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_DisableForceProcess
+// MyApi_DisableForceProcess
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_DisableForceProcess(
+_FX LONG MyApi_DisableForceProcess(
     ULONG *NewState,
     ULONG *OldState)
 {
@@ -930,7 +930,7 @@ _FX LONG SbieApi_DisableForceProcess(
     args->func_code               = API_DISABLE_FORCE_PROCESS;
     args->set_flag.val64          = (ULONG64)(ULONG_PTR)NewState;
     args->get_flag.val64          = (ULONG64)(ULONG_PTR)OldState;
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status)) {
         if (OldState)
@@ -942,11 +942,11 @@ _FX LONG SbieApi_DisableForceProcess(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_HookTramp
+// MyApi_HookTramp
 //---------------------------------------------------------------------------
 
 
-/*_FX LONG SbieApi_HookTramp(void *Source, void *Trampoline)
+/*_FX LONG MyApi_HookTramp(void *Source, void *Trampoline)
 {
     NTSTATUS status;
     __declspec(align(8)) ULONG64 parms[API_NUM_ARGS];
@@ -955,18 +955,18 @@ _FX LONG SbieApi_DisableForceProcess(
     parms[0] = API_HOOK_TRAMP;
     parms[1] = (ULONG64)(ULONG_PTR)Source;
     parms[2] = (ULONG64)(ULONG_PTR)Trampoline;
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }*/
 
 
 //---------------------------------------------------------------------------
-// SbieApi_RenameFile
+// MyApi_RenameFile
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_RenameFile(
+_FX LONG MyApi_RenameFile(
     HANDLE FileHandle,
     const WCHAR *TargetDir, const WCHAR *TargetName,
     BOOLEAN ReplaceIfExists)
@@ -992,18 +992,18 @@ _FX LONG SbieApi_RenameFile(
     args->target_name.val64       = (ULONG64)(ULONG_PTR)&name_uni;
     args->replace_if_exists.val64 = (ULONG64)(ULONG_PTR)ReplaceIfExists;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_GetFileName
+// MyApi_GetFileName
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_GetFileName(
+_FX LONG MyApi_GetFileName(
     HANDLE FileHandle,
     WCHAR *NameBuf,
     ULONG *NameLen,
@@ -1019,7 +1019,7 @@ _FX LONG SbieApi_GetFileName(
     args->name_len.val64          = (ULONG64)(ULONG_PTR)NameLen;
     args->name_buf.val64          = (ULONG64)(ULONG_PTR)NameBuf;
     args->type_buf.val64          = (ULONG64)(ULONG_PTR)ObjType;
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status)) {
         if (NameBuf)
@@ -1031,11 +1031,11 @@ _FX LONG SbieApi_GetFileName(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_OpenFile
+// MyApi_OpenFile
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_OpenFile(
+_FX LONG MyApi_OpenFile(
     HANDLE *FileHandle,
     const WCHAR *Path)
 {
@@ -1050,7 +1050,7 @@ _FX LONG SbieApi_OpenFile(
     args->path_str.val64          = (ULONG64)(ULONG_PTR)Path;
     args->file_handle.val64       = (ULONG64)(ULONG_PTR)&ResultHandle;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
     if (! NT_SUCCESS(status))
         ResultHandle = 0;
     *FileHandle = (HANDLE *)ResultHandle;
@@ -1060,11 +1060,11 @@ _FX LONG SbieApi_OpenFile(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_CheckInternetAccess
+// MyApi_CheckInternetAccess
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_CheckInternetAccess(
+_FX LONG MyApi_CheckInternetAccess(
     HANDLE ProcessId,
     const WCHAR *DeviceName32,
     BOOLEAN IssueMessage)
@@ -1151,18 +1151,18 @@ _FX LONG SbieApi_CheckInternetAccess(
     args->device_name.val64       = (ULONG64)(ULONG_PTR)(DeviceName32 ? MyDeviceName : NULL);
     args->issue_message.val64     = (ULONG64)(ULONG_PTR)IssueMessage;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_GetBlockedDll
+// MyApi_GetBlockedDll
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_GetBlockedDll(
+_FX LONG MyApi_GetBlockedDll(
     WCHAR *DllNameBuf,
     ULONG DllNameLen)
 {
@@ -1175,7 +1175,7 @@ _FX LONG SbieApi_GetBlockedDll(
     args->dll_name_buf.val64    = (ULONG64)(ULONG_PTR)DllNameBuf;
     args->dll_name_len.val64    = (ULONG64)(ULONG_PTR)DllNameLen;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status)) {
         if (DllNameBuf)
@@ -1187,11 +1187,11 @@ _FX LONG SbieApi_GetBlockedDll(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_CreateDirOrLink
+// MyApi_CreateDirOrLink
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_CreateDirOrLink(
+_FX LONG MyApi_CreateDirOrLink(
     const WCHAR *ObjectName,
     const WCHAR *TargetName)
 {
@@ -1218,18 +1218,18 @@ _FX LONG SbieApi_CreateDirOrLink(
     if (TargetName)
         args->target.val64  = (ULONG64)(ULONG_PTR)&target;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_DuplicateObject
+// MyApi_DuplicateObject
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_DuplicateObject(
+_FX LONG MyApi_DuplicateObject(
     HANDLE *TargetHandle,
     HANDLE OtherProcessHandle,
     HANDLE SourceHandle,
@@ -1250,7 +1250,7 @@ _FX LONG SbieApi_DuplicateObject(
     args->desired_access.val    = DesiredAccess;
     args->options.val           = Options;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status))
         ResultHandle = 0;
@@ -1262,11 +1262,11 @@ _FX LONG SbieApi_DuplicateObject(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_OpenProcess
+// MyApi_OpenProcess
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_OpenProcess(
+_FX LONG MyApi_OpenProcess(
     HANDLE *ProcessHandle,
     HANDLE ProcessId)
 {
@@ -1281,7 +1281,7 @@ _FX LONG SbieApi_OpenProcess(
     args->process_id.val64      = (ULONG64)(ULONG_PTR)ProcessId;
     args->process_handle.val64  = (ULONG64)(ULONG_PTR)&ResultHandle;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status))
         ResultHandle = 0;
@@ -1293,11 +1293,11 @@ _FX LONG SbieApi_OpenProcess(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_OpenDeviceMap
+// MyApi_OpenDeviceMap
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_OpenDeviceMap(
+_FX LONG MyApi_OpenDeviceMap(
     HANDLE *DirectoryHandle)
 {
     NTSTATUS status;
@@ -1308,7 +1308,7 @@ _FX LONG SbieApi_OpenDeviceMap(
     memset(parms, 0, sizeof(parms));
     args->func_code               = API_OPEN_DEVICE_MAP;
     args->handle.val64            = (ULONG64)(ULONG_PTR)&ResultHandle;
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status))
         ResultHandle = 0;
@@ -1320,11 +1320,11 @@ _FX LONG SbieApi_OpenDeviceMap(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QuerySymbolicLink
+// MyApi_QuerySymbolicLink
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_QuerySymbolicLink(
+_FX LONG MyApi_QuerySymbolicLink(
     WCHAR *NameBuf,
     ULONG NameLen)
 {
@@ -1338,7 +1338,7 @@ _FX LONG SbieApi_QuerySymbolicLink(
     args->name_buf.val64    = (ULONG64)(ULONG_PTR)NameBuf;
     args->name_len.val64    = (ULONG64)(ULONG_PTR)NameLen;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status)) {
         if (NameBuf)
@@ -1350,11 +1350,11 @@ _FX LONG SbieApi_QuerySymbolicLink(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryDrvInfo
+// MyApi_QueryDrvInfo
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_QueryDrvInfo(ULONG info_class, VOID* info_data, ULONG info_size)
+_FX LONG MyApi_QueryDrvInfo(ULONG info_class, VOID* info_data, ULONG info_size)
 {
     NTSTATUS status;
     __declspec(align(8)) ULONG64 parms[API_NUM_ARGS];
@@ -1364,18 +1364,18 @@ _FX LONG SbieApi_QueryDrvInfo(ULONG info_class, VOID* info_data, ULONG info_size
     parms[1] = info_class;
     parms[2] = (ULONG64)(ULONG_PTR)info_data;
     parms[3] = info_size;
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_ReloadConf
+// MyApi_ReloadConf
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_ReloadConf(ULONG session_id, ULONG flags)
+_FX LONG MyApi_ReloadConf(ULONG session_id, ULONG flags)
 {
     NTSTATUS status;
     __declspec(align(8)) ULONG64 parms[API_NUM_ARGS];
@@ -1384,18 +1384,18 @@ _FX LONG SbieApi_ReloadConf(ULONG session_id, ULONG flags)
     parms[0] = API_RELOAD_CONF;
     parms[1] = session_id;
     parms[2] = flags;
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_UpdateConf
+// MyApi_UpdateConf
 //---------------------------------------------------------------------------
 
 
-_FX ULONG SbieApi_UpdateConf(
+_FX ULONG MyApi_UpdateConf(
     ULONG op, 
     const WCHAR *section_name,
     const WCHAR *setting_name, 
@@ -1424,18 +1424,18 @@ _FX ULONG SbieApi_UpdateConf(
     parms[2] = (ULONG64)(ULONG_PTR)x_section;
     parms[3] = (ULONG64)(ULONG_PTR)x_setting;
     parms[4] = (ULONG64)(ULONG_PTR)(value_ptr ? &Input : NULL);
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryConf
+// MyApi_QueryConf
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_QueryConf(
+_FX LONG MyApi_QueryConf(
     const WCHAR *section_name,      // WCHAR [66]
     const WCHAR *setting_name,      // WCHAR [66]
     ULONG setting_index,
@@ -1465,7 +1465,7 @@ _FX LONG SbieApi_QueryConf(
     parms[2] = (ULONG64)(ULONG_PTR)x_setting;
     parms[3] = (ULONG64)(ULONG_PTR)&setting_index;
     parms[4] = (ULONG64)(ULONG_PTR)&Output;
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status)) {
         if (buffer_len > sizeof(WCHAR))
@@ -1477,11 +1477,11 @@ _FX LONG SbieApi_QueryConf(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryConf
+// MyApi_QueryConf
 //---------------------------------------------------------------------------
 
 
-/*_FX LONG SbieApi_QueryConf(
+/*_FX LONG MyApi_QueryConf(
     const WCHAR* section_name,      // WCHAR [66]
     const WCHAR* setting_name,      // WCHAR [66]
     ULONG setting_index,
@@ -1489,25 +1489,25 @@ _FX LONG SbieApi_QueryConf(
     ULONG buffer_len)
 {
     //if(SbieApi_DeviceHandle != INVALID_HANDLE_VALUE)
-        return SbieApi_QueryConfDrv(section_name, setting_name, setting_index, out_buffer, buffer_len);
+        return MyApi_QueryConfDrv(section_name, setting_name, setting_index, out_buffer, buffer_len);
     // else try service    
     //return STATUS_CONNECTION_INVALID;
 }*/
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryConfBool
+// MyApi_QueryConfBool
 //---------------------------------------------------------------------------
 
 
-_FX BOOLEAN SbieApi_QueryConfBool(
+_FX BOOLEAN MyApi_QueryConfBool(
     const WCHAR *section_name,      // WCHAR [66]
     const WCHAR *setting_name,      // WCHAR [66]
     BOOLEAN def)
 {
     WCHAR value[16];
     *value = L'\0';
-    SbieApi_QueryConfAsIs(
+    MyApi_QueryConfAsIs(
                     section_name, setting_name, 0, value, sizeof(value));
     if (*value == L'y' || *value == L'Y')
         return TRUE;
@@ -1518,18 +1518,18 @@ _FX BOOLEAN SbieApi_QueryConfBool(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryConfNumber
+// MyApi_QueryConfNumber
 //---------------------------------------------------------------------------
 
 
-_FX ULONG SbieApi_QueryConfNumber(
+_FX ULONG MyApi_QueryConfNumber(
     const WCHAR *section_name,      // WCHAR [66]
     const WCHAR *setting_name,      // WCHAR [66]
     ULONG def)
 {
     WCHAR value[32];
     *value = L'\0';
-    if (!NT_SUCCESS(SbieApi_QueryConfAsIs(
+    if (!NT_SUCCESS(MyApi_QueryConfAsIs(
                     section_name, setting_name, 0, value, sizeof(value)))
         || *value == L'\0') // empty string
         return def;
@@ -1548,18 +1548,18 @@ _FX ULONG SbieApi_QueryConfNumber(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryConfNumber64
+// MyApi_QueryConfNumber64
 //---------------------------------------------------------------------------
 
 
-_FX ULONG64 SbieApi_QueryConfNumber64(
+_FX ULONG64 MyApi_QueryConfNumber64(
     const WCHAR *section_name,      // WCHAR [66]
     const WCHAR *setting_name,      // WCHAR [66]
     ULONG64 def)
 {
     WCHAR value[64];
     *value = L'\0';
-    if (!NT_SUCCESS(SbieApi_QueryConfAsIs(
+    if (!NT_SUCCESS(MyApi_QueryConfAsIs(
                     section_name, setting_name, 0, value, sizeof(value)))
         || *value == L'\0') // empty string
         return def;
@@ -1578,24 +1578,24 @@ _FX ULONG64 SbieApi_QueryConfNumber64(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_EnumBoxes
+// MyApi_EnumBoxes
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_EnumBoxes(
+_FX LONG MyApi_EnumBoxes(
     LONG index,                     // initialize to -1
     WCHAR *box_name)                // WCHAR [BOXNAME_COUNT]
 {
-    return SbieApi_EnumBoxesEx(index, box_name, FALSE);
+    return MyApi_EnumBoxesEx(index, box_name, FALSE);
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_EnumBoxes
+// MyApi_EnumBoxes
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_EnumBoxesEx(
+_FX LONG MyApi_EnumBoxesEx(
     LONG index,                     // initialize to -1
     WCHAR *box_name,                // WCHAR [BOXNAME_COUNT]
     BOOLEAN return_all_sections)
@@ -1603,25 +1603,25 @@ _FX LONG SbieApi_EnumBoxesEx(
     LONG rc;
     while (1) {
         ++index;
-        rc = SbieApi_QueryConf(NULL, NULL, index | CONF_GET_NO_TEMPLS | CONF_GET_NO_EXPAND,
+        rc = MyApi_QueryConf(NULL, NULL, index | CONF_GET_NO_TEMPLS | CONF_GET_NO_EXPAND,
                                box_name, sizeof(WCHAR) * BOXNAME_COUNT);
         if (rc == STATUS_BUFFER_TOO_SMALL)
             continue;
         if (! box_name[0])
             return -1;
         if (return_all_sections ||
-                (SbieApi_IsBoxEnabled(box_name) == STATUS_SUCCESS))
+                (MyApi_IsBoxEnabled(box_name) == STATUS_SUCCESS))
             return index;
     }
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_SetUserName
+// MyApi_SetUserName
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_SetUserName(
+_FX LONG MyApi_SetUserName(
     const WCHAR *SidString,
     const WCHAR *UserName)
 {
@@ -1644,18 +1644,18 @@ _FX LONG SbieApi_SetUserName(
     args->sidstring.val64   = (ULONG64)(ULONG_PTR)&uni_sid;
     args->username.val64    = (ULONG64)(ULONG_PTR)&uni_name;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_MonitorControl
+// MyApi_MonitorControl
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_MonitorControl(
+_FX LONG MyApi_MonitorControl(
     ULONG *NewState,
     ULONG *OldState)
 {
@@ -1667,7 +1667,7 @@ _FX LONG SbieApi_MonitorControl(
     args->func_code               = API_MONITOR_CONTROL;
     args->set_flag.val64          = (ULONG64)(ULONG_PTR)NewState;
     args->get_flag.val64          = (ULONG64)(ULONG_PTR)OldState;
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status)) {
         if (OldState)
@@ -1679,11 +1679,11 @@ _FX LONG SbieApi_MonitorControl(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_MonitorPut
+// MyApi_MonitorPut
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_MonitorPut(
+_FX LONG MyApi_MonitorPut(
     ULONG Type,
     const WCHAR *Name)
 {
@@ -1696,47 +1696,47 @@ _FX LONG SbieApi_MonitorPut(
     //args->log_type.val           = Type;
     //args->log_len.val64          = wcslen(Name) * sizeof(WCHAR);
     //args->log_ptr.val64          = (ULONG64)(ULONG_PTR)Name;
-    //status = SbieApi_Ioctl(parms);
+    //status = MyApi_Ioctl(parms);
 
     //return status;
 
-    return SbieApi_MonitorPut2(Type, Name, TRUE);
+    return MyApi_MonitorPut2(Type, Name, TRUE);
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_MonitorPut2
+// MyApi_MonitorPut2
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_MonitorPut2(
+_FX LONG MyApi_MonitorPut2(
     ULONG Type,
     const WCHAR *Name,
     BOOLEAN bCheckObjectExists)
 {
-    return SbieApi_MonitorPut2Ex(Type, wcslen(Name), Name, bCheckObjectExists, FALSE);
+    return MyApi_MonitorPut2Ex(Type, wcslen(Name), Name, bCheckObjectExists, FALSE);
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_MonitorPutMsg
+// MyApi_MonitorPutMsg
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_MonitorPutMsg(
+_FX LONG MyApi_MonitorPutMsg(
     ULONG Type,
     const WCHAR* Message)
 {
-    return SbieApi_MonitorPut2Ex(Type, wcslen(Message), Message, FALSE, TRUE);
+    return MyApi_MonitorPut2Ex(Type, wcslen(Message), Message, FALSE, TRUE);
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_MonitorPut2Ex
+// MyApi_MonitorPut2Ex
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_MonitorPut2Ex(
+_FX LONG MyApi_MonitorPut2Ex(
     ULONG Type,
     ULONG NameLen,
     const WCHAR *Name,
@@ -1754,18 +1754,18 @@ _FX LONG SbieApi_MonitorPut2Ex(
     args->log_ptr.val64             = (ULONG64)(ULONG_PTR)Name;
     args->check_object_exists.val64 = bCheckObjectExists;
     args->is_message.val64          = bIsMessage;
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_IoctlTrace
+// MyApi_IoctlTrace
 //---------------------------------------------------------------------------
 
 
-__declspec(noinline) static NTSTATUS SbieApi_IoctlTrace(ULONG64 *parms)
+__declspec(noinline) static NTSTATUS MyApi_IoctlTrace(ULONG64 *parms)
 {
     IO_STATUS_BLOCK io_status;
 
@@ -1787,11 +1787,11 @@ __declspec(noinline) static NTSTATUS SbieApi_IoctlTrace(ULONG64 *parms)
 
 
 //---------------------------------------------------------------------------
-// SbieApi_MonitorPutApiTrace
+// MyApi_MonitorPutApiTrace
 //---------------------------------------------------------------------------
 
 
-__declspec(noinline) _FX LONG SbieApi_MonitorPutApiTrace(const CHAR *Name)
+__declspec(noinline) _FX LONG MyApi_MonitorPutApiTrace(const CHAR *Name)
 {
     NTSTATUS status;
     WCHAR name[128];
@@ -1823,18 +1823,18 @@ __declspec(noinline) _FX LONG SbieApi_MonitorPutApiTrace(const CHAR *Name)
     args->log_ptr.val64             = (ULONG64)(ULONG_PTR)name;
     args->check_object_exists.val64 = FALSE;
     args->is_message.val64          = FALSE;
-    status = SbieApi_IoctlTrace(parms);
+    status = MyApi_IoctlTrace(parms);
 
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_MonitorGetEx
+// MyApi_MonitorGetEx
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_MonitorPutEx(
+_FX LONG MyApi_MonitorPutEx(
     ULONG Type,
     ULONG Pid,
     ULONG Tid,
@@ -1851,17 +1851,17 @@ _FX LONG SbieApi_MonitorPutEx(
     args->log_ptr.val64          = (ULONG64)(ULONG_PTR)Message;
     args->log_pid.val            = Pid;
     args->log_tid.val            = Tid;
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }
 
 //---------------------------------------------------------------------------
-// SbieApi_MonitorGet
+// MyApi_MonitorGet
 //---------------------------------------------------------------------------
 
 
-//_FX LONG SbieApi_MonitorGet(
+//_FX LONG MyApi_MonitorGet(
 //    ULONG *Type,
 //    WCHAR *Name)                    // WCHAR [256]
 //{
@@ -1874,7 +1874,7 @@ _FX LONG SbieApi_MonitorPutEx(
 //    args->log_type.val64         = (ULONG64)(ULONG_PTR)Type;
 //    args->log_len.val64          = 256 * sizeof(WCHAR);
 //    args->log_ptr.val64          = (ULONG64)(ULONG_PTR)Name;
-//    status = SbieApi_Ioctl(parms);
+//    status = MyApi_Ioctl(parms);
 //
 //    if (! NT_SUCCESS(status)) {
 //        if (Type)
@@ -1888,11 +1888,11 @@ _FX LONG SbieApi_MonitorPutEx(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_MonitorGetEx
+// MyApi_MonitorGetEx
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_MonitorGetEx(
+_FX LONG MyApi_MonitorGetEx(
 	ULONG *Type,
 	ULONG *Pid,
     ULONG *Tid,
@@ -1910,7 +1910,7 @@ _FX LONG SbieApi_MonitorGetEx(
 	args->log_pid.val = Pid;
     args->log_tid.val = Tid;
     args->log_data.val = &log_buffer;
-	status = SbieApi_Ioctl(parms);
+	status = MyApi_Ioctl(parms);
 
 	if (!NT_SUCCESS(status)) {
 		if (Type)
@@ -1924,11 +1924,11 @@ _FX LONG SbieApi_MonitorGetEx(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_GetUnmountHive
+// MyApi_GetUnmountHive
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_GetUnmountHive(
+_FX LONG MyApi_GetUnmountHive(
     WCHAR *path)                    // WCHAR [256]
 {
     NTSTATUS status;
@@ -1938,7 +1938,7 @@ _FX LONG SbieApi_GetUnmountHive(
     memset(parms, 0, sizeof(parms));
     args->func_code               = API_GET_UNMOUNT_HIVE;
     args->path.val64              = (ULONG64)(ULONG_PTR)path;
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status)) {
         if (path)
@@ -1950,11 +1950,11 @@ _FX LONG SbieApi_GetUnmountHive(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_SessionLeader
+// MyApi_SessionLeader
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_SessionLeader(ULONG session_id, HANDLE *ProcessId)
+_FX LONG MyApi_SessionLeader(ULONG session_id, HANDLE *ProcessId)
 {
     NTSTATUS status;
     __declspec(align(8)) ULONG64 ResultValue;
@@ -1972,7 +1972,7 @@ _FX LONG SbieApi_SessionLeader(ULONG session_id, HANDLE *ProcessId)
         args->token_handle.val64  = 0;
         args->process_id.val64    = 0;
     }
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     if (! NT_SUCCESS(status))
         ResultValue = 0;
@@ -1984,11 +1984,11 @@ _FX LONG SbieApi_SessionLeader(ULONG session_id, HANDLE *ProcessId)
 
 
 //---------------------------------------------------------------------------
-// SbieApi_IsBoxEnabled
+// MyApi_IsBoxEnabled
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_IsBoxEnabled(
+_FX LONG MyApi_IsBoxEnabled(
     const WCHAR *box_name)          // WCHAR [BOXNAME_COUNT]
 {
     NTSTATUS status;
@@ -2000,18 +2000,18 @@ _FX LONG SbieApi_IsBoxEnabled(
 
     args->box_name.val64   = (ULONG64)(ULONG_PTR)box_name;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_OpenKey
+// MyApi_OpenKey
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_OpenKey(
+_FX LONG MyApi_OpenKey(
     HANDLE *KeyHandle,
     const WCHAR *Path)
 {
@@ -2026,7 +2026,7 @@ _FX LONG SbieApi_OpenKey(
     args->path_str.val64          = (ULONG64)(ULONG_PTR)Path;
     args->key_handle.val64        = (ULONG64)(ULONG_PTR)&ResultHandle;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
     if (! NT_SUCCESS(status))
         ResultHandle = 0;
     *KeyHandle = (HANDLE *)ResultHandle;
@@ -2036,11 +2036,11 @@ _FX LONG SbieApi_OpenKey(
 
 
 //---------------------------------------------------------------------------
-// SbieApi_SetLowLabelKey
+// MyApi_SetLowLabelKey
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_SetLowLabelKey(
+_FX LONG MyApi_SetLowLabelKey(
     const WCHAR *Path)
 {
     NTSTATUS status;
@@ -2052,18 +2052,18 @@ _FX LONG SbieApi_SetLowLabelKey(
     args->path_len.val64          = (ULONG64)(wcslen(Path) * sizeof(WCHAR));
     args->path_str.val64          = (ULONG64)(ULONG_PTR)Path;
 
-    status = SbieApi_Ioctl(parms);
+    status = MyApi_Ioctl(parms);
 
     return status;
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_MonitorControl
+// MyApi_MonitorControl
 //---------------------------------------------------------------------------
 
 
-_FX LONG SbieApi_ProcessExemptionControl(
+_FX LONG MyApi_ProcessExemptionControl(
 	HANDLE process_id,
 	ULONG action_id,
 	ULONG *NewState,
@@ -2079,7 +2079,7 @@ _FX LONG SbieApi_ProcessExemptionControl(
 	args->action_id.val = action_id;
 	args->set_flag.val64 = (ULONG64)(ULONG_PTR)NewState;
 	args->get_flag.val64 = (ULONG64)(ULONG_PTR)OldState;
-	status = SbieApi_Ioctl(parms);
+	status = MyApi_Ioctl(parms);
 
 	if (!NT_SUCCESS(status)) {
 		if (OldState)

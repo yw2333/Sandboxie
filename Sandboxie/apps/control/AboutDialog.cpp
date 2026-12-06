@@ -160,7 +160,7 @@ BOOL CAboutDialog::OnInitDialog()
     GetDlgItem(ID_ABOUT_COPYRIGHT)->SetWindowText(text);
 
     __declspec(align(8)) SCertInfo CertInfo = { 0 };
-    SbieApi_QueryDrvInfo(-1, &CertInfo, sizeof(CertInfo));
+    MyApi_QueryDrvInfo(-1, &CertInfo, sizeof(CertInfo));
     if (CertInfo.active)
         GetDlgItem(ID_ABOUT_INFO)->SetWindowText(CMyMsg(MSG_7988));
     else if (CertInfo.expired) // expired && !active -> outdated
@@ -203,7 +203,7 @@ static BOOL IsSerialNumber(const WCHAR* text)
 static BOOL GetHWIDFromDriver(WCHAR* hwid, ULONG size)
 {
     // Use info_class -2 to get HWID from driver
-    LONG status = SbieApi_QueryDrvInfo((ULONG)-2, hwid, size);
+    LONG status = MyApi_QueryDrvInfo((ULONG)-2, hwid, size);
     if (status != 0) {
         hwid[0] = L'\0';
         return FALSE;
@@ -217,7 +217,7 @@ static CString ReadUpdateKeyFromCert()
     CString updateKey;
 
     WCHAR CertPath[MAX_PATH];
-    SbieApi_GetHomePath(NULL, 0, CertPath, MAX_PATH);
+    MyApi_GetHomePath(NULL, 0, CertPath, MAX_PATH);
     wcscat(CertPath, L"\\Certificate.dat");
 
     HANDLE hFile = CreateFile(CertPath, FILE_GENERIC_READ,
@@ -395,12 +395,12 @@ static BOOL GetCertificateFromServer(const CString& serial, CString& outCert, CS
     DWORD Hash = wcstoul(Section.Mid(13), NULL, 16);
 
     ULONGLONG RandID = 0;
-    SbieApi_Call(API_GET_SECURE_PARAM, 3, L"RandID", (ULONG_PTR)&RandID, sizeof(RandID));
+    MyApi_Call(API_GET_SECURE_PARAM, 3, L"RandID", (ULONG_PTR)&RandID, sizeof(RandID));
     if (RandID == 0) {
         srand(GetTickCount());
         RandID = (ULONGLONG)(rand() & 0xFFFF) | ((ULONGLONG)(rand() & 0xFFFF) << 16) |
             ((ULONGLONG)(rand() & 0xFFFF) << 32) | ((ULONGLONG)(rand() & 0xFFFF) << 48);
-        SbieApi_Call(API_SET_SECURE_PARAM, 3, L"RandID", (ULONG_PTR)&RandID, sizeof(RandID));
+        MyApi_Call(API_SET_SECURE_PARAM, 3, L"RandID", (ULONG_PTR)&RandID, sizeof(RandID));
     }
 
     wchar_t hashKey[26];
@@ -537,7 +537,7 @@ void ApplyCertificate()
     }
 
     WCHAR HomePath[MAX_PATH];
-    SbieApi_GetHomePath(NULL, 0, HomePath, MAX_PATH);
+    MyApi_GetHomePath(NULL, 0, HomePath, MAX_PATH);
     wcscat(HomePath, L"\\Certificate.dat");
 
     SHFILEOPSTRUCT SHFileOp;
@@ -549,7 +549,7 @@ void ApplyCertificate()
     SHFileOp.fFlags = NULL;    
     SHFileOperation(&SHFileOp);
 
-    NTSTATUS status = SbieApi_Call(API_RELOAD_CONF, 2, -1, SBIE_CONF_FLAG_RELOAD_CERT);
+    NTSTATUS status = MyApi_Call(API_RELOAD_CONF, 2, -1, SBIE_CONF_FLAG_RELOAD_CERT);
     if (!NT_SUCCESS(status)) {
         CMyApp::MsgBox(NULL, MSG_7992, MB_OK | MB_ICONWARNING);
         return;

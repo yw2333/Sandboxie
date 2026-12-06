@@ -24,25 +24,25 @@ goto :SignNow
 
 :Sign64
 set OBJDIR=obj\amd64
-call :SignFile "core\dll\obj\i386\%SBIEDLL%.dll" "" "+DYNAMIC_BASE"
+call :SignFile "core\dll\obj\i386\MyDll.dll" "" "+DYNAMIC_BASE"
 
 :SignNow
-c:\work\tools\EditPE\EditPE.exe +FORCE_INTEGRITY "%SRC_ROOT%\core\drv\%OBJDIR%\SbieDrv.sys"
+c:\work\tools\EditPE\EditPE.exe +FORCE_INTEGRITY "%SRC_ROOT%\core\drv\%OBJDIR%\MyDrv.sys"
 set DRV_FLAG=/ph /ac "%SRC_ROOT%\common\certs\MSCV-GlobalSign.cer"
-call :SignFile "core\drv\%OBJDIR%\SbieDrv.sys" "%DRV_FLAG%"
+call :SignFile "core\drv\%OBJDIR%\MyDrv.sys" "%DRV_FLAG%"
 
-call :SignFile "msgs\%OBJDIR%\SbieMsg.dll"
-call :SignFile "core\dll\%OBJDIR%\%SBIEDLL%.dll" "" "+DYNAMIC_BASE"
-call :SignFile "core\svc\%OBJDIR%\SbieSvc.exe" "" "+DYNAMIC_BASE"
+call :SignFile "msgs\%OBJDIR%\MyMsg.dll"
+call :SignFile "core\dll\%OBJDIR%\MyDll.dll" "" "+DYNAMIC_BASE"
+call :SignFile "core\svc\%OBJDIR%\MySvc.exe" "" "+DYNAMIC_BASE"
 call :SignFile "apps\start\%OBJDIR%\Start.exe" "" "+DYNAMIC_BASE"
-call :SignFile "apps\control\%OBJDIR%\SbieCtrl.exe" "" "+DYNAMIC_BASE"
+call :SignFile "apps\control\%OBJDIR%\MyCtrl.exe" "" "+DYNAMIC_BASE"
 call :SignFile "apps\license\%OBJDIR%\License.exe" "" "+DYNAMIC_BASE"
-call :SignFile "apps\ini\%OBJDIR%\SbieIni.exe" "" "+DYNAMIC_BASE"
-call :SignFile "apps\com\RpcSs\%OBJDIR%\SandboxieRpcSs.exe" "" "+DYNAMIC_BASE"
-call :SignFile "apps\com\DcomLaunch\%OBJDIR%\SandboxieDcomLaunch.exe" "" "+DYNAMIC_BASE"
-call :SignFile "apps\com\Crypto\%OBJDIR%\SandboxieCrypto.exe" "" "+DYNAMIC_BASE"
-call :SignFile "apps\com\BITS\%OBJDIR%\SandboxieBITS.exe" "" "+DYNAMIC_BASE"
-call :SignFile "apps\com\WUAU\%OBJDIR%\SandboxieWUAU.exe" "" "+DYNAMIC_BASE"
+call :SignFile "apps\ini\%OBJDIR%\MyIni.exe" "" "+DYNAMIC_BASE"
+call :SignFile "apps\com\RpcSs\%OBJDIR%\MyRpcSs.exe" "" "+DYNAMIC_BASE"
+call :SignFile "apps\com\DcomLaunch\%OBJDIR%\MyDcomLaunch.exe" "" "+DYNAMIC_BASE"
+call :SignFile "apps\com\Crypto\%OBJDIR%\MyCrypto.exe" "" "+DYNAMIC_BASE"
+call :SignFile "apps\com\BITS\%OBJDIR%\MyBITS.exe" "" "+DYNAMIC_BASE"
+call :SignFile "apps\com\WUAU\%OBJDIR%\MyWUAU.exe" "" "+DYNAMIC_BASE"
 call :SignFile "install\kmdutil\%OBJDIR%\KmdUtil.exe" "" "+DYNAMIC_BASE"
 
 goto :PostSign
@@ -104,8 +104,8 @@ if "%_BUILDARCH%"=="AMD64" goto :Release64
 cd release
 build /c
 cd ..
-move release\obj\i386\SandboxieInstall.exe .
-%SIGNCMD% %TIMESTAMPING_OPTION% SandboxieInstall.exe
+move release\obj\i386\MyInstall.exe .
+%SIGNCMD% %TIMESTAMPING_OPTION% MyInstall.exe
 goto :eof
 
 :Release64
@@ -119,8 +119,8 @@ REM Build Installer
 REM 
 
 c:\work\tools\nsis\MakeNSIS Sandboxie.nsi
-if NOT "%_BUILDARCH%"=="AMD64" %SIGNCMD% %TIMESTAMPING_OPTION% SandboxieInstall32.exe
-if     "%_BUILDARCH%"=="AMD64" %SIGNCMD% %TIMESTAMPING_OPTION% SandboxieInstall64.exe
+if NOT "%_BUILDARCH%"=="AMD64" %SIGNCMD% %TIMESTAMPING_OPTION% MyInstall32.exe
+if     "%_BUILDARCH%"=="AMD64" %SIGNCMD% %TIMESTAMPING_OPTION% MyInstall64.exe
 
 if NOT "%WITH_TMS%"=="" goto :SkipTMS2
 echo.

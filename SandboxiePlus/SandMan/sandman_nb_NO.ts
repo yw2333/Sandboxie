@@ -2176,7 +2176,7 @@ It is off until you turn it on, it is not reachable from inside a sandbox, and i
     </message>
     <message>
         <location filename="Mcp/McpConnectDialog.cpp" line="115"/>
-        <source>SbieMcp.exe was not found next to SandMan, so this installation cannot accept agent connections.</source>
+        <source>MyMcp.exe was not found next to SandMan, so this installation cannot accept agent connections.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5958,8 +5958,8 @@ Nei vil velge: %2</translation>
     </message>
     <message>
         <location filename="SandMan.cpp" line="4588"/>
-        <source>CAUTION: Another agent (probably SbieCtrl.exe) is already managing this Sandboxie session, please close it first and reconnect to take over.</source>
-        <translation>CAUTION: En annen agent (sannsynligvis SbieCtrl.exe) allerede administrerer denne Sandboxie-økten, vennligst steng den først og koble til på nytt for å ta over.</translation>
+        <source>CAUTION: Another agent (probably MyCtrl.exe) is already managing this Sandboxie session, please close it first and reconnect to take over.</source>
+        <translation>CAUTION: En annen agent (sannsynligvis MyCtrl.exe) allerede administrerer denne Sandboxie-økten, vennligst steng den først og koble til på nytt for å ta over.</translation>
     </message>
     <message>
         <location filename="SandMan.cpp" line="4720"/>
@@ -7035,8 +7035,8 @@ Denne filen er en del av Sandboxie, og all endring gjort til den vil bli returne
     </message>
     <message>
         <location filename="SandMan.cpp" line="5633"/>
-        <source>Sandboxie-Plus is an open source continuation of Sandboxie.&lt;br /&gt;Visit &lt;a href=&quot;https://sandboxie-plus.com&quot;&gt;sandboxie-plus.com&lt;/a&gt; for more information.&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;Features: %3&lt;br /&gt;&lt;br /&gt;Installation: %1&lt;br /&gt;SbieDrv.sys: %4&lt;br /&gt; SbieSvc.exe: %5&lt;br /&gt; SbieDll.dll: %6&lt;br /&gt;&lt;br /&gt;Icons from &lt;a href=&quot;https://icons8.com&quot;&gt;icons8.com&lt;/a&gt;</source>
-        <translation>Sandboxie-Plus er en åpen kildekode videreføring av Sandboxie.&lt;br /&gt;Besøk &lt;a href=&quot;https://sandboxie-plus.com&quot;&gt;Sandboxie-plus.com&lt;/a&gt; For mer informasjon.&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;Funksjoner: %3&lt;br /&gt;&lt;br /&gt;Installasjon: %1&lt;br /&gt;SbieDrv.sys: %4&lt;br /&gt; SbieSvc.exe: %5&lt;br /&gt; SbieDll.dll: %6&lt;br /&gt;&lt;br /&gt;Ikoner fra &lt;a href=&quot;https://icons8.com&quot;&gt;icons8.com&lt;/a&gt;</translation>
+        <source>Sandboxie-Plus is an open source continuation of Sandboxie.&lt;br /&gt;Visit &lt;a href=&quot;https://sandboxie-plus.com&quot;&gt;sandboxie-plus.com&lt;/a&gt; for more information.&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;Features: %3&lt;br /&gt;&lt;br /&gt;Installation: %1&lt;br /&gt;MyDrv.sys: %4&lt;br /&gt; MySvc.exe: %5&lt;br /&gt; MyDll.dll: %6&lt;br /&gt;&lt;br /&gt;Icons from &lt;a href=&quot;https://icons8.com&quot;&gt;icons8.com&lt;/a&gt;</source>
+        <translation>Sandboxie-Plus er en åpen kildekode videreføring av Sandboxie.&lt;br /&gt;Besøk &lt;a href=&quot;https://sandboxie-plus.com&quot;&gt;Sandboxie-plus.com&lt;/a&gt; For mer informasjon.&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;Funksjoner: %3&lt;br /&gt;&lt;br /&gt;Installasjon: %1&lt;br /&gt;MyDrv.sys: %4&lt;br /&gt; MySvc.exe: %5&lt;br /&gt; MyDll.dll: %6&lt;br /&gt;&lt;br /&gt;Ikoner fra &lt;a href=&quot;https://icons8.com&quot;&gt;icons8.com&lt;/a&gt;</translation>
     </message>
     <message>
         <location filename="SandMan.cpp" line="4358"/>
@@ -9943,8 +9943,8 @@ Adresse:		%2
     </message>
     <message>
         <location filename="Wizards/SetupWizard.cpp" line="433"/>
-        <source>&amp;Vintage SbieCtrl.exe UI</source>
-        <translation>&amp; Vintage SbieCtrl.exe UI</translation>
+        <source>&amp;Vintage MyCtrl.exe UI</source>
+        <translation>&amp; Vintage MyCtrl.exe UI</translation>
     </message>
     <message>
         <location filename="Wizards/SetupWizard.cpp" line="458"/>
@@ -10742,9 +10742,9 @@ Dette gjøres for å hindre at rogue prosesser i sandkassen oppretter en omdøpt
     </message>
     <message>
         <location filename="Forms/OptionsWindow.ui" line="5088"/>
-        <source>Sandboxie&apos;s functionality can be enhanced by using optional DLLs which can be loaded into each sandboxed process on start by the SbieDll.dll file, the add-on manager in the global settings offers a couple of useful extensions, once installed they can be enabled here for the current box.</source>
-        <oldsource>Sandboxies functionality can be enhanced using optional dll’s which can be loaded into each sandboxed process on start by the SbieDll.dll, the add-on manager in the global settings offers a couple useful extensions, once installed they can be enabled here for the current box.</oldsource>
-        <translation>Sandboxies funksjonalitet kan forbedres ved å bruke valgfrie DLLs som kan lastes inn i hver sandkasset prosess ved oppstart av SbieDll.dll-filen, tilbyr tilleggshåndtering i de globale innstillingene et par nyttige utvidingar, etter at de er installert her for den gjeldende boksen.</translation>
+        <source>Sandboxie&apos;s functionality can be enhanced by using optional DLLs which can be loaded into each sandboxed process on start by the MyDll.dll file, the add-on manager in the global settings offers a couple of useful extensions, once installed they can be enabled here for the current box.</source>
+        <oldsource>Sandboxies functionality can be enhanced using optional dll’s which can be loaded into each sandboxed process on start by the MyDll.dll, the add-on manager in the global settings offers a couple useful extensions, once installed they can be enabled here for the current box.</oldsource>
+        <translation>Sandboxies funksjonalitet kan forbedres ved å bruke valgfrie DLLs som kan lastes inn i hver sandkasset prosess ved oppstart av MyDll.dll-filen, tilbyr tilleggshåndtering i de globale innstillingene et par nyttige utvidingar, etter at de er installert her for den gjeldende boksen.</translation>
     </message>
     <message>
         <location filename="Forms/OptionsWindow.ui" line="2433"/>
@@ -12608,7 +12608,7 @@ Adaptive modes respect taskbar exclusion. Maximized/snapped behavior stays separ
     <message>
         <location filename="Mcp/McpClientSetup.cpp" line="173"/>
         <location filename="Mcp/McpClientSetup.cpp" line="247"/>
-        <source>SbieMcp.exe was not found next to SandMan.</source>
+        <source>MyMcp.exe was not found next to SandMan.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -13552,7 +13552,7 @@ Prefer report_submit. This one requires the user to have a GitHub account and to
     </message>
     <message>
         <location filename="Mcp/McpReport.cpp" line="436"/>
-        <source>Writes a file holding the settings as an INI snippet plus the equivalent SbieIni.exe commands, so the fix can be shared or reapplied. Local only - nothing leaves the machine. The user picks where it goes.</source>
+        <source>Writes a file holding the settings as an INI snippet plus the equivalent MyIni.exe commands, so the fix can be shared or reapplied. Local only - nothing leaves the machine. The user picks where it goes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -13674,7 +13674,7 @@ Nothing is submitted by opening it - you still have to press the button on the s
     </message>
     <message>
         <location filename="Mcp/McpReport.cpp" line="670"/>
-        <source>Written to %1 - %2 setting(s), as an INI section plus the equivalent SbieIni.exe commands.</source>
+        <source>Written to %1 - %2 setting(s), as an INI section plus the equivalent MyIni.exe commands.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

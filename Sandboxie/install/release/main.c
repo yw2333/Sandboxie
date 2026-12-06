@@ -16,7 +16,7 @@
  */
 
 //---------------------------------------------------------------------------
-// SandboxieInstall.exe Installation Package
+// MyInstall.exe Installation Package
 //---------------------------------------------------------------------------
 
 #include <windows.h>
@@ -92,7 +92,7 @@ int __stdcall WinMain(
         goto finish;
 
     name = path + wcslen(path);
-    wsprintf(name, L"SandboxieInstall-%d-bit-%d.exe",
+    wsprintf(name, L"MyInstall-%d-bit-%d.exe",
              (rsid / 100), GetTickCount());
 
     hfile = CreateFile(

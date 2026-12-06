@@ -578,7 +578,7 @@ _FX void BuildMenu(HMENU hMenu, MENU_DIR *menu, WCHAR *fullpath)
         // top level menu, create the title label
         //
 
-        SbieApi_QueryProcess(NULL, boxname, NULL, NULL, NULL);
+        MyApi_QueryProcess(NULL, boxname, NULL, NULL, NULL);
         WCHAR* titleText = SbieDll_FormatMessage1(MSG_3111,
             GetBoxDisplayName(boxname, boxdisplay, ARRAYSIZE(boxdisplay), FALSE));
         wcsncpy_s(title, ARRAYSIZE(title), titleText, _TRUNCATE);
@@ -1037,7 +1037,7 @@ _FX BOOL WriteStartMenuResult(const WCHAR *MapName, const WCHAR *Command)
     // write sandbox
     //
 
-    SbieApi_QueryProcess(NULL, buf, NULL, NULL, NULL);
+    MyApi_QueryProcess(NULL, buf, NULL, NULL, NULL);
 
     if (run_elevated_2)
         buf[63] = L'$';

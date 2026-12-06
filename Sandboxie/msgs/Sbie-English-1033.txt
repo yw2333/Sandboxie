@@ -423,7 +423,7 @@ SBIE2180 LowLevel.dll error %2
 .
 
 2181;pop;inf;01
-SBIE2181 LowLevel.dll detour failed to load SbieDll.dll into target process.
+SBIE2181 LowLevel.dll detour failed to load MyDll.dll into target process.
 .
 
 2189;pop;inf;01
@@ -3743,7 +3743,7 @@ Move &To
 #----------------------------------------------------------------------------
 
 6001;txt;01
-The classic Sandboxie UI (SbieCtrl.exe) has very limited
+The classic Sandboxie UI (MyCtrl.exe) has very limited
 resource monitoring and event tracing capabilities.
 
 For optimal troubleshooting it is highly advisable 

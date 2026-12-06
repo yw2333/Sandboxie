@@ -423,7 +423,7 @@ SBIE2180 LowLevel.dll エラー %2
 .
 
 2181;pop;inf;01
-SBIE2181 LowLevel.dll のデトワーが、SbieDll.dll のターゲットプロセスへのロードに失敗しました。
+SBIE2181 LowLevel.dll のデトワーが、MyDll.dll のターゲットプロセスへのロードに失敗しました。
 .
 
 # %2 = Mozilla Firefox
@@ -3724,7 +3724,7 @@ Torrentクライアント
 #----------------------------------------------------------------------------
 
 6001;txt;01
-クラシックなSandboxie UI (SbieCtrl.exe)には、
+クラシックなSandboxie UI (MyCtrl.exe)には、
 リソース監視とイベント追跡の機能が非常に限られています。
 
 最適なトラブルシューティングのため、

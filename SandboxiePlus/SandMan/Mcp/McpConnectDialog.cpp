@@ -112,7 +112,7 @@ void CMcpConnectDialog::Refresh()
 	m_pForget->setText(tr("Forget %1 Remembered Program(s)", "", Remembered).arg(Remembered));
 
 	if (!CMcpClientSetup::IsShimAvailable()) {
-		m_pStatus->setText(tr("SbieMcp.exe was not found next to SandMan, so this installation "
+		m_pStatus->setText(tr("MyMcp.exe was not found next to SandMan, so this installation "
 			"cannot accept agent connections."));
 	}
 

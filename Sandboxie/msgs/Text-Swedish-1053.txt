@@ -3495,7 +3495,7 @@ Flytta &till
 #----------------------------------------------------------------------------
 
 6001;txt;01
-Sandboxie-Classic UI:t (SbieCtrl.exe) har väldigt 
+Sandboxie-Classic UI:t (MyCtrl.exe) har väldigt
 begränsad resursövervakande och händelsespårningskapacitet.
 
 För optimal felsökning är det högst tillrådligt att

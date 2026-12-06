@@ -395,7 +395,7 @@ ULONG GuiServer::StartSlave(ULONG session_id)
         return STATUS_INSUFFICIENT_RESOURCES;
 
     cmdline[0] = L'\"';
-    status = SbieApi_GetHomePath(NULL, 0, &cmdline[1], 512);
+    status = MyApi_GetHomePath(NULL, 0, &cmdline[1], 512);
     if (status != 0)
         ok = FALSE;
     else {
@@ -531,7 +531,7 @@ ULONG GuiServer::StartSlave(ULONG session_id)
 
 void GuiServer::ReportError2336(ULONG session_id, ULONG errlvl, ULONG status)
 {
-    SbieApi_LogEx(session_id, 2336, L"[%02X / %08X]", errlvl, status);
+    MyApi_LogEx(session_id, 2336, L"[%02X / %08X]", errlvl, status);
 }
 
 
@@ -876,7 +876,7 @@ bool GuiServer::QueueCallbackSlave2(void)
             if (msgid != GUI_INIT_PROCESS && msgid != GUI_KILL_JOB) {
 
                 ULONG session_id;
-                status = SbieApi_QueryProcess((HANDLE)(ULONG_PTR)args.pid,
+                status = MyApi_QueryProcess((HANDLE)(ULONG_PTR)args.pid,
                                               NULL, NULL, NULL, &session_id);
 
                 if (status != 0)
@@ -1059,11 +1059,11 @@ HANDLE GuiServer::GetJobObjectForAssign(const WCHAR *boxname)
                 BOOL ok = FALSE;        // set TRUE to skip UIRestrictions
 
 				// OriginalToken BEGIN
-				if (SbieApi_QueryConfBool(boxname, L"OriginalToken", FALSE))
+				if (MyApi_QueryConfBool(boxname, L"OriginalToken", FALSE))
 					ok = TRUE;
 				// OriginalToken END
 				// UnrestrictedToken BEGIN
-				if (SbieApi_QueryConfBool(boxname, L"UnrestrictedToken", FALSE))
+				if (MyApi_QueryConfBool(boxname, L"UnrestrictedToken", FALSE))
 					ok = TRUE;
 				// UnrestrictedToken END
 
@@ -1072,7 +1072,7 @@ HANDLE GuiServer::GetJobObjectForAssign(const WCHAR *boxname)
                 // tries to call CreateDesktop this will BSOD the system someware in the win32k subsystem.
                 // This behaviour can be easily reproduced outside of sandboxie as well.
                 // 
-                if(SbieApi_QueryConfBool(boxname, L"OpenWndStation", FALSE))
+                if(MyApi_QueryConfBool(boxname, L"OpenWndStation", FALSE))
                     ok = TRUE;
 
                 if (! ok) {
@@ -1115,9 +1115,9 @@ HANDLE GuiServer::GetJobObjectForAssign(const WCHAR *boxname)
                     JOBOBJECT_EXTENDED_LIMIT_INFORMATION jobELInfo = {0};
                     jobELInfo.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_BREAKAWAY_OK
                                                                 | JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK;
-                    SIZE_T TotalMemoryLimit = (SIZE_T)SbieApi_QueryConfNumber64(boxname, L"TotalMemoryLimit", 0);
-                    ULONG ProcessNumberLimit = SbieApi_QueryConfNumber(boxname, L"ProcessNumberLimit", 0);
-                    SIZE_T ProcessMemoryLimit = (SIZE_T)SbieApi_QueryConfNumber64(boxname, L"ProcessMemoryLimit", 0);
+                    SIZE_T TotalMemoryLimit = (SIZE_T)MyApi_QueryConfNumber64(boxname, L"TotalMemoryLimit", 0);
+                    ULONG ProcessNumberLimit = MyApi_QueryConfNumber(boxname, L"ProcessNumberLimit", 0);
+                    SIZE_T ProcessMemoryLimit = (SIZE_T)MyApi_QueryConfNumber64(boxname, L"ProcessMemoryLimit", 0);
 					if (TotalMemoryLimit != 0) {
 						jobELInfo.JobMemoryLimit = TotalMemoryLimit;
 						jobELInfo.BasicLimitInformation.LimitFlags |= JOB_OBJECT_LIMIT_JOB_MEMORY;
@@ -1134,7 +1134,7 @@ HANDLE GuiServer::GetJobObjectForAssign(const WCHAR *boxname)
                 }
 
                 if (ok) {
-                    ULONG CpuRateLimit = SbieApi_QueryConfNumber(boxname, L"CpuRateLimit", 0);
+                    ULONG CpuRateLimit = MyApi_QueryConfNumber(boxname, L"CpuRateLimit", 0);
                     if (CpuRateLimit > 0 && CpuRateLimit <= 100) {
                         JOBOBJECT_CPU_RATE_CONTROL_INFORMATION cpuRateInfo = {0};
                         cpuRateInfo.ControlFlags = JOB_OBJECT_CPU_RATE_CONTROL_ENABLE | JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP;
@@ -1187,7 +1187,7 @@ HANDLE GuiServer::GetJobObjectForGrant(ULONG pid)
 
     WCHAR BoxName[BOXNAME_COUNT];
     ULONG SessionId;
-    ULONG status = SbieApi_QueryProcess(
+    ULONG status = MyApi_QueryProcess(
                     (HANDLE)(ULONG_PTR)pid, BoxName, NULL, NULL, &SessionId);
 
     if (status == 0 && SessionId == m_SessionId) {
@@ -1431,7 +1431,7 @@ ULONG GuiServer::InitProcessSlave(SlaveArgs *args)
         goto finish;
     }
 
-    status = SbieApi_QueryProcess((HANDLE)(ULONG_PTR)req->process_id,
+    status = MyApi_QueryProcess((HANDLE)(ULONG_PTR)req->process_id,
                                   boxname, NULL, NULL, &session_id);
     if (status != 0) {
         errlvl = 0x92;
@@ -1500,7 +1500,7 @@ ULONG GuiServer::GetWindowStationSlave(SlaveArgs *args)
         goto finish;
     }
 
-    status = SbieApi_QueryProcess((HANDLE)(ULONG_PTR)args->pid,
+    status = MyApi_QueryProcess((HANDLE)(ULONG_PTR)args->pid,
                                   NULL, NULL, NULL, &session_id);
     if (status != 0 || session_id != m_SessionId) {
 
@@ -1549,7 +1549,7 @@ ULONG GuiServer::GetWindowStationSlave(SlaveArgs *args)
                                   | WINSTA_READSCREEN;
 
         ULONG64 ProcessFlags =
-            SbieApi_QueryProcessInfo((HANDLE)(ULONG_PTR)args->pid, 0);
+            MyApi_QueryProcessInfo((HANDLE)(ULONG_PTR)args->pid, 0);
         if (ProcessFlags & SBIE_FLAG_OPEN_ALL_WIN_CLASS) {
 
             _WinStaAccess |= WINSTA_WRITEATTRIBUTES;
@@ -1641,7 +1641,7 @@ ULONG GuiServer::CreateConsoleSlave(SlaveArgs *args)
     BOOL ok;
 
     ULONG session_id;
-    ULONG status = SbieApi_QueryProcess((HANDLE)(ULONG_PTR)args->pid, boxname,
+    ULONG status = MyApi_QueryProcess((HANDLE)(ULONG_PTR)args->pid, boxname,
                                         image_name, NULL, &session_id);
     if (status != 0 || session_id != m_SessionId) {
 
@@ -1704,7 +1704,7 @@ ULONG GuiServer::CreateConsoleSlave(SlaveArgs *args)
     }
 
     cmdline[0] = L'\"';
-    status = SbieApi_GetHomePath(NULL, 0, &cmdline[1], 512);
+    status = MyApi_GetHomePath(NULL, 0, &cmdline[1], 512);
     if (status != 0)
         goto finish;
     wcscat(cmdline, L"\\" SBIESVC_EXE L"\" ");
@@ -1749,7 +1749,7 @@ ULONG GuiServer::CreateConsoleSlave(SlaveArgs *args)
     //
     // register a callback that will be signalled when the client
     // process is terminated, in which case we will terminate the
-    // SbieSvc.exe console helper instance that we started
+    // MySvc.exe console helper instance that we started
     //
 
     HANDLE *WaitHandles = (HANDLE *)cmdline;
@@ -2214,7 +2214,7 @@ ULONG GuiServer::EnumWindowsFilterSlave(ULONG pid, void *rpl_buf)
         return 0;
 
     WCHAR boxname[BOXNAME_COUNT];
-    ULONG status = SbieApi_QueryProcess((HANDLE)(ULONG_PTR)pid,
+    ULONG status = MyApi_QueryProcess((HANDLE)(ULONG_PTR)pid,
                                         boxname, NULL, NULL, NULL);
     if (status != 0)
         return status;
@@ -2471,7 +2471,7 @@ ULONG GuiServer::CloseClipboardSlave(SlaveArgs *args)
 
     else if (GetClipboardSequenceNumber() != _ClipboardSequence) {
 
-        ULONG caller_il = (ULONG)(ULONG_PTR)SbieApi_QueryProcessInfo(
+        ULONG caller_il = (ULONG)(ULONG_PTR)MyApi_QueryProcessInfo(
                                     (HANDLE)(ULONG_PTR)args->pid, 'pril');
         if (caller_il == tzuk) // Windows XP
             status = STATUS_WRONG_PASSWORD;
@@ -2499,7 +2499,7 @@ ULONG GuiServer::CloseClipboardSlave(SlaveArgs *args)
                     ULONG fmt = 0;
 
                     while (1) {
-                        status = SbieApi_Call(API_GUI_CLIPBOARD, 1, (ULONG_PTR)0x4000);
+                        status = MyApi_Call(API_GUI_CLIPBOARD, 1, (ULONG_PTR)0x4000);
                         if (status != 0)
                             break;
                         fmt = EnumClipboardFormats(fmt);
@@ -2525,7 +2525,7 @@ ULONG GuiServer::CloseClipboardSlave(SlaveArgs *args)
                         // always fails.  so we want clip_il to stay 0x4000
                         //
 
-                        status = SbieApi_Call(API_GUI_CLIPBOARD, 1, (ULONG_PTR)caller_il);
+                        status = MyApi_Call(API_GUI_CLIPBOARD, 1, (ULONG_PTR)caller_il);
                     }*/
 
                     CloseClipboard();
@@ -2541,7 +2541,7 @@ ULONG GuiServer::CloseClipboardSlave(SlaveArgs *args)
             }
 
             if (status != 0)
-                SbieApi_Log(2205, L"CloseClipboard %08X", status);
+                MyApi_Log(2205, L"CloseClipboard %08X", status);
         }
     }
 
@@ -2571,8 +2571,8 @@ ULONG GuiServer::GetClipboardDataSlave(SlaveArgs *args)
     // fail if the calling process should not have clipboard access
     WCHAR boxname[BOXNAME_COUNT] = { 0 };
     WCHAR exename[99] = { 0 };
-    SbieApi_QueryProcess((HANDLE)args->pid, boxname, exename, NULL, NULL);
-    if (!SbieApi_QueryConfBool(boxname, L"OpenClipboard", TRUE))
+    MyApi_QueryProcess((HANDLE)args->pid, boxname, exename, NULL, NULL);
+    if (!MyApi_QueryConfBool(boxname, L"OpenClipboard", TRUE))
     {
         rpl->error = ERROR_ACCESS_DENIED;
         goto finish;
@@ -2592,7 +2592,7 @@ ULONG GuiServer::GetClipboardDataSlave(SlaveArgs *args)
             // then we can't get it, see more in CloseClipboardSlave above.
             // work around that by setting IL to 0x4000
             //
-            if (SbieApi_Call(API_GUI_CLIPBOARD, 1, (ULONG_PTR)0x4000) == 0) {
+            if (MyApi_Call(API_GUI_CLIPBOARD, 1, (ULONG_PTR)0x4000) == 0) {
                 mem_handle = GetClipboardData(req->format);
                 rpl->error = GetLastError();
             }
@@ -3334,7 +3334,7 @@ ULONG GuiServer::SplWow64Slave(SlaveArgs *args)
 
     if (req->set) {
 
-        status = SbieApi_QueryProcessEx2((HANDLE)(ULONG_PTR)args->pid, 0,
+        status = MyApi_QueryProcessEx2((HANDLE)(ULONG_PTR)args->pid, 0,
                                     boxname, NULL, NULL, NULL, &create_time);
         if (status != 0) {
             // error, can't get information about new SplWow64 process
@@ -3355,7 +3355,7 @@ ULONG GuiServer::SplWow64Slave(SlaveArgs *args)
     // process running in some other sandbox
     //
 
-    status = SbieApi_QueryProcessEx2((HANDLE)(ULONG_PTR)_SplWow64Pid, 0,
+    status = MyApi_QueryProcessEx2((HANDLE)(ULONG_PTR)_SplWow64Pid, 0,
                                     boxname, NULL, NULL, NULL, &create_time);
 
     if (status != 0
@@ -3380,7 +3380,7 @@ ULONG GuiServer::SplWow64Slave(SlaveArgs *args)
         return STATUS_SUCCESS;
     }
 
-    status = SbieApi_QueryProcessEx2((HANDLE)(ULONG_PTR)args->pid, 0,
+    status = MyApi_QueryProcessEx2((HANDLE)(ULONG_PTR)args->pid, 0,
                                 boxname, NULL, NULL, NULL, NULL);
 
     if (status == 0 && _wcsicmp(boxname, _SplWow64BoxName) != 0) {
@@ -3466,7 +3466,7 @@ void GuiServer::SplWow64SlaveWin8()
                         WCHAR *ptr = wcsrchr(path, L'\\');
                         if (ptr && _wcsicmp(ptr + 1, L"splwow64.exe") == 0) {
 
-                            if (SbieApi_QueryProcessInfo(
+                            if (MyApi_QueryProcessInfo(
                                         (HANDLE)(ULONG_PTR)pids[i], 0) == 0) {
 
                                 TerminateProcess(hProcess, 0);
@@ -3579,7 +3579,7 @@ BOOL isGuestProcessWindow(HWND hWnd)
 
     if (nPid)
     {
-        ULONG64 ProcessFlags = SbieApi_QueryProcessInfo((HANDLE)nPid, 0);
+        ULONG64 ProcessFlags = MyApi_QueryProcessInfo((HANDLE)nPid, 0);
 
         if (ProcessFlags & SBIE_FLAG_VALID_PROCESS)
         {
@@ -3899,8 +3899,8 @@ ULONG GuiServer::GetProcessPathList(
     const HANDLE xpid = (HANDLE)(ULONG_PTR)pid;
 
     ULONG len;
-    LONG status = SbieApi_QueryPathList(path_code, &len, NULL, xpid, FALSE);
-    //LONG status = SbieApi_QueryPathList(path_code, &len, NULL, xpid, TRUE);
+    LONG status = MyApi_QueryPathList(path_code, &len, NULL, xpid, FALSE);
+    //LONG status = MyApi_QueryPathList(path_code, &len, NULL, xpid, TRUE);
     if (status != 0)
         return status;
 
@@ -3914,8 +3914,8 @@ ULONG GuiServer::GetProcessPathList(
     LIST *list = (LIST *)Pool_Alloc(pool, sizeof(LIST));
 
     if (path && list)
-        status = SbieApi_QueryPathList(path_code, NULL, path, xpid, FALSE);
-        //status = SbieApi_QueryPathList(path_code, NULL, path, xpid, TRUE);
+        status = MyApi_QueryPathList(path_code, NULL, path, xpid, FALSE);
+        //status = MyApi_QueryPathList(path_code, NULL, path, xpid, TRUE);
 
     if (status != STATUS_SUCCESS) {
         Pool_Delete(pool);
@@ -3979,14 +3979,14 @@ bool GuiServer::CheckSameProcessBoxes(
         return true;
 
     WCHAR boxname2[BOXNAME_COUNT];
-    ULONG status = SbieApi_QueryProcess((HANDLE)(ULONG_PTR)*out_pid,
+    ULONG status = MyApi_QueryProcess((HANDLE)(ULONG_PTR)*out_pid,
                                         boxname2, NULL, NULL, NULL);
     if (! NT_SUCCESS(status))
         return false;
 
     if (! boxname) {
         WCHAR boxname1[BOXNAME_COUNT];
-        status = SbieApi_QueryProcess((HANDLE)(ULONG_PTR)in_pid,
+        status = MyApi_QueryProcess((HANDLE)(ULONG_PTR)in_pid,
                                       boxname1, NULL, NULL, NULL);
         if (! NT_SUCCESS(status))
             return false;
@@ -4090,7 +4090,7 @@ bool GuiServer::CheckWindowAccessible(
 
 _FX bool GuiServer::CompareIntegrityLevels(ULONG src_pid, HWND dst_hwnd)
 {
-    ULONG src_il = (ULONG)(ULONG_PTR)SbieApi_QueryProcessInfo(
+    ULONG src_il = (ULONG)(ULONG_PTR)MyApi_QueryProcessInfo(
                                         (HANDLE)(ULONG_PTR)src_pid, 'pril');
     if (src_il == tzuk) // Windows XP
         return true;
@@ -4244,7 +4244,7 @@ bool GuiServer::AllowSendPostMessage(
     //
 
     ULONG64 ProcessFlags =
-        SbieApi_QueryProcessInfo((HANDLE)(ULONG_PTR)pid, 0);
+        MyApi_QueryProcessInfo((HANDLE)(ULONG_PTR)pid, 0);
 
     if (ProcessFlags & SBIE_FLAG_OPEN_ALL_WIN_CLASS)
         return true;
@@ -4388,7 +4388,7 @@ bool GuiServer::AllowSendPostMessage(
                  && ISWNDCLASS(14, L"MSTaskSwWClass")) {
 
                 WCHAR sender_exename[128];
-                SbieApi_QueryProcess((HANDLE)(ULONG_PTR)pid, NULL,
+                MyApi_QueryProcess((HANDLE)(ULONG_PTR)pid, NULL,
                                      sender_exename, NULL, NULL);
 
                 if (   _wcsicmp(sender_exename, L"excel.exe")    == 0
@@ -4521,7 +4521,7 @@ void GuiServer::RunConsoleSlave(const WCHAR *evtname)
 
         if (AllocConsole()) {
 
-            if (boxname++ && SbieApi_QueryConfBool(boxname, L"DropConHostIntegrity", FALSE))
+            if (boxname++ && MyApi_QueryConfBool(boxname, L"DropConHostIntegrity", FALSE))
                 DropConsoleIntegrity();
 
             AdjustConsoleTaskbarButton();

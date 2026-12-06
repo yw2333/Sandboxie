@@ -64,7 +64,7 @@ _FX ULONG Dde_Thread(void *arg)
     WNDCLASS wc;
     MSG msg;
 
-    if (SbieApi_QueryProcessInfo(0, 0) & SBIE_FLAG_OPEN_ALL_WIN_CLASS)
+    if (MyApi_QueryProcessInfo(0, 0) & SBIE_FLAG_OPEN_ALL_WIN_CLASS)
         return 0;
 
     memzero(&wc, sizeof(wc));

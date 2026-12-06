@@ -2101,7 +2101,7 @@ No will choose: %2</source>
     </message>
     <message>
         <location filename="SandMan.cpp" line="2235"/>
-        <source>CAUTION: Another agent (probably SbieCtrl.exe) is already managing this Sandboxie session, please close it first and reconnect to take over.</source>
+        <source>CAUTION: Another agent (probably MyCtrl.exe) is already managing this Sandboxie session, please close it first and reconnect to take over.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3721,7 +3721,7 @@ No will choose: %2</source>
     </message>
     <message>
         <location filename="Wizards/SetupWizard.cpp" line="318"/>
-        <source>&amp;Vintage SbieCtrl.exe UI</source>
+        <source>&amp;Vintage MyCtrl.exe UI</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

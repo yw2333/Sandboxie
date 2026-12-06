@@ -50,7 +50,7 @@ bool ServiceServer::CanCallerDoElevation(
     WCHAR boxname[BOXNAME_COUNT];
     WCHAR exename[99];
 
-    if (0 != SbieApi_QueryProcess(idProcess, boxname, exename, NULL, pSessionId))
+    if (0 != MyApi_QueryProcess(idProcess, boxname, exename, NULL, pSessionId))
         return false;
 
     bool DropRights = CheckDropRights(boxname, exename);
@@ -70,7 +70,7 @@ bool ServiceServer::CanCallerDoElevation(
         }
         else 
         {
-            ULONG64 ProcessFlags = SbieApi_QueryProcessInfo(idProcess, 0);
+            ULONG64 ProcessFlags = MyApi_QueryProcessInfo(idProcess, 0);
 
             //
             // If admin permission emulation is active and this service will 
@@ -82,7 +82,7 @@ bool ServiceServer::CanCallerDoElevation(
 
             // 
             // if this service is configured to be started on box initialization
-            // by SandboxieRpcSs.exe allow it to be started
+            // by MyRpcSs.exe allow it to be started
             //
 
             if (DropRights && (SbieDll_CheckStringInList(ServiceName, boxname, L"StartService") || SbieDll_CheckStringInList(ServiceName, boxname, L"RunServiceAsSystem")))
@@ -101,11 +101,11 @@ bool ServiceServer::CanCallerDoElevation(
     if (DropRights) {
 
         if (ServiceName)
-            SbieApi_LogEx(*pSessionId, 2214, ServiceName);
+            MyApi_LogEx(*pSessionId, 2214, ServiceName);
         else
-            SbieApi_LogEx(*pSessionId, 2217, NULL);
+            MyApi_LogEx(*pSessionId, 2217, NULL);
 
-        SbieApi_LogEx(*pSessionId, 2219, L"%S [%S]", exename, boxname);
+        MyApi_LogEx(*pSessionId, 2219, L"%S [%S]", exename, boxname);
 
         return false;
     }
@@ -122,16 +122,16 @@ bool ServiceServer::CanAccessSCM(HANDLE idProcess)
 {
 	WCHAR boxname[BOXNAME_COUNT] = { 0 };
 	WCHAR exename[99] = { 0 };
-	SbieApi_QueryProcess(idProcess, boxname, exename, NULL, NULL); // if this fail we take the global config if present
-	if (SbieApi_QueryConfBool(boxname, L"UnrestrictedSCM", FALSE))
+	MyApi_QueryProcess(idProcess, boxname, exename, NULL, NULL); // if this fail we take the global config if present
+	if (MyApi_QueryConfBool(boxname, L"UnrestrictedSCM", FALSE))
 		return true;
-    ULONG64 ProcessFlags = SbieApi_QueryProcessInfo(idProcess, 0);
+    ULONG64 ProcessFlags = MyApi_QueryProcessInfo(idProcess, 0);
     BOOLEAN CompartmentMode = (ProcessFlags & SBIE_FLAG_APP_COMPARTMENT) != 0;
 
 	//
 	// DcomLaunch runs as user but needs to be able to access the SCM 
 	//
-	if (_wcsicmp(exename, SANDBOXIE L"DcomLaunch.exe") == 0)
+	if (_wcsicmp(exename, L"MyDcomLaunch.exe") == 0)
 		return true;
 
 
@@ -148,7 +148,7 @@ bool ServiceServer::CanAccessSCM(HANDLE idProcess)
 
 	HANDLE hToken = NULL;
     // OriginalToken BEGIN
-    if (CompartmentMode || SbieApi_QueryConfBool(boxname, L"OriginalToken", FALSE)) {
+    if (CompartmentMode || MyApi_QueryConfBool(boxname, L"OriginalToken", FALSE)) {
         HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION, FALSE, (DWORD)(UINT_PTR)idProcess);
         if (hProcess != NULL) {
             OpenProcessToken(hProcess, TOKEN_IMPERSONATE | TOKEN_QUERY | TOKEN_DUPLICATE | STANDARD_RIGHTS_READ, &hToken);
@@ -157,7 +157,7 @@ bool ServiceServer::CanAccessSCM(HANDLE idProcess)
     }
     else
     // OriginalToken END
-	    hToken = (HANDLE)SbieApi_QueryProcessInfo(idProcess, 'ptok');
+	    hToken = (HANDLE)MyApi_QueryProcessInfo(idProcess, 'ptok');
 
 	if (hToken) {
 		HANDLE hImpersonatedToken = NULL;
@@ -195,11 +195,11 @@ void ServiceServer::ReportError2218(HANDLE idProcess, ULONG errlvl)
     WCHAR imagename[99];
     ULONG session_id;
 
-    if (0 == SbieApi_QueryProcess(
+    if (0 == MyApi_QueryProcess(
                         idProcess, boxname, imagename, NULL, &session_id)) {
 
-        SbieApi_LogEx(session_id, 2218, L"[%02X / %08X]", errlvl, LastError);
-        SbieApi_LogEx(session_id, 2219, L"%S [%S]", imagename, boxname);
+        MyApi_LogEx(session_id, 2218, L"[%02X / %08X]", errlvl, LastError);
+        MyApi_LogEx(session_id, 2219, L"%S [%S]", imagename, boxname);
     }
 }
 
@@ -306,7 +306,7 @@ MSG_HEADER *ServiceServer::RunHandler(MSG_HEADER *msg, HANDLE idProcess)
 int ServiceServer::RunServiceAsSystem(const WCHAR* svcname, const WCHAR* boxname)
 {
     // exception for MSIServer, see also core/drv/thread_token.c
-    if (svcname && _wcsicmp(svcname, L"MSIServer") == 0 && SbieApi_QueryConfBool(boxname, L"MsiInstallerExemptions", FALSE))
+    if (svcname && _wcsicmp(svcname, L"MSIServer") == 0 && MyApi_QueryConfBool(boxname, L"MsiInstallerExemptions", FALSE))
         return 2;
 
     // check custom exception list - exceptions bypass also drop rights
@@ -315,7 +315,7 @@ int ServiceServer::RunServiceAsSystem(const WCHAR* svcname, const WCHAR* boxname
     }
 
     // legacy behaviour option
-    if (SbieApi_QueryConfBool(boxname, L"RunServicesAsSystem", FALSE)) {
+    if (MyApi_QueryConfBool(boxname, L"RunServicesAsSystem", FALSE)) {
 
         // with drop rights ensure CryptSvc can still run at least as user
         if (svcname && _wcsicmp(svcname, L"CryptSvc") == 0 && CheckDropRights(boxname, NULL))
@@ -352,8 +352,8 @@ ULONG ServiceServer::RunHandler2(
     BOOL  asSys;
 
     WCHAR boxname[BOXNAME_COUNT] = { 0 };
-    SbieApi_QueryProcess(idProcess, boxname, NULL, NULL, NULL);
-    ULONG64 ProcessFlags = SbieApi_QueryProcessInfo(idProcess, 0);
+    MyApi_QueryProcess(idProcess, boxname, NULL, NULL, NULL);
+    ULONG64 ProcessFlags = MyApi_QueryProcessInfo(idProcess, 0);
     BOOLEAN CompartmentMode = (ProcessFlags & SBIE_FLAG_APP_COMPARTMENT) != 0;
 
     if (ok) {
@@ -380,7 +380,7 @@ ULONG ServiceServer::RunHandler2(
             ok = WTSQueryUserToken(idSession, &hOldToken);
         }
         /*// OriginalToken BEGIN
-        else if (CompartmentMode || SbieApi_QueryConfBool(boxname, L"OriginalToken", FALSE)) {
+        else if (CompartmentMode || MyApi_QueryConfBool(boxname, L"OriginalToken", FALSE)) {
             HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION, FALSE, (ULONG)(ULONG_PTR)idProcess);
             if (!hProcess)
                 ok = FALSE;
@@ -394,7 +394,7 @@ ULONG ServiceServer::RunHandler2(
         // OriginalToken END
         else {
             // use the callers original token
-            hOldToken = (HANDLE)SbieApi_QueryProcessInfo(idProcess, 'ptok');
+            hOldToken = (HANDLE)MyApi_QueryProcessInfo(idProcess, 'ptok');
         }*/
     }
 
@@ -418,18 +418,18 @@ ULONG ServiceServer::RunHandler2(
             ok = FALSE;
         else
         {
-            //if (SbieApi_QueryConfBool(boxname, L"ExposeBoxedSystem", FALSE))
+            //if (MyApi_QueryConfBool(boxname, L"ExposeBoxedSystem", FALSE))
             //    ok = ProcessServer::RunSandboxedSetDacl(hProcess, hNewToken, GENERIC_ALL, TRUE, idProcess);
-            //else if (SbieApi_QueryConfBool(boxname, L"AdjustBoxedSystem", TRUE))
+            //else if (MyApi_QueryConfBool(boxname, L"AdjustBoxedSystem", TRUE))
                 // OriginalToken BEGIN
-                if (!CompartmentMode && !SbieApi_QueryConfBool(boxname, L"OriginalToken", FALSE))
+                if (!CompartmentMode && !MyApi_QueryConfBool(boxname, L"OriginalToken", FALSE))
                 // OriginalToken END
                 ok = ProcessServer::RunSandboxedSetDacl(hProcess, hNewToken, GENERIC_READ, FALSE);
 
             CloseHandle(hProcess);
         }
     
-        if (ok && SbieApi_QueryConfBool(boxname, L"StripSystemPrivileges", TRUE)) {
+        if (ok && MyApi_QueryConfBool(boxname, L"StripSystemPrivileges", TRUE)) {
             errlvl = 0x27;
             ok = ProcessServer::RunSandboxedStripPrivileges(hNewToken);
         }
@@ -606,11 +606,11 @@ ULONG ServiceServer::UacHandler2(
     BOOL  quick = FALSE; // don't use UAC prompt
     BOOL  fake = FALSE;
     
-    if (SbieApi_QueryConfBool(NULL, L"UseSandboxieUAC", TRUE)) {
+    if (MyApi_QueryConfBool(NULL, L"UseSandboxieUAC", TRUE)) {
 
         ULONG SessionId;
         //WCHAR BoxName[BOXNAME_COUNT];
-        //if (NT_SUCCESS(SbieApi_QueryProcess(idProcess, BoxName, NULL, NULL, &SessionId))) {
+        //if (NT_SUCCESS(MyApi_QueryProcess(idProcess, BoxName, NULL, NULL, &SessionId))) {
         if (ProcessIdToSessionId((DWORD)(UINT_PTR)idProcess, &SessionId)) {
 
             HANDLE hToken;
@@ -647,7 +647,7 @@ ULONG ServiceServer::UacHandler2(
                                     if (GetExitCodeProcess(pi.hProcess, &Code)) {
 
                                         if (Code == IDYES) {
-                                            if(SbieApi_QueryConfBool(NULL, L"PromptOnSecureDesktop", TRUE))
+                                            if(MyApi_QueryConfBool(NULL, L"PromptOnSecureDesktop", TRUE))
                                                 quick = TRUE;
                                         } else if (Code == IDNO)
                                             fake = TRUE;
@@ -799,7 +799,7 @@ ULONG ServiceServer::UacHandler2(
     if (ok) {
 
         //
-        // uac step 2.  run SbieSvc.exe as a normal program (not service)
+        // uac step 2.  run MySvc.exe as a normal program (not service)
         // in the logon session of the caller.  pass UacProxy command line
         //
 
@@ -934,7 +934,7 @@ void ServiceServer::RunUacSlave2(ULONG_PTR *ThreadArgs)
     HANDLE idProcess = (HANDLE)ThreadArgs[0];
 
     WCHAR BoxName[BOXNAME_COUNT];
-    if (0 != SbieApi_QueryProcess(idProcess, BoxName, NULL, NULL, NULL))
+    if (0 != MyApi_QueryProcess(idProcess, BoxName, NULL, NULL, NULL))
         return;
 
     WCHAR *AppName = NULL;
@@ -1245,7 +1245,7 @@ ULONG ServiceServer::RunUacSlave2Thread1(void *lpParameters)
 
     //
     // re-build command line as
-    //      Start.exe /model... SbieSvc.exe ...UacProxy...
+    //      Start.exe /model... MySvc.exe ...UacProxy...
     // remove the @-prefixed device map in the new command line
     //
 
@@ -1381,7 +1381,7 @@ void ServiceServer::RunUacSlave3(
 
     if (ok) {
         errlvl = 0x81;
-        if (0 != SbieApi_QueryProcess(idProcess, NULL, NULL, NULL, NULL)) {
+        if (0 != MyApi_QueryProcess(idProcess, NULL, NULL, NULL, NULL)) {
             ok = FALSE;
             SetLastError(ERROR_ACCESS_DENIED);
         }
@@ -1390,7 +1390,7 @@ void ServiceServer::RunUacSlave3(
     if (ok) {
 
         WCHAR BoxName[BOXNAME_COUNT];
-        SbieApi_QueryProcess((HANDLE)(ULONG_PTR)GetCurrentProcessId(),
+        MyApi_QueryProcess((HANDLE)(ULONG_PTR)GetCurrentProcessId(),
                              BoxName, NULL, NULL, NULL);
         if (BoxName[0]){
 
@@ -1419,7 +1419,7 @@ void ServiceServer::RunUacSlave3(
                 WCHAR *AppName = (WCHAR *)HeapAlloc(
                             GetProcessHeap(), 0, 99 * sizeof(WCHAR));
                 if (AppName) {
-                    SbieApi_QueryProcess(
+                    MyApi_QueryProcess(
                                     idProcess, NULL, AppName, NULL, NULL);
                     if (*AppName) {
                         *OutAppName = AppName;
@@ -1676,7 +1676,7 @@ bool ServiceServer::CallUacDialogHook(
     const WCHAR *cmdline, bool isAdmin)
 {
     WCHAR dllpath[384+64];
-    if (0 != SbieApi_GetHomePath(NULL, 0, dllpath, 384))
+    if (0 != MyApi_GetHomePath(NULL, 0, dllpath, 384))
         return false;
     wcscat(dllpath, L"\\" EXTENSION_DLLNAME);
     HMODULE extdll = LoadLibrary(dllpath);

@@ -2163,7 +2163,7 @@ It is off until you turn it on, it is not reachable from inside a sandbox, and i
     </message>
     <message>
         <location filename="Mcp/McpConnectDialog.cpp" line="115"/>
-        <source>SbieMcp.exe was not found next to SandMan, so this installation cannot accept agent connections.</source>
+        <source>MyMcp.exe was not found next to SandMan, so this installation cannot accept agent connections.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6473,8 +6473,8 @@ Error: %1</source>
     </message>
     <message>
         <location filename="SandMan.cpp" line="4588"/>
-        <source>CAUTION: Another agent (probably SbieCtrl.exe) is already managing this Sandboxie session, please close it first and reconnect to take over.</source>
-        <translation>注意: 他のエージェント (おそらくSbieCtrl.exe) が既にこのSandboxieセッションを管理しています。先にそれを閉じてから再接続し、制御を引き継いでください。</translation>
+        <source>CAUTION: Another agent (probably MyCtrl.exe) is already managing this Sandboxie session, please close it first and reconnect to take over.</source>
+        <translation>注意: 他のエージェント (おそらくMyCtrl.exe) が既にこのSandboxieセッションを管理しています。先にそれを閉じてから再接続し、制御を引き継いでください。</translation>
     </message>
     <message>
         <location filename="SandMan.cpp" line="4592"/>
@@ -6867,8 +6867,8 @@ This file is part of Sandboxie and all change done to it will be reverted next t
     </message>
     <message>
         <location filename="SandMan.cpp" line="5633"/>
-        <source>Sandboxie-Plus is an open source continuation of Sandboxie.&lt;br /&gt;Visit &lt;a href=&quot;https://sandboxie-plus.com&quot;&gt;sandboxie-plus.com&lt;/a&gt; for more information.&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;Features: %3&lt;br /&gt;&lt;br /&gt;Installation: %1&lt;br /&gt;SbieDrv.sys: %4&lt;br /&gt; SbieSvc.exe: %5&lt;br /&gt; SbieDll.dll: %6&lt;br /&gt;&lt;br /&gt;Icons from &lt;a href=&quot;https://icons8.com&quot;&gt;icons8.com&lt;/a&gt;</source>
-        <translation>Sandboxie-Plusは、Sandboxieのオープンソース後継版です。&lt;br /&gt;詳細は&lt;a href=&quot;https://sandboxie-plus.com&quot;&gt;sandboxie-plus.com&lt;/a&gt;をご覧ください。&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;機能: %3&lt;br /&gt;&lt;br /&gt;インストール: %1&lt;br /&gt;SbieDrv.sys: %4&lt;br /&gt; SbieSvc.exe: %5&lt;br /&gt; SbieDll.dll: %6&lt;br /&gt;&lt;br /&gt;アイコン提供: &lt;a href=&quot;https://icons8.com&quot;&gt;icons8.com&lt;/a&gt;</translation>
+        <source>Sandboxie-Plus is an open source continuation of Sandboxie.&lt;br /&gt;Visit &lt;a href=&quot;https://sandboxie-plus.com&quot;&gt;sandboxie-plus.com&lt;/a&gt; for more information.&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;Features: %3&lt;br /&gt;&lt;br /&gt;Installation: %1&lt;br /&gt;MyDrv.sys: %4&lt;br /&gt; MySvc.exe: %5&lt;br /&gt; MyDll.dll: %6&lt;br /&gt;&lt;br /&gt;Icons from &lt;a href=&quot;https://icons8.com&quot;&gt;icons8.com&lt;/a&gt;</source>
+        <translation>Sandboxie-Plusは、Sandboxieのオープンソース後継版です。&lt;br /&gt;詳細は&lt;a href=&quot;https://sandboxie-plus.com&quot;&gt;sandboxie-plus.com&lt;/a&gt;をご覧ください。&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;機能: %3&lt;br /&gt;&lt;br /&gt;インストール: %1&lt;br /&gt;MyDrv.sys: %4&lt;br /&gt; MySvc.exe: %5&lt;br /&gt; MyDll.dll: %6&lt;br /&gt;&lt;br /&gt;アイコン提供: &lt;a href=&quot;https://icons8.com&quot;&gt;icons8.com&lt;/a&gt;</translation>
     </message>
     <message>
         <location filename="SandManTray.cpp" line="152"/>
@@ -9880,8 +9880,8 @@ If you are a Great Supporter on Patreon already, Sandboxie can check online for 
     </message>
     <message>
         <location filename="Wizards/SetupWizard.cpp" line="433"/>
-        <source>&amp;Vintage SbieCtrl.exe UI</source>
-        <translation>クラシック SbieCtrl.exe UI(&amp;V)</translation>
+        <source>&amp;Vintage MyCtrl.exe UI</source>
+        <translation>クラシック MyCtrl.exe UI(&amp;V)</translation>
     </message>
     <message>
         <location filename="Wizards/SetupWizard.cpp" line="458"/>
@@ -11898,8 +11898,8 @@ This is done to prevent rogue processes inside the sandbox from creating a renam
     </message>
     <message>
         <location filename="Forms/OptionsWindow.ui" line="5088"/>
-        <source>Sandboxie&apos;s functionality can be enhanced by using optional DLLs which can be loaded into each sandboxed process on start by the SbieDll.dll file, the add-on manager in the global settings offers a couple of useful extensions, once installed they can be enabled here for the current box.</source>
-        <translation>Sandboxieの機能は、SbieDll.dllファイルによって開始時に各サンドボックス化プロセスに読み込まれるオプションのDLLを使用することで強化できます。グローバル設定のアドオンマネージャーは、いくつか便利な拡張機能を提供しており、インストールされると、現在のボックスに対してここで有効にできます。</translation>
+        <source>Sandboxie&apos;s functionality can be enhanced by using optional DLLs which can be loaded into each sandboxed process on start by the MyDll.dll file, the add-on manager in the global settings offers a couple of useful extensions, once installed they can be enabled here for the current box.</source>
+        <translation>Sandboxieの機能は、MyDll.dllファイルによって開始時に各サンドボックス化プロセスに読み込まれるオプションのDLLを使用することで強化できます。グローバル設定のアドオンマネージャーは、いくつか便利な拡張機能を提供しており、インストールされると、現在のボックスに対してここで有効にできます。</translation>
     </message>
     <message>
         <location filename="Forms/OptionsWindow.ui" line="5131"/>
@@ -12491,7 +12491,7 @@ Please note that this values are currently user specific and saved globally for 
     <message>
         <location filename="Mcp/McpClientSetup.cpp" line="173"/>
         <location filename="Mcp/McpClientSetup.cpp" line="247"/>
-        <source>SbieMcp.exe was not found next to SandMan.</source>
+        <source>MyMcp.exe was not found next to SandMan.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -13435,7 +13435,7 @@ Prefer report_submit. This one requires the user to have a GitHub account and to
     </message>
     <message>
         <location filename="Mcp/McpReport.cpp" line="436"/>
-        <source>Writes a file holding the settings as an INI snippet plus the equivalent SbieIni.exe commands, so the fix can be shared or reapplied. Local only - nothing leaves the machine. The user picks where it goes.</source>
+        <source>Writes a file holding the settings as an INI snippet plus the equivalent MyIni.exe commands, so the fix can be shared or reapplied. Local only - nothing leaves the machine. The user picks where it goes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -13557,7 +13557,7 @@ Nothing is submitted by opening it - you still have to press the button on the s
     </message>
     <message>
         <location filename="Mcp/McpReport.cpp" line="670"/>
-        <source>Written to %1 - %2 setting(s), as an INI section plus the equivalent SbieIni.exe commands.</source>
+        <source>Written to %1 - %2 setting(s), as an INI section plus the equivalent MyIni.exe commands.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

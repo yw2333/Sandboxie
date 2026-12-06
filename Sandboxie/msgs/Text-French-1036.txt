@@ -383,7 +383,7 @@ SBIE2180 LowLevel.dll erreur %2
 .
 
 2181;pop;inf;01
-SBIE2181 LowLevel.dll a échoué l'injection de SbieDll.dll dans le processus ciblé.
+SBIE2181 LowLevel.dll a échoué l'injection de MyDll.dll dans le processus ciblé.
 .
 
 2191;pop;inf;01
@@ -3592,7 +3592,7 @@ Insérer un &groupe
 #----------------------------------------------------------------------------
 
 6001;txt;01
-L'interface utilisateur classique de Sandboxie (SbieCtrl.exe) a des capacités
+L'interface utilisateur classique de Sandboxie (MyCtrl.exe) a des capacités
 de surveillance des ressources et des événements très limitées.
 
 Pour un dépannage optimal, il est fortement conseillé

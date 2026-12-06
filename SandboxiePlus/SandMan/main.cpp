@@ -112,7 +112,7 @@ int main(int argc, char *argv[])
 
 	//InitConsole(false);
 
-	bool IsBoxed = GetModuleHandleW(L"SbieDll.dll") != NULL;
+	bool IsBoxed = GetModuleHandleW(L"MyDll.dll") != NULL;
 
 	if (!IsBoxed) {
 		SB_STATUS Status = CSbieUtils::DoAssist();

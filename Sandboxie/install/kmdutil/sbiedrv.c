@@ -79,17 +79,17 @@ ALIGNED BOOLEAN Kmd_Stop_SbieDrv(void)
     UNICODE_STRING uni;
     LONG rc;
 
-    rc = SbieApi_GetVersion(driver_version);
+    rc = MyApi_GetVersion(driver_version);
     if (rc == 0) {
 
-        rc = SbieApi_Call(API_UNLOAD_DRIVER, 0);
+        rc = MyApi_Call(API_UNLOAD_DRIVER, 0);
         if (rc == STATUS_CONNECTION_IN_USE) {
             Sleep(2500);
-            rc = SbieApi_Call(API_UNLOAD_DRIVER, 0);
+            rc = MyApi_Call(API_UNLOAD_DRIVER, 0);
         }
         if (rc == STATUS_CONNECTION_IN_USE) {
             Sleep(2500);
-            rc = SbieApi_Call(API_UNLOAD_DRIVER, 0);
+            rc = MyApi_Call(API_UNLOAD_DRIVER, 0);
         }
     }
 
@@ -100,7 +100,7 @@ ALIGNED BOOLEAN Kmd_Stop_SbieDrv(void)
         L"\\Services\\" SBIEDRV);
     rc = NtUnloadDriver(&uni);
 
-    SbieApi_Ioctl(NULL); // disconnect from driver
+    MyApi_Ioctl(NULL); // disconnect from driver
 
     if (rc == 0 || rc == STATUS_OBJECT_NAME_NOT_FOUND)
         return TRUE;
@@ -122,11 +122,11 @@ void Kmd_Stop_Host_Injected_Svcs()
     int i = 0;
 
     // Loop through every section, searching for "HostInjectProcess", and stop them if they are services.
-    while (SbieApi_QueryConf(NULL, NULL, i++, wszConfigLine, sizeof(wszConfigLine)) == STATUS_SUCCESS)
+    while (MyApi_QueryConf(NULL, NULL, i++, wszConfigLine, sizeof(wszConfigLine)) == STATUS_SUCCESS)
     {
-        if (SbieApi_IsBoxEnabled(wszConfigLine) == STATUS_SUCCESS)
+        if (MyApi_IsBoxEnabled(wszConfigLine) == STATUS_SUCCESS)
         {
-            if (SbieApi_QueryConf(wszConfigLine, L"HostInjectProcess", 0, wszConfigLine, sizeof(wszConfigLine)) == STATUS_SUCCESS)
+            if (MyApi_QueryConf(wszConfigLine, L"HostInjectProcess", 0, wszConfigLine, sizeof(wszConfigLine)) == STATUS_SUCCESS)
             {
                 WCHAR   wszProcName[261];
                 WCHAR   wszSvcName[261];

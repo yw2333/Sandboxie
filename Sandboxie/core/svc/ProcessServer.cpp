@@ -142,7 +142,7 @@ BOOL ProcessServer::KillProcess(ULONG ProcessId)
         // also check if process was marked as critical process
         //
 
-        if (!SbieApi_QueryProcessInfo((HANDLE)(ULONG_PTR)ProcessId, 0))
+        if (!MyApi_QueryProcessInfo((HANDLE)(ULONG_PTR)ProcessId, 0))
             ok = TRUE;
         else {
 
@@ -160,7 +160,7 @@ BOOL ProcessServer::KillProcess(ULONG ProcessId)
     }
 
     if (!ok)
-        ok = NT_SUCCESS(SbieApi_Call(API_KILL_PROCESS, 1, ProcessId));
+        ok = NT_SUCCESS(MyApi_Call(API_KILL_PROCESS, 1, ProcessId));
 
     //WCHAR txt[512]; wsprintf(txt, L"Killing Process Id %d --> %d/%d\n", ProcessId, ok, LastError); OutputDebugString(txt);
     return ok;
@@ -193,7 +193,7 @@ MSG_HEADER *ProcessServer::KillOneHandler(MSG_HEADER *msg)
     // get session id and box name for target process
     //
 
-    status = SbieApi_QueryProcess((HANDLE)(ULONG_PTR)req->pid, TargetBoxName,
+    status = MyApi_QueryProcess((HANDLE)(ULONG_PTR)req->pid, TargetBoxName,
                                   NULL, NULL, &TargetSessionId);
 
     if (status != STATUS_SUCCESS)
@@ -205,7 +205,7 @@ MSG_HEADER *ProcessServer::KillOneHandler(MSG_HEADER *msg)
 
     CallerProcessId = (HANDLE)(ULONG_PTR)PipeServer::GetCallerProcessId();
 
-    status = SbieApi_QueryProcess(CallerProcessId, CallerBoxName,
+    status = MyApi_QueryProcess(CallerProcessId, CallerBoxName,
                                   NULL, NULL, &CallerSessionId);
 
     if (status == STATUS_INVALID_CID) {
@@ -276,7 +276,7 @@ MSG_HEADER *ProcessServer::KillAllHandler(MSG_HEADER *msg)
 
     CallerProcessId = (HANDLE)(ULONG_PTR)PipeServer::GetCallerProcessId();
 
-    status = SbieApi_QueryProcess(CallerProcessId, CallerBoxName,
+    status = MyApi_QueryProcess(CallerProcessId, CallerBoxName,
                                   NULL, NULL, &CallerSessionId);
 
     if (status == STATUS_INVALID_CID) {
@@ -290,8 +290,8 @@ MSG_HEADER *ProcessServer::KillAllHandler(MSG_HEADER *msg)
 
     if (status != STATUS_INVALID_CID) // if this is true the caller is boxed, should be rpcss
         TerminateJob = FALSE; // if rpcss requests box termination, don't use the job method, fix-me: we get some stuck request in the queue
-    else if (!SbieApi_QueryConfBool(TargetBoxName, L"NoAddProcessToJob", FALSE) && !SbieApi_QueryConfBool(TargetBoxName, L"NoSecurityIsolation", FALSE))
-        TerminateJob = SbieApi_QueryConfBool(TargetBoxName, L"TerminateJobObject", FALSE);
+    else if (!MyApi_QueryConfBool(TargetBoxName, L"NoAddProcessToJob", FALSE) && !MyApi_QueryConfBool(TargetBoxName, L"NoSecurityIsolation", FALSE))
+        TerminateJob = MyApi_QueryConfBool(TargetBoxName, L"TerminateJobObject", FALSE);
 
     //
     // match session id and box name
@@ -350,7 +350,7 @@ NTSTATUS ProcessServer::KillAllHelper(const WCHAR *BoxName, ULONG SessionId, BOO
     for (retries = 0; retries < 10; ) {
 
         count = pids_len;
-        status = SbieApi_EnumProcessEx(BoxName, FALSE, SessionId, pids, &count);
+        status = MyApi_EnumProcessEx(BoxName, FALSE, SessionId, pids, &count);
         if (status != STATUS_SUCCESS)
             break;
         if (count == 0)
@@ -394,7 +394,7 @@ MSG_HEADER *ProcessServer::SetDeviceMap(MSG_HEADER *msg)
 
     HANDLE CallerProcessId = (HANDLE)(ULONG_PTR)PipeServer::GetCallerProcessId();
 
-    if (! SbieApi_QueryProcessInfo((HANDLE)(ULONG_PTR)CallerProcessId, 0))
+    if (! MyApi_QueryProcessInfo((HANDLE)(ULONG_PTR)CallerProcessId, 0))
         return SHORT_REPLY(STATUS_ACCESS_DENIED);
 
     NTSTATUS status = STATUS_SUCCESS;
@@ -448,7 +448,7 @@ MSG_HEADER *ProcessServer::OpenDeviceMap(MSG_HEADER *msg)
 
     HANDLE CallerProcessId = (HANDLE)(ULONG_PTR)PipeServer::GetCallerProcessId();
 
-    if (! SbieApi_QueryProcessInfo((HANDLE)(ULONG_PTR)CallerProcessId, 0))
+    if (! MyApi_QueryProcessInfo((HANDLE)(ULONG_PTR)CallerProcessId, 0))
         return SHORT_REPLY(STATUS_ACCESS_DENIED);
 
     NTSTATUS status = STATUS_SUCCESS;
@@ -557,9 +557,9 @@ MSG_HEADER *ProcessServer::RunSandboxedHandler(MSG_HEADER *msg)
             ULONG session_id;
             BOOL FilterHandles = FALSE;
 
-            if (SbieApi_QueryProcessInfo((HANDLE)(ULONG_PTR)CallerPid, 0)) {
+            if (MyApi_QueryProcessInfo((HANDLE)(ULONG_PTR)CallerPid, 0)) {
                 CallerInSandbox = true;
-                SbieApi_QueryProcess((HANDLE)(ULONG_PTR)CallerPid, boxname, NULL, sid, &session_id);
+                MyApi_QueryProcess((HANDLE)(ULONG_PTR)CallerPid, boxname, NULL, sid, &session_id);
                 BoxNameOrModelPid = -(LONG_PTR)(LONG)CallerPid;
                 //if ((req->si_flags & 0x80000000) != 0) { // bsession0 - this is only allowed for unsandboxed processes
                 //    lvl = 0xFF;
@@ -570,7 +570,7 @@ MSG_HEADER *ProcessServer::RunSandboxedHandler(MSG_HEADER *msg)
                 CallerInSandbox = false;
                 if (*req->boxname == L'-') {
                     int Pid = _wtoi(req->boxname + 1);
-                    SbieApi_QueryProcess((HANDLE)(ULONG_PTR)Pid, boxname, NULL, sid, &session_id);
+                    MyApi_QueryProcess((HANDLE)(ULONG_PTR)Pid, boxname, NULL, sid, &session_id);
                     BoxNameOrModelPid = -Pid;
                 } else {
                     BoxNameOrModelPid = (LONG_PTR)req->boxname;
@@ -582,10 +582,10 @@ MSG_HEADER *ProcessServer::RunSandboxedHandler(MSG_HEADER *msg)
             if (CallerInSandbox && wcscmp(req->boxname, L"*UNBOXED*") == 0 && *cmd == L'\"') {
 
                 //ULONG flags = 0;
-                //if (!NT_SUCCESS(SbieApi_Call(API_QUERY_DRIVER_INFO, 2, 0, (ULONG_PTR)&flags)) || (flags & SBIE_FEATURE_FLAG_CERTIFIED) == 0) {
+                //if (!NT_SUCCESS(MyApi_Call(API_QUERY_DRIVER_INFO, 2, 0, (ULONG_PTR)&flags)) || (flags & SBIE_FEATURE_FLAG_CERTIFIED) == 0) {
                 //    ULONG SessionId = PipeServer::GetCallerSessionId();
                 //    const WCHAR* strings[] = { boxname, L"Breakout*", NULL };
-                //    SbieApi_LogMsgExt(SessionId, 6004, strings);
+                //    MyApi_LogMsgExt(SessionId, 6004, strings);
                 //    lvl = 0x66;
                 //    err = ERROR_NOT_SUPPORTED;
                 //    goto end;
@@ -621,10 +621,10 @@ MSG_HEADER *ProcessServer::RunSandboxedHandler(MSG_HEADER *msg)
                             WCHAR BoxName[BOXNAME_COUNT];
                             int index = -1;
                             while (1) {
-                                index = SbieApi_EnumBoxesEx(index, BoxName, TRUE);
+                                index = MyApi_EnumBoxesEx(index, BoxName, TRUE);
                                 if (index == -1)
                                     break;
-                                if (!NT_SUCCESS(SbieApi_Call(API_IS_BOX_ENABLED, 3, (ULONG_PTR)BoxName, (ULONG_PTR)sid, (ULONG_PTR)session_id)))
+                                if (!NT_SUCCESS(MyApi_Call(API_IS_BOX_ENABLED, 3, (ULONG_PTR)BoxName, (ULONG_PTR)sid, (ULONG_PTR)session_id)))
                                     continue;
 
                                 if (SbieDll_CheckStringInList(lpProgram + 1, BoxName, L"ForceProcess")
@@ -748,7 +748,7 @@ MSG_HEADER *ProcessServer::RunSandboxedHandler(MSG_HEADER *msg)
 
         if (show_msg) {
             ULONG SessionId = PipeServer::GetCallerSessionId();
-            SbieApi_LogEx(SessionId, 2337, L"[%02X / %d]", lvl, err);
+            MyApi_LogEx(SessionId, 2337, L"[%02X / %d]", lvl, err);
         }
     }
 
@@ -837,17 +837,17 @@ WCHAR *ProcessServer::RunSandboxedCopyString(
 
 bool ProcessServer__RunRpcssAsSystem(const WCHAR* boxname, BOOLEAN CompartmentMode)
 {
-    if (SbieApi_QueryConfBool(boxname, L"RunRpcssAsSystem", FALSE))
+    if (MyApi_QueryConfBool(boxname, L"RunRpcssAsSystem", FALSE))
         return true;
     // OriginalToken BEGIN
-    if (CompartmentMode || SbieApi_QueryConfBool(boxname, L"OriginalToken", FALSE)) {
+    if (CompartmentMode || MyApi_QueryConfBool(boxname, L"OriginalToken", FALSE)) {
     // OriginalToken END
     
         //
         // if we run MSIServer as system we need to run the sandboxed Rpcss as system to or else it will fail
         //
 
-        if (SbieApi_QueryConfBool(boxname, L"MsiInstallerExemptions", FALSE) || SbieApi_QueryConfBool(boxname, L"RunServicesAsSystem", FALSE))
+        if (MyApi_QueryConfBool(boxname, L"MsiInstallerExemptions", FALSE) || MyApi_QueryConfBool(boxname, L"RunServicesAsSystem", FALSE))
             return TRUE;
     }
     return FALSE;
@@ -873,7 +873,7 @@ HANDLE ProcessServer::RunSandboxedGetToken(
     bool ShouldAdjustSessionId = true;
     bool ShouldAdjustDacl = false;
 
-    ULONG64 ProcessFlags = SbieApi_QueryProcessInfo(CallerPid, 0);
+    ULONG64 ProcessFlags = MyApi_QueryProcessInfo(CallerPid, 0);
     BOOLEAN CompartmentMode = (ProcessFlags & SBIE_FLAG_APP_COMPARTMENT) != 0;
 
     if (CallerInSandbox) {
@@ -910,7 +910,7 @@ HANDLE ProcessServer::RunSandboxedGetToken(
         }
         else
         // OriginalToken BEGIN
-        if (!CompartmentMode && !SbieApi_QueryConfBool(boxname, L"OriginalToken", FALSE))
+        if (!CompartmentMode && !MyApi_QueryConfBool(boxname, L"OriginalToken", FALSE))
         // OriginalToken END
         {
             //
@@ -1008,15 +1008,15 @@ HANDLE ProcessServer::RunSandboxedGetToken(
         // then we want to adjust the DACL in the new token
         //
 
-		//if (SbieApi_QueryConfBool(boxname, L"ExposeBoxedSystem", FALSE))
+		//if (MyApi_QueryConfBool(boxname, L"ExposeBoxedSystem", FALSE))
 		//	ok = RunSandboxedSetDacl(CallerProcessHandle, NewTokenHandle, GENERIC_ALL, TRUE);
-        //else if (SbieApi_QueryConfBool(boxname, L"AdjustBoxedSystem", TRUE))
+        //else if (MyApi_QueryConfBool(boxname, L"AdjustBoxedSystem", TRUE))
             // OriginalToken BEGIN
-            if(!CompartmentMode && !SbieApi_QueryConfBool(boxname, L"OriginalToken", FALSE))
+            if(!CompartmentMode && !MyApi_QueryConfBool(boxname, L"OriginalToken", FALSE))
             // OriginalToken END
 			ok = RunSandboxedSetDacl(CallerProcessHandle, NewTokenHandle, GENERIC_READ, FALSE);
     
-        if (ok && SbieApi_QueryConfBool(boxname, L"StripSystemPrivileges", TRUE)) {
+        if (ok && MyApi_QueryConfBool(boxname, L"StripSystemPrivileges", TRUE)) {
 
             ok = RunSandboxedStripPrivileges(NewTokenHandle);
         }
@@ -1116,7 +1116,7 @@ BOOL ProcessServer::RunSandboxedSetDacl(
 
                 PSID TempSid;
                 WCHAR SidString[96];
-                SbieApi_QueryProcess(idProcess, NULL, NULL, SidString, NULL);
+                MyApi_QueryProcess(idProcess, NULL, NULL, SidString, NULL);
                 if (SidString[0]) {
                     if (ConvertStringSidToSid(SidString, &TempSid)) {
                         memcpy(pUser + 1, TempSid, GetLengthSid(TempSid));
@@ -1284,12 +1284,12 @@ BOOL ProcessServer::RunSandboxedStartProcess(
         else if ((service = wcscmp(cmd, L"*RPCSS*") == 0 ? L"RpcSs" : NULL, service) 
               /*|| (service = wcscmp(cmd, L"*DCOM*") == 0 ? L"DcomLaunch" : NULL, service)*/) {
             WCHAR program[64];
-            wcscpy(program, SANDBOXIE);
+            wcscpy(program, L"My");
             wcscat(program, service);
             wcscat(program, L".exe");
 
             WCHAR homedir[MAX_PATH];
-            SbieApi_GetHomePath(NULL, 0, homedir, MAX_PATH);
+            MyApi_GetHomePath(NULL, 0, homedir, MAX_PATH);
 
             cmd = (WCHAR *)HeapAlloc(GetProcessHeap(), 0, 512 * sizeof(WCHAR));
             if (! cmd) {
@@ -1357,10 +1357,10 @@ BOOL ProcessServer::RunSandboxedStartProcess(
 
             LONG rc;
             if(FakeAdmin)
-                rc = SbieApi_Call(API_START_PROCESS, 3,
+                rc = MyApi_Call(API_START_PROCESS, 3,
                                       (ULONG_PTR)BoxNameOrModelPid, (ULONG_PTR)pi->dwProcessId, TRUE);
             else
-                rc = SbieApi_Call(API_START_PROCESS, 2,
+                rc = MyApi_Call(API_START_PROCESS, 2,
                                       (ULONG_PTR)BoxNameOrModelPid, (ULONG_PTR)pi->dwProcessId);
             if (rc != 0) {
 
@@ -1407,23 +1407,23 @@ WCHAR *ProcessServer::RunSandboxedComServer(ULONG CallerProcessId)
     const ULONG _FlagsOff   = SBIE_FLAG_IMAGE_FROM_SANDBOX
                             | SBIE_FLAG_PROCESS_IN_PCA_JOB;
     ULONG CallerProcessFlags =
-                (ULONG)SbieApi_QueryProcessInfo(CallerPid, 0);
+                (ULONG)MyApi_QueryProcessInfo(CallerPid, 0);
 
     if ((CallerProcessFlags & (_FlagsOn | _FlagsOff)) != _FlagsOn)
         return NULL;
 
     WCHAR CallerBoxName[BOXNAME_COUNT];
-    if (0 != SbieApi_QueryProcess(
+    if (0 != MyApi_QueryProcess(
                             CallerPid, CallerBoxName, NULL, NULL, NULL))
         return NULL;
 
     //
     // create a new command line:
-    // SbieSvc.exe SANDBOXIE_ComProxy_ComServer:BoxName
+    // MySvc.exe SANDBOXIE_ComProxy_ComServer:BoxName
     //
 
 #ifdef _WIN64
-    ULONG ntdll32_base = (ULONG)SbieApi_QueryProcessInfo(CallerPid, 'nt32');
+    ULONG ntdll32_base = (ULONG)MyApi_QueryProcessInfo(CallerPid, 'nt32');
 #else
     const ULONG ntdll32_base = 0;
 #endif _WIN64
@@ -1433,7 +1433,7 @@ WCHAR *ProcessServer::RunSandboxedComServer(ULONG CallerProcessId)
     if (! cmd)
         return NULL;
     cmd[0] = L'\"';
-    SbieApi_GetHomePath(NULL, 0, &cmd[1], MAX_PATH);
+    MyApi_GetHomePath(NULL, 0, &cmd[1], MAX_PATH);
     if (ntdll32_base)
         wcscat(cmd, L"\\32");
     wcscat(cmd, L"\\" SBIESVC_EXE L"\" " SANDBOXIE L"_ComProxy_ComServer:");
@@ -1457,7 +1457,7 @@ BOOL ProcessServer::RunSandboxedDupAndCloseHandles(
 
     if (!FilterHandles) {      // *COMSRV* case or breakout process
 
-        if (! SbieApi_QueryProcessInfo( // check is sandboxed
+        if (! MyApi_QueryProcessInfo( // check is sandboxed
                     (HANDLE)(ULONG_PTR)piInput->dwProcessId, 0)) {
 
             SetLastError(ERROR_PROCESS_ABORTED);
@@ -1539,7 +1539,7 @@ MSG_HEADER *ProcessServer::RunUpdaterHandler(MSG_HEADER *msg)
     // only unsandboxed signed programs are allowed to use this mechanism
     //
 
-    if(SbieApi_QueryProcessInfo((HANDLE)(ULONG_PTR)CallerPid, 0))
+    if(MyApi_QueryProcessInfo((HANDLE)(ULONG_PTR)CallerPid, 0))
         return SHORT_REPLY(STATUS_ACCESS_DENIED);
 
 #ifndef WITH_DEBUG
@@ -1904,7 +1904,7 @@ MSG_HEADER *ProcessServer::ProcInfoHandler(MSG_HEADER *msg)
     // only unsandboxed programs are allowed to use this mechanism
     //
 
-    if(SbieApi_QueryProcessInfo((HANDLE)(ULONG_PTR)CallerProcessId, 0))
+    if(MyApi_QueryProcessInfo((HANDLE)(ULONG_PTR)CallerProcessId, 0))
         return SHORT_REPLY(STATUS_ACCESS_DENIED);
 
     ULONG TargetSessionId = (ULONG)-1;
@@ -1955,7 +1955,7 @@ MSG_HEADER *ProcessServer::ProcInfoHandler(MSG_HEADER *msg)
 	        Info.IsWoW64 = isTargetWow64Process;
 
         // check original token
-	    HANDLE TokenHandle = (HANDLE)SbieApi_QueryProcessInfo((HANDLE)req->dwProcessId, 'ptok');
+	    HANDLE TokenHandle = (HANDLE)MyApi_QueryProcessInfo((HANDLE)req->dwProcessId, 'ptok');
 	    if (!TokenHandle) // app compartment type box
 		    NtOpenProcessToken(ProcessHandle, TOKEN_QUERY, &TokenHandle);
 	    if (TokenHandle)
@@ -1988,12 +1988,12 @@ MSG_HEADER *ProcessServer::ProcInfoHandler(MSG_HEADER *msg)
 		    CloseHandle(TokenHandle);
 	    }
 
-        ULONG64 ProcessFlags = SbieApi_QueryProcessInfo((HANDLE)req->dwProcessId, 0);
+        ULONG64 ProcessFlags = MyApi_QueryProcessInfo((HANDLE)req->dwProcessId, 0);
         if ((ProcessFlags & SBIE_FLAG_FAKE_ADMIN) != 0)
             Info.IsFakeAdmin = 1;
 
         // check sandboxed token
-        /*TokenHandle = (HANDLE)SbieApi_QueryProcessInfo((HANDLE)req->dwProcessId, 'ptok');
+        /*TokenHandle = (HANDLE)MyApi_QueryProcessInfo((HANDLE)req->dwProcessId, 'ptok');
 	    NtOpenProcessToken(ProcessHandle, TOKEN_QUERY, &TokenHandle);
         if (TokenHandle)
 	    {
@@ -2151,7 +2151,7 @@ MSG_HEADER *ProcessServer::SuspendOneHandler(MSG_HEADER *msg)
     // get session id and box name for target process
     //
 
-    status = SbieApi_QueryProcess((HANDLE)(ULONG_PTR)req->pid, TargetBoxName,
+    status = MyApi_QueryProcess((HANDLE)(ULONG_PTR)req->pid, TargetBoxName,
                                   NULL, NULL, &TargetSessionId);
 
     if (status != STATUS_SUCCESS)
@@ -2168,7 +2168,7 @@ MSG_HEADER *ProcessServer::SuspendOneHandler(MSG_HEADER *msg)
     // only unsandboxed programs are allowed to use this mechanism
     //
 
-    if(SbieApi_QueryProcessInfo((HANDLE)(ULONG_PTR)CallerProcessId, 0))
+    if(MyApi_QueryProcessInfo((HANDLE)(ULONG_PTR)CallerProcessId, 0))
         return SHORT_REPLY(STATUS_ACCESS_DENIED);
 
     //
@@ -2235,7 +2235,7 @@ MSG_HEADER *ProcessServer::SuspendAllHandler(MSG_HEADER *msg)
     // only unsandboxed programs are allowed to use this mechanism
     //
 
-    if(SbieApi_QueryProcessInfo((HANDLE)(ULONG_PTR)CallerProcessId, 0))
+    if(MyApi_QueryProcessInfo((HANDLE)(ULONG_PTR)CallerProcessId, 0))
         return SHORT_REPLY(STATUS_ACCESS_DENIED);
 
     //FreezeJob = FALSE;
@@ -2254,11 +2254,11 @@ MSG_HEADER *ProcessServer::SuspendAllHandler(MSG_HEADER *msg)
     //
 
     ULONG pid_count = 0;
-    SbieApi_EnumProcessEx(TargetBoxName, FALSE, TargetSessionId, NULL, &pid_count); // query count
+    MyApi_EnumProcessEx(TargetBoxName, FALSE, TargetSessionId, NULL, &pid_count); // query count
     pid_count += 128;
 
     ULONG* pids = (ULONG*)HeapAlloc(GetProcessHeap(), HEAP_GENERATE_EXCEPTIONS, sizeof(ULONG) * pid_count);
-    SbieApi_EnumProcessEx(TargetBoxName, FALSE, TargetSessionId, pids, &pid_count); // query pids
+    MyApi_EnumProcessEx(TargetBoxName, FALSE, TargetSessionId, pids, &pid_count); // query pids
 
     for (ULONG i = 0; i < pid_count; ++i) {
 

@@ -8,52 +8,52 @@ EXPORTS
 Dll_Ordinal1 @1 NONAME
 
 ;;;
-;;; SbieApiSbieApi_LogEx
+;;; MyApi
 ;;;
 
 
-SbieApi_CheckInternetAccess=_SbieApi_CheckInternetAccess@12
+MyApi_CheckInternetAccess=_MyApi_CheckInternetAccess@12
 
-SbieApi_DisableForceProcess=_SbieApi_DisableForceProcess@8
+MyApi_DisableForceProcess=_MyApi_DisableForceProcess@8
 
-SbieApi_EnumBoxes=_SbieApi_EnumBoxes@8
-SbieApi_EnumProcessEx=_SbieApi_EnumProcessEx@20
+MyApi_EnumBoxes=_MyApi_EnumBoxes@8
+MyApi_EnumProcessEx=_MyApi_EnumProcessEx@20
 
-SbieApi_GetFileName=_SbieApi_GetFileName@16
-SbieApi_GetHomePath=_SbieApi_GetHomePath@16
-SbieApi_GetUnmountHive=_SbieApi_GetUnmountHive@4
-SbieApi_GetVersion=_SbieApi_GetVersion@4
-SbieApi_GetVersionEx=_SbieApi_GetVersionEx@8
-;;; SbieApi_GetWork=_SbieApi_GetWork@12
-SbieApi_GetMessage=_SbieApi_GetMessage@24
+MyApi_GetFileName=_MyApi_GetFileName@16
+MyApi_GetHomePath=_MyApi_GetHomePath@16
+MyApi_GetUnmountHive=_MyApi_GetUnmountHive@4
+MyApi_GetVersion=_MyApi_GetVersion@4
+MyApi_GetVersionEx=_MyApi_GetVersionEx@8
+;;; MyApi_GetWork=_MyApi_GetWork@12
+MyApi_GetMessage=_MyApi_GetMessage@24
 
-SbieApi_HookTramp=_SbieApi_HookTramp@8
+MyApi_HookTramp=_MyApi_HookTramp@8
 
-SbieApi_IsBoxEnabled=_SbieApi_IsBoxEnabled@4
+MyApi_IsBoxEnabled=_MyApi_IsBoxEnabled@4
 
-SbieApi_MonitorControl=_SbieApi_MonitorControl@8
-;;; SbieApi_MonitorGet=_SbieApi_MonitorGet@8
-SbieApi_MonitorGetEx=_SbieApi_MonitorGetEx@16
-SbieApi_MonitorPut=_SbieApi_MonitorPut@8
-SbieApi_MonitorPut2=_SbieApi_MonitorPut2@12
+MyApi_MonitorControl=_MyApi_MonitorControl@8
+;;; MyApi_MonitorGet=_MyApi_MonitorGet@8
+MyApi_MonitorGetEx=_MyApi_MonitorGetEx@16
+MyApi_MonitorPut=_MyApi_MonitorPut@8
+MyApi_MonitorPut2=_MyApi_MonitorPut2@12
 
-SbieApi_OpenProcess=_SbieApi_OpenProcess@8
+MyApi_OpenProcess=_MyApi_OpenProcess@8
 
-SbieApi_QueryBoxPath=_SbieApi_QueryBoxPath@28
-SbieApi_QueryConf=_SbieApi_QueryConf@20
-SbieApi_QueryConfBool=_SbieApi_QueryConfBool@12
-SbieApi_QueryPathList=_SbieApi_QueryPathList@20
-SbieApi_QueryProcess=_SbieApi_QueryProcess@20
-SbieApi_QueryProcessEx=_SbieApi_QueryProcessEx@24
-SbieApi_QueryProcessInfo=_SbieApi_QueryProcessInfo@8
-SbieApi_QueryProcessPath=_SbieApi_QueryProcessPath@28
+MyApi_QueryBoxPath=_MyApi_QueryBoxPath@28
+MyApi_QueryConf=_MyApi_QueryConf@20
+MyApi_QueryConfBool=_MyApi_QueryConfBool@12
+MyApi_QueryPathList=_MyApi_QueryPathList@20
+MyApi_QueryProcess=_MyApi_QueryProcess@20
+MyApi_QueryProcessEx=_MyApi_QueryProcessEx@24
+MyApi_QueryProcessInfo=_MyApi_QueryProcessInfo@8
+MyApi_QueryProcessPath=_MyApi_QueryProcessPath@28
 
-SbieApi_QueryDrvInfo=_SbieApi_QueryDrvInfo@12
+MyApi_QueryDrvInfo=_MyApi_QueryDrvInfo@12
 
-SbieApi_ReloadConf=_SbieApi_ReloadConf@8
+MyApi_ReloadConf=_MyApi_ReloadConf@8
 
-SbieApi_SessionLeader=_SbieApi_SessionLeader@8
-SbieApi_SetUserName=_SbieApi_SetUserName@8
+MyApi_SessionLeader=_MyApi_SessionLeader@8
+MyApi_SetUserName=_MyApi_SetUserName@8
 
 ;;;
 ;;; SbieDll
@@ -101,7 +101,7 @@ SbieDll_QueueGetRpl=_SbieDll_QueueGetRpl@16
 SbieDll_QueuePutReq=_SbieDll_QueuePutReq@20
 SbieDll_QueuePutRpl=_SbieDll_QueuePutRpl@16
 
-SbieApi_UpdateConf=_SbieApi_UpdateConf@16
+MyApi_UpdateConf=_MyApi_UpdateConf@16
 SbieDll_UpdateConf=_SbieDll_UpdateConf@20
 
 SbieDll_AssocQueryCommand=_SbieDll_AssocQueryCommand@4

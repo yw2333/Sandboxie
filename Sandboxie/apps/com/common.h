@@ -33,7 +33,7 @@
 //---------------------------------------------------------------------------
 
 
-const WCHAR *_SandboxieRpcSs = SANDBOXIE L"RpcSs.exe";
+const WCHAR *_SandboxieRpcSs = L"MyRpcSs.exe";
 const WCHAR *_msiexec = L"msiexec.exe";
 
 static HMODULE KernelBase = NULL;
@@ -130,27 +130,27 @@ _FX ULONG FindProcessId(
     HANDLE process;
 
     process = (HANDLE)(ULONG_PTR)GetCurrentProcessId();
-    SbieApi_QueryProcess(process, NULL, NULL, this_sid, NULL);
+    MyApi_QueryProcess(process, NULL, NULL, this_sid, NULL);
 
     ULONG pid_count = 0;
-    SbieApi_EnumProcessEx(NULL, FALSE, -1, NULL, &pid_count); // query count
+    MyApi_EnumProcessEx(NULL, FALSE, -1, NULL, &pid_count); // query count
     pid_count += 128;
 
     pids = HeapAlloc(
         GetProcessHeap(), HEAP_GENERATE_EXCEPTIONS, sizeof(ULONG) * pid_count);
-    SbieApi_EnumProcessEx(NULL, FALSE, -1, pids, &pid_count); // query pids
+    MyApi_EnumProcessEx(NULL, FALSE, -1, pids, &pid_count); // query pids
 
     for (i = 0; i < pid_count; ++i) {
 
         HANDLE pids_i = (HANDLE)(ULONG_PTR)pids[i];
-        SbieApi_QueryProcess(pids_i, NULL, image, that_sid, NULL);
+        MyApi_QueryProcess(pids_i, NULL, image, that_sid, NULL);
         if (_wcsicmp(image, ProcessName) == 0 &&
             _wcsicmp(this_sid, that_sid) == 0) {
 
             BOOL found = FALSE;
 
             if (FindSystemToken) {
-                SbieApi_OpenProcess(&process, pids_i);
+                MyApi_OpenProcess(&process, pids_i);
                 if (!process) {
                     process = OpenProcess(
                         PROCESS_QUERY_INFORMATION, FALSE, pids[i]);

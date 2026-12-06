@@ -1696,12 +1696,12 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 		std::shared_ptr<TAddonMap> pAddons;
 		if (jsonAddons) 
 		{
-			std::wstring core_arch = Arch2Str(GetBinaryArch(base_dir + L"\\sbiesvc.exe"));
+			std::wstring core_arch = Arch2Str(GetBinaryArch(base_dir + L"\\MySvc.exe"));
 
 			std::wstring agent_arch = GetArgument(arguments, L"agent_arch");
 			if (agent_arch.empty()) {
 				agent_arch = Arch2Str(GetBinaryArch(base_dir + L"\\SandMan.exe"));
-				if (agent_arch.empty()) agent_arch = Arch2Str(GetBinaryArch(base_dir + L"\\SbieCtrl.exe"));
+				if (agent_arch.empty()) agent_arch = Arch2Str(GetBinaryArch(base_dir + L"\\MyCtrl.exe"));
 			}
 
 			std::wstring framework = GetArgument(arguments, L"framework");
@@ -1993,7 +1993,7 @@ typedef struct _UNICODE_STRING64 {
 
 HANDLE SbieApi_DeviceHandle = INVALID_HANDLE_VALUE;
 
-NTSTATUS SbieApi_Ioctl(ULONG64 *parms)
+NTSTATUS MyApi_Ioctl(ULONG64 *parms)
 {
     NTSTATUS status;
     OBJECT_ATTRIBUTES objattrs;
@@ -2038,7 +2038,7 @@ NTSTATUS SbieApi_Ioctl(ULONG64 *parms)
     return status;
 }
 
-//LONG SbieApi_Call(ULONG api_code, LONG arg_num, ...) 
+//LONG MyApi_Call(ULONG api_code, LONG arg_num, ...)
 //{
 //    va_list valist;
 //    NTSTATUS status;
@@ -2055,7 +2055,7 @@ NTSTATUS SbieApi_Ioctl(ULONG64 *parms)
 //        parms[i] = (ULONG64)va_arg(valist, ULONG_PTR);
 //    va_end(valist);
 //
-//    status = SbieApi_Ioctl(parms);
+//    status = MyApi_Ioctl(parms);
 //
 //    return status;
 //}
@@ -2071,7 +2071,7 @@ bool GetDriverInfo(DWORD InfoClass, void* pBuffer, size_t Size)
 	args->info_data.val = pBuffer;
 	args->info_len.val = Size;
 
-	NTSTATUS status = SbieApi_Ioctl(parms);
+	NTSTATUS status = MyApi_Ioctl(parms);
 	if (!NT_SUCCESS(status)) {
 		memset(pBuffer, 0, Size);
 		return false;

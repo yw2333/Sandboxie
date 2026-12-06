@@ -12,6 +12,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 - added optional auto-scroll and Resume controls to the File Recovery window
 
 ### Changed
+- renamed Sandboxie runtime and installer binaries to use the `My` prefix and the `SbieApi_*` functions to use `MyApi_*`
 - made log auto-scroll resume indicators compact, with labels shown on hover or keyboard focus; set `Options/CompactAutoScrollButton=false` to keep labels visible
 
 ### Fixed

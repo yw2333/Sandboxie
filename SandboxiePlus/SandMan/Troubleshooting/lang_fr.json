@@ -90,9 +90,9 @@
 "SBIE2115: File is too large to copy into sandbox, opening in read only": "SBIE2115 : Le fichier est trop volumineux pour être copié dans la sandbox, ouverture en lecture seule",
 "File is too large to copy into sandbox, opening in read only": "Le fichier est trop volumineux pour être copié dans la sandbox, ouverture en lecture seule",
 
-"SBIE2181: Failed to load SbieDll.dll": "SBIE2181 : Échec du chargement de SbieDll.dll",
+"SBIE2181: Failed to load MyDll.dll": "SBIE2181 : Échec du chargement de MyDll.dll",
 "Fix the DACLs of Sandboxie's home folder": "Corriger les DACL du dossier principal de Sandboxie",
-"Failures to load SbieDll.dll when encountered by Chrome, or another software employing app containers, it is often caused by invalid DACL entries for the Sandboxie home directory. This mitigation measure will fix them, for this reason it will prompt for admin privileges which need to be granted for kmdutil.exe.": "Lorsque Chrome, ou un autre logiciel utilisant des conteneurs d’application, échoue à charger SbieDll.dll, cela est souvent dû à des entrées DACL invalides pour le répertoire principal de Sandboxie. Cette mesure d’atténuation les corrigera ; pour cette raison, elle demandera les privilèges administrateur à accorder à kmdutil.exe.",
+"Failures to load MyDll.dll when encountered by Chrome, or another software employing app containers, it is often caused by invalid DACL entries for the Sandboxie home directory. This mitigation measure will fix them, for this reason it will prompt for admin privileges which need to be granted for kmdutil.exe.": "Lorsque Chrome, ou un autre logiciel utilisant des conteneurs d’application, échoue à charger MyDll.dll, cela est souvent dû à des entrées DACL invalides pour le répertoire principal de Sandboxie. Cette mesure d’atténuation les corrigera ; pour cette raison, elle demandera les privilèges administrateur à accorder à kmdutil.exe.",
 "The DACLs have been adjusted, please try to run your application again and indicate if the issue has been resolved.": "Les DACL ont été ajustées, veuillez réessayer d’exécuter votre application et indiquer si le problème a été résolu.",
 "DACLs fix did not resolve the issue": "La correction des DACL n’a pas résolu le problème",
 

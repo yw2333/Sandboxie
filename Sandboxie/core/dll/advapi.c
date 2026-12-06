@@ -246,7 +246,7 @@ _FX BOOLEAN AdvApi_Init(HMODULE module)
     // Note: the infinite recursion issue has been resolved int 5.43
     if ((Config_GetSettingsForImageName_bool(L"UseSbieDeskHack", TRUE) 
         || (Dll_ImageType == DLL_IMAGE_GOOGLE_CHROME) || (Dll_ImageType == DLL_IMAGE_MOZILLA_FIREFOX) || (Dll_ImageType == DLL_IMAGE_ACROBAT_READER))
-        && !SbieApi_QueryConfBool(NULL, L"OpenWndStation", FALSE)) {
+        && !MyApi_QueryConfBool(NULL, L"OpenWndStation", FALSE)) {
         SetSecurityInfo = __sys_SetSecurityInfo;
         GetSecurityInfo = __sys_GetSecurityInfo;
         SBIEDLL_HOOK(AdvApi_, SetSecurityInfo);
@@ -648,7 +648,7 @@ _FX ULONG AdvApi_GetEffectiveRightsFromAclW(
         __sys_GetEffectiveRightsFromAclW(pacl, pTrustee, pAccessRights);
     if (rc == 0 && pAccessRights && *pAccessRights == 0) {
         *pAccessRights = STANDARD_RIGHTS_ALL | SPECIFIC_RIGHTS_ALL;
-        SbieApi_Log(2205, L"GetEffectiveRightsFromAcl");
+        MyApi_Log(2205, L"GetEffectiveRightsFromAcl");
     }
     return rc;
 }
@@ -685,7 +685,7 @@ _FX BOOLEAN Ntmarta_Init(HMODULE module)
     GETPROC2(GetSecurityInfo, );
     if ((Config_GetSettingsForImageName_bool(L"UseSbieDeskHack", TRUE) 
         || (Dll_ImageType == DLL_IMAGE_GOOGLE_CHROME) || (Dll_ImageType == DLL_IMAGE_MOZILLA_FIREFOX) || (Dll_ImageType == DLL_IMAGE_ACROBAT_READER)) 
-        && !SbieApi_QueryConfBool(NULL, L"OpenWndStation", FALSE)) {
+        && !MyApi_QueryConfBool(NULL, L"OpenWndStation", FALSE)) {
 
         GetSecurityInfo = __sys_Ntmarta_GetSecurityInfo;
         if (GetSecurityInfo)

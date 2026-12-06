@@ -839,7 +839,7 @@ _FX BOOL SbieDll_StartBoxedService(const WCHAR *ServiceName, BOOLEAN WithAdd)
 
 	WCHAR text[130];
 	Sbie_snwprintf(text, 130, L"StartBoxedService; name: '%s'", ServiceName); 
-    SbieApi_MonitorPutMsg(MONITOR_SCM, text);
+    MyApi_MonitorPutMsg(MONITOR_SCM, text);
 
     //
     // when invoked from SandboxieRpcSs to handle StartProcess,
@@ -867,7 +867,7 @@ _FX BOOL SbieDll_StartBoxedService(const WCHAR *ServiceName, BOOLEAN WithAdd)
 
     if (rpl->service_status.dwServiceType & SERVICE_DRIVER) {
 
-        SbieApi_Log(2103, L"%S [%S] (StartService)", ServiceName, Dll_BoxName);
+        MyApi_Log(2103, L"%S [%S] (StartService)", ServiceName, Dll_BoxName);
         Dll_Free(rpl);
         SetLastError(ERROR_ACCESS_DENIED);
         return FALSE;
@@ -1110,7 +1110,7 @@ _FX BOOL Scm_StartServiceWImpl(
 
     WCHAR text[130];
 	Sbie_snwprintf(text, 130, L"StartService: %s", ServiceName);
-    SbieApi_MonitorPutMsg(MONITOR_SCM, text);
+    MyApi_MonitorPutMsg(MONITOR_SCM, text);
 
     if (Scm_IsBoxedService(ServiceName))
         return SbieDll_StartBoxedService(ServiceName, FALSE);
@@ -1185,13 +1185,13 @@ _FX ULONG Scm_ServiceMainThread(ULONG_PTR *args)
 {
     WCHAR text[130];
     Sbie_snwprintf(text, 130, L"ServiceMainThread; begin");
-    SbieApi_MonitorPutMsg(MONITOR_SCM, text);
+    MyApi_MonitorPutMsg(MONITOR_SCM, text);
 
     typedef void (*P_Main)(ULONG argc, void **argv);
     ((P_Main)args[0])(1, (void **)&args[1]);
 
     Sbie_snwprintf(text, 130, L"ServiceMainThread; end");
-    SbieApi_MonitorPutMsg(MONITOR_SCM, text);
+    MyApi_MonitorPutMsg(MONITOR_SCM, text);
 
     //
     // if this is the MSI Server, then wait for all our callers to end
@@ -1275,7 +1275,7 @@ _FX BOOL Scm_StartServiceCtrlDispatcherX(
 
             if (TooMany) {
 
-                SbieApi_Log(2205, L"StartServiceCtrlDispatcher");
+                MyApi_Log(2205, L"StartServiceCtrlDispatcher");
                 //SetLastError(ERROR_INVALID_PARAMETER);
                 //return FALSE;
             }
@@ -1289,7 +1289,7 @@ _FX BOOL Scm_StartServiceCtrlDispatcherX(
 
     WCHAR text[130];
 	Sbie_snwprintf(text, 130, L"StartServiceCtrlDispatcher; name: '%s'", ServiceName);
-    SbieApi_MonitorPutMsg(MONITOR_SCM, text);
+    MyApi_MonitorPutMsg(MONITOR_SCM, text);
 
     //
     // open the key for the service
@@ -1347,7 +1347,7 @@ _FX BOOL Scm_StartServiceCtrlDispatcherX(
 
     hEvent = CreateEvent(NULL, FALSE, FALSE, NULL);
     if (! hEvent) {
-        SbieApi_Log(2211, ServiceName);
+        MyApi_Log(2211, ServiceName);
         return FALSE;
     }
 
@@ -1359,7 +1359,7 @@ _FX BOOL Scm_StartServiceCtrlDispatcherX(
         REG_NOTIFY_CHANGE_LAST_SET, FALSE, Buffer, 1024, TRUE);
 
     if (!NT_SUCCESS(status)) {
-        SbieApi_Log(2211, ServiceName);
+        MyApi_Log(2211, ServiceName);
         return FALSE;
     }
 
@@ -1407,10 +1407,10 @@ _FX BOOL Scm_StartServiceCtrlDispatcherX(
     //
 
     Sbie_snwprintf(text, 130, L"StartServiceCtrlDispatcher; result: %s", Scm_Started ? L"success" : L"failure");
-    SbieApi_MonitorPutMsg(MONITOR_SCM, text);
+    MyApi_MonitorPutMsg(MONITOR_SCM, text);
 
     if (! Scm_Started) {
-        SbieApi_Log(2211, ServiceName);
+        MyApi_Log(2211, ServiceName);
         return FALSE;
     }
 
@@ -1539,7 +1539,7 @@ _FX SERVICE_STATUS_HANDLE Scm_RegisterServiceCtrlHandlerHelp(
         Scm_HandlerEx = (LPHANDLER_FUNCTION_EX)HandlerProc;
         Scm_HandlerContext = Context;
     } else {
-        SbieApi_Log(2205, L"RegisterServiceCtrlHandlerHelp");
+        MyApi_Log(2205, L"RegisterServiceCtrlHandlerHelp");
         SetLastError(ERROR_SERVICE_NOT_IN_EXE);
         return NULL;
     }
@@ -1570,7 +1570,7 @@ _FX BOOL Scm_SetServiceStatus_Internal(
 
     WCHAR text[130];
     Sbie_snwprintf(text, 130, L"SetServiceStatus; status: <%08X>", lpServiceStatus->dwCurrentState);
-    SbieApi_MonitorPutMsg(MONITOR_SCM, text);
+    MyApi_MonitorPutMsg(MONITOR_SCM, text);
 
 #define MySetValueKey()                         \
     NtSetValueKey(ServiceKeyHandle, &uni,       \

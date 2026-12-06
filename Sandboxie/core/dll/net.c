@@ -398,7 +398,7 @@ BOOLEAN WSA_isBlockLocalLoop = FALSE;
             wchar_t _msg[512]; \
             int _res = Sbie_snwprintf(_msg, sizeof(_msg)/sizeof(_msg[0]), L"BindIP; " fmt, ##__VA_ARGS__); \
             if (_res >= 0) \
-                SbieApi_MonitorPutMsg(MONITOR_OTHER, _msg); \
+                MyApi_MonitorPutMsg(MONITOR_OTHER, _msg); \
         } \
     } while (0)
 
@@ -434,7 +434,7 @@ _FX int WSA_WSAStartup(
         return 0;
     WSA_StartupDone = TRUE;
 	
-	WSA_isBlockLocalLoop = SbieApi_QueryConfBool(NULL, L"BlockLocalLoop", FALSE);
+	WSA_isBlockLocalLoop = MyApi_QueryConfBool(NULL, L"BlockLocalLoop", FALSE);
 
     //
     // Initialize network proxy
@@ -445,8 +445,8 @@ _FX int WSA_WSAStartup(
         WSA_ProxyEnabled = TRUE;
 
         __declspec(align(8)) SCertInfo CertInfo = { 0 }; // experimental not yet for public
-        if (NT_SUCCESS(SbieApi_QueryDrvInfo(-1, &CertInfo, sizeof(CertInfo))) && (CertInfo.type == eCertDeveloper || CERT_IS_TYPE(CertInfo, eCertEternal)))
-            WSA_ProxyThread = SbieApi_QueryConfBool(NULL, L"UseProxyThreads", FALSE);
+        if (NT_SUCCESS(MyApi_QueryDrvInfo(-1, &CertInfo, sizeof(CertInfo))) && (CertInfo.type == eCertDeveloper || CERT_IS_TYPE(CertInfo, eCertEternal)))
+            WSA_ProxyThread = MyApi_QueryConfBool(NULL, L"UseProxyThreads", FALSE);
 
         if (!WSA_ProxyThread)
             WSA_ProxyHack = TRUE;
@@ -687,8 +687,8 @@ static SOCKET WSA_WSASocketW(
         // we pass NULL instead of a device name as the block is not device based
         //
 
-        BOOLEAN prompt = SbieApi_QueryConfBool(NULL, L"PromptForInternetAccess", FALSE);
-        if (SbieApi_CheckInternetAccess(0, NULL, !prompt) == STATUS_ACCESS_DENIED
+        BOOLEAN prompt = MyApi_QueryConfBool(NULL, L"PromptForInternetAccess", FALSE);
+        if (MyApi_CheckInternetAccess(0, NULL, !prompt) == STATUS_ACCESS_DENIED
             && (!prompt || !File_InternetBlockade_ManualBypass())) {
 
             //
@@ -1144,7 +1144,7 @@ _FX int WSA_IsBlockedTraffic(const short *addr, int addrlen, int protocol)
             WCHAR msg[256];
             Sbie_snwprintf(msg, 256, L"Network Traffic; Port: %u; Prot: %u", port, protocol);
             WSA_DumpIP(addr[0], &ip, msg);
-            SbieApi_MonitorPutMsg(MONITOR_NETFW | (block ? MONITOR_DENY : MONITOR_OPEN), msg);
+            MyApi_MonitorPutMsg(MONITOR_NETFW | (block ? MONITOR_DENY : MONITOR_OPEN), msg);
         }
 
         if (block) {
@@ -1866,7 +1866,7 @@ _FX void WSA_InitNetFwRules()
 
     for (ULONG index = 0; ; ++index) {
 
-        NTSTATUS status = SbieApi_QueryConf(
+        NTSTATUS status = MyApi_QueryConf(
             NULL, L"NetworkAccess", index, conf_buf, sizeof(conf_buf) - 16 * sizeof(WCHAR));
         if (!NT_SUCCESS(status))
             break;
@@ -1878,7 +1878,7 @@ _FX void WSA_InitNetFwRules()
 
         NETFW_RULE* rule = NetFw_AllocRule(Dll_Pool, level);
         if (!rule) {
-            SbieApi_Log(2305, NULL);
+            MyApi_Log(2305, NULL);
             continue;
         }
 
@@ -2112,7 +2112,7 @@ _FX BOOLEAN WSA_InitNetProxy()
     ULONG FoundLevel6 = -1;
 
     for (ULONG index = 0; ; ++index) {
-        NTSTATUS status = SbieApi_QueryConf(
+        NTSTATUS status = MyApi_QueryConf(
             NULL, L"NetworkUseProxy", index, proxy_buf, sizeof(proxy_buf) - 16 * sizeof(WCHAR));
         if (!NT_SUCCESS(status))
             break;
@@ -2162,10 +2162,10 @@ _FX BOOLEAN WSA_InitNetProxy()
     //
 
     __declspec(align(8)) SCertInfo CertInfo = { 0 };
-    if (!NT_SUCCESS(SbieApi_QueryDrvInfo(-1, &CertInfo, sizeof(CertInfo))) || !(CertInfo.active && CertInfo.opt_net)) {
+    if (!NT_SUCCESS(MyApi_QueryDrvInfo(-1, &CertInfo, sizeof(CertInfo))) || !(CertInfo.active && CertInfo.opt_net)) {
 
         const WCHAR* strings[] = { L"NetworkUseProxy" , NULL };
-        SbieApi_LogMsgExt(-1, 6009, strings);
+        MyApi_LogMsgExt(-1, 6009, strings);
 
         WSA_Proxy4 = NULL;
         WSA_Proxy6 = NULL;
@@ -2379,7 +2379,7 @@ _FX BOOLEAN WSA_InitBindIP()
     
     for (ULONG index = 0; ; ++index) {
 
-        NTSTATUS status = SbieApi_QueryConf(
+        NTSTATUS status = MyApi_QueryConf(
             NULL, L"BindAdapter", index, conf_buf, sizeof(conf_buf) - 16 * sizeof(WCHAR));
         if (!NT_SUCCESS(status))
             break;
@@ -2527,7 +2527,7 @@ _FX BOOLEAN WSA_InitBindIP()
     
     for (ULONG index = 0; ; ++index) {
 
-        NTSTATUS status = SbieApi_QueryConf(
+        NTSTATUS status = MyApi_QueryConf(
             NULL, L"BindAdapterIP", index, conf_buf, sizeof(conf_buf) - 16 * sizeof(WCHAR));
         if (!NT_SUCCESS(status))
             break;
@@ -2783,7 +2783,7 @@ _FX BOOLEAN WSA_Init(HMODULE module)
     __sys_FreeAddrInfoW = (P_FreeAddrInfoW)GetProcAddress(module, "FreeAddrInfoW");
 
 #ifdef PROXY_RESOLVE_HOST_NAMES
-    if(WSA_ProxyEnabled && SbieApi_QueryConfBool(NULL, L"NetworkProxyResolveHostnames", FALSE)) {
+    if(WSA_ProxyEnabled && MyApi_QueryConfBool(NULL, L"NetworkProxyResolveHostnames", FALSE)) {
 	
         map_init(&DNS_LookupMap, Dll_Pool);
 
@@ -2801,7 +2801,7 @@ _FX BOOLEAN WSA_Init(HMODULE module)
 
     // If there are any NetFwTrace options set, then output this debug string
     WCHAR wsTraceOptions[4];
-    if (SbieApi_QueryConf(NULL, L"NetFwTrace", 0, wsTraceOptions, sizeof(wsTraceOptions)) == STATUS_SUCCESS && wsTraceOptions[0] != L'\0')
+    if (MyApi_QueryConf(NULL, L"NetFwTrace", 0, wsTraceOptions, sizeof(wsTraceOptions)) == STATUS_SUCCESS && wsTraceOptions[0] != L'\0')
         WSA_TraceFlag = TRUE;
     
     //
@@ -3063,7 +3063,7 @@ _FX int WSA_GetAddrInfoW(
         size_t len = wcslen(pNodeName) + 1;
         char* host = Dll_AllocTemp(len * 2);
         if (!host) {
-            SbieApi_Log(2305, NULL);
+            MyApi_Log(2305, NULL);
             return ret;
         }
         wcstombs(host, pNodeName, len);

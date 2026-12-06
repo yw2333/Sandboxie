@@ -62,7 +62,7 @@ int Delete_All_Sandboxes();
 const WCHAR* GetBoxDisplayName(const WCHAR* boxName, WCHAR* buffer,
     SIZE_T bufferChars, BOOL compact)
 {
-    ULONG mode = SbieApi_QueryConfNumber(
+    ULONG mode = MyApi_QueryConfNumber(
         L"GlobalSettings", L"BoxAliasDisplayMode", 0);
     WCHAR alias[MAX_PATH];
 
@@ -70,7 +70,7 @@ const WCHAR* GetBoxDisplayName(const WCHAR* boxName, WCHAR* buffer,
         mode = 0;
     if (!boxName || !buffer || bufferChars == 0)
         return boxName;
-    if (mode == 1 || !NT_SUCCESS(SbieApi_QueryConfAsIs(
+    if (mode == 1 || !NT_SUCCESS(MyApi_QueryConfAsIs(
             boxName, L"BoxAlias", 0, alias, sizeof(alias))) || !*alias) {
         wcsncpy_s(buffer, bufferChars, boxName, _TRUNCATE);
     }
@@ -292,9 +292,9 @@ BOOL Validate_Box_Name(void)
             _wcsicmp(BoxName, L"current") == 0) {
 
             if (auto_select_default_box) {
-                if(!NT_SUCCESS(SbieApi_QueryConfAsIs(L"GlobalSettings", L"DefaultBox", 0, BoxName, sizeof(BoxName))) || *BoxName == L'\0')
+                if(!NT_SUCCESS(MyApi_QueryConfAsIs(L"GlobalSettings", L"DefaultBox", 0, BoxName, sizeof(BoxName))) || *BoxName == L'\0')
                     wcscpy(BoxName, L"DefaultBox");
-                if (SbieApi_IsBoxEnabled(BoxName) != STATUS_SUCCESS)
+                if (MyApi_IsBoxEnabled(BoxName) != STATUS_SUCCESS)
                     auto_select_default_box = FALSE;
             }
             if (! auto_select_default_box)
@@ -309,7 +309,7 @@ BOOL Validate_Box_Name(void)
             }
         }
 
-        if (SbieApi_IsBoxEnabled(BoxName) != STATUS_SUCCESS) {
+        if (MyApi_IsBoxEnabled(BoxName) != STATUS_SUCCESS) {
 
             if (run_silent)
                 ExitProcess(ERROR_UNKNOWN_PROPERTY);
@@ -503,7 +503,7 @@ BOOL Parse_Command_Line(void)
             tmp = cmd;
 
             if (*tmp == L'-' &&
-                    (! SbieApi_QueryProcessInfo(
+                    (! MyApi_QueryProcessInfo(
                         (HANDLE)(ULONG_PTR)GetCurrentProcessId(), 0))) {
 
                 //
@@ -513,7 +513,7 @@ BOOL Parse_Command_Line(void)
                 LONG model_pid = wcstol(cmd, &cmd, 10);
 
                 if (*cmd != L' ' || model_pid >= 0 ||
-                            (! SbieApi_QueryProcessInfo(
+                            (! MyApi_QueryProcessInfo(
                                     (HANDLE)(ULONG_PTR)-model_pid, 0)))
                     cmd = tmp;
 
@@ -552,7 +552,7 @@ BOOL Parse_Command_Line(void)
 
         } else if (_wcsnicmp(cmd, L"env:=Refresh", 12) == 0) {
 
-            if (SbieApi_QueryProcessInfo(
+            if (MyApi_QueryProcessInfo(
                         (HANDLE)(ULONG_PTR)GetCurrentProcessId(), 0)) {
                 extern void Env_Refresh(const WCHAR *BoxName);
                 Env_Refresh(BoxName);
@@ -620,7 +620,7 @@ BOOL Parse_Command_Line(void)
 
         } else if (_wcsnicmp(cmd, L"reload", 6) == 0) {
 
-            SbieApi_ReloadConf(-1, 0);
+            MyApi_ReloadConf(-1, 0);
             ExitProcess(0);
 
         //
@@ -871,7 +871,7 @@ BOOL Parse_Command_Line(void)
         WCHAR *colon = cmd + wcslen(start_menu);
         display_start_menu = *colon == L':' ? 2 : 1; // 1 run from start menu, 2 create shortcut
 
-        if (! SbieApi_QueryProcessInfo(
+        if (! MyApi_QueryProcessInfo(
                         (HANDLE)(ULONG_PTR)GetCurrentProcessId(), 0)) {
             // this is the instance of Start.exe outside the sandbox
             // so just resend the start_menu command line to the
@@ -904,7 +904,7 @@ BOOL Parse_Command_Line(void)
 
     } else if (wcsncmp(cmd, open_with, wcslen(open_with)) == 0) {
 
-        /*if (! SbieApi_QueryProcessInfo(
+        /*if (! MyApi_QueryProcessInfo(
                         (HANDLE)(ULONG_PTR)GetCurrentProcessId(), 0)) {
             // this is the instance of Start.exe outside the sandbox
             // so just resend the start_menu command line to the
@@ -933,7 +933,7 @@ BOOL Parse_Command_Line(void)
 
     } else if (wcsncmp(cmd, auto_run, wcslen(auto_run)) == 0) {
 
-        if (! SbieApi_QueryProcessInfo(
+        if (! MyApi_QueryProcessInfo(
                         (HANDLE)(ULONG_PTR)GetCurrentProcessId(), 0)) {
             // this is the instance of Start.exe outside the sandbox
             // so just resend the start_menu command line to the
@@ -950,7 +950,7 @@ BOOL Parse_Command_Line(void)
 
     } else if (wcsncmp(cmd, mount_hive, wcslen(mount_hive)) == 0) {
 
-        if (! SbieApi_QueryProcessInfo(
+        if (! MyApi_QueryProcessInfo(
                         (HANDLE)(ULONG_PTR)GetCurrentProcessId(), 0)) {
             ChildCmdLine = cmd;
 
@@ -1018,7 +1018,7 @@ BOOL Parse_Command_Line(void)
         cmd += 13;
         if (_wcsnicmp(cmd, L"_off", 4) == 0)
             NewState = FALSE;
-        SbieApi_DisableForceProcess(&NewState, NULL);
+        MyApi_DisableForceProcess(&NewState, NULL);
         ExitProcess(0);
     }
 
@@ -1046,7 +1046,7 @@ BOOL Parse_Command_Line(void)
 
         int ret;
 //#ifndef WITH_DEBUG
-        if (SbieApi_QueryConfBool(NULL, L"PromptOnSecureDesktop", TRUE) && GetPromptOnSecureDesktop())
+        if (MyApi_QueryConfBool(NULL, L"PromptOnSecureDesktop", TRUE) && GetPromptOnSecureDesktop())
             ret = ShowSecureDialog(SecureDialogFunc, cmd, szPath);
         else
 //#endif
@@ -1094,7 +1094,7 @@ const ULONG tzuk = 'xobs';
 typedef struct _SECURE_UAC_PACKET {
 
     //
-    // keep in sync with SbieSvc.exe / ServiceServer2
+    // keep in sync with MySvc.exe / ServiceServer2
     //
 
     ULONG   tzuk;
@@ -1386,7 +1386,7 @@ LRESULT UacPromptWndProc(
         pParams = (SDialogParams*)pcs->lpCreateParams;
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, (LONG_PTR)pParams);
 
-        SbieApi_QueryProcess(pParams->idProcess, pParams->BoxName, pParams->ExeName, NULL, NULL);
+        MyApi_QueryProcess(pParams->idProcess, pParams->BoxName, pParams->ExeName, NULL, NULL);
 
         if (pParams->pkt_len) {
 
@@ -1740,11 +1740,11 @@ void List_Process_Ids(void)
     ULONG* pids;
 
     ULONG pid_count = 0;
-    SbieApi_EnumProcessEx(BoxName, FALSE, -1, NULL, &pid_count); // query count
+    MyApi_EnumProcessEx(BoxName, FALSE, -1, NULL, &pid_count); // query count
     pid_count += 128;
 
     pids = (ULONG*)MyHeapAlloc(sizeof(ULONG) * pid_count);
-    ULONG rc = SbieApi_EnumProcessEx(BoxName, FALSE, -1, pids, &pid_count); // query pids
+    ULONG rc = MyApi_EnumProcessEx(BoxName, FALSE, -1, pids, &pid_count); // query pids
 
     HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
     if (rc != 0 || (! out))
@@ -1773,7 +1773,7 @@ int Terminate_All_Processes(BOOL all_boxes)
 
         int index = -1;
         while (1) {
-            index = SbieApi_EnumBoxes(index, BoxName);
+            index = MyApi_EnumBoxes(index, BoxName);
             if (index == -1)
                 break;
             SbieDll_KillAll(-1, BoxName);
@@ -1800,7 +1800,7 @@ int Unmount_All_Boxes(BOOL all_boxes)
 
         int index = -1;
         while (1) {
-            index = SbieApi_EnumBoxes(index, BoxName);
+            index = MyApi_EnumBoxes(index, BoxName);
             if (index == -1)
                 break;
             SbieDll_Unmount(BoxName);
@@ -1954,7 +1954,7 @@ int Program_Start(void)
                 // do not use the runas verb if dropped rights is in effect
                 //
 
-                ULONG64 ProcessFlags = SbieApi_QueryProcessInfo(0, 0);
+                ULONG64 ProcessFlags = MyApi_QueryProcessInfo(0, 0);
                 if (! (ProcessFlags & SBIE_FLAG_DROP_RIGHTS)) {
 
                     shExecInfo.lpVerb = L"runas";
@@ -2109,7 +2109,7 @@ int Program_Start(void)
 
         if (force_children_on_this_program) {
 
-            SbieApi_Call(API_FORCE_CHILDREN, 2, pi.dwProcessId, BoxName);
+            MyApi_Call(API_FORCE_CHILDREN, 2, pi.dwProcessId, BoxName);
 
         } else if (!disable_force_on_this_program) {
 
@@ -2690,13 +2690,13 @@ ULONG RestartInSandbox(void)
     }
     wcscpy(ptr, ChildCmdLine);
 
-    SbieApi_GetHomePath(NULL, 0, dir, 1020);
+    MyApi_GetHomePath(NULL, 0, dir, 1020);
 
     //
     //
     //
 
-	if (SbieApi_QueryConfBool(BoxName, L"AlertBeforeStart", FALSE)) {
+	if (MyApi_QueryConfBool(BoxName, L"AlertBeforeStart", FALSE)) {
 
         WCHAR parent_image[1020] = L"";
 		GetParentPIDAndName(GetCurrentProcessId(), parent_image);
@@ -2783,7 +2783,7 @@ int __stdcall WinMainCRTStartup(
     Sandboxie_Start_Title = SbieDll_FormatMessage0(MSG_3101);
     SbieDll_GetLanguage(&layout_rtl);
 
-    if(!NT_SUCCESS(SbieApi_QueryConfAsIs(L"GlobalSettings", L"DefaultBox", 0, BoxName, sizeof(BoxName))) || *BoxName == L'\0')
+    if(!NT_SUCCESS(MyApi_QueryConfAsIs(L"GlobalSettings", L"DefaultBox", 0, BoxName, sizeof(BoxName))) || *BoxName == L'\0')
         wcscpy(BoxName, L"DefaultBox");
 
     Token_Elevation_Type = SbieDll_GetTokenElevationType();
@@ -2841,7 +2841,7 @@ int __stdcall WinMainCRTStartup(
     if (! Parse_Command_Line())
         return die(EXIT_FAILURE);
 
-    if (! SbieApi_QueryProcessInfo(
+    if (! MyApi_QueryProcessInfo(
                     (HANDLE)(ULONG_PTR)GetCurrentProcessId(), 0)) {
         //
         // we are not yet sandboxed, restart ourselves sandboxed
@@ -2858,7 +2858,7 @@ int __stdcall WinMainCRTStartup(
             if (disable_force_on_this_program) {
 
                 ULONG NewState = DISABLE_JUST_THIS_PROCESS;
-                SbieApi_DisableForceProcess(&NewState, NULL);
+                MyApi_DisableForceProcess(&NewState, NULL);
             }
             if (disable_force_on_this_program || force_children_on_this_program)
                 return die(Program_Start());

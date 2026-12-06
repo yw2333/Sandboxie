@@ -3451,7 +3451,7 @@ Mover &para
 #----------------------------------------------------------------------------
 
 6001;txt;01
-A interface do Sandboxie classic (SbieCtrl.exe) é muito limitada
+A interface do Sandboxie classic (MyCtrl.exe) é muito limitada
 monitoramento de recursos e recursos de rastreamento de eventos.
 
 Para melhor solução de problemas é altamente aconselhável 

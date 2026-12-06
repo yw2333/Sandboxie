@@ -32,11 +32,11 @@
 #ifndef _WIN64
 #include "common\dllimport.h"
 
-NTSTATUS SbieApi_ProtectVirtualMemory(HANDLE hProcess, DWORD64 lpAddress, SIZE_T dwSize, ULONG flNewProtect, ULONG* lpflOldProtect);
-NTSTATUS SbieApi_ReadVirtualMemory(HANDLE hProcess, DWORD64 lpBaseAddress, LPVOID lpBuffer, SIZE_T nSize, ULONG64* lpNumberOfBytesRead);
-NTSTATUS SbieApi_WriteVirtualMemory(HANDLE hProcess, DWORD64 lpBaseAddress, LPVOID lpBuffer, SIZE_T nSize, ULONG64* lpNumberOfBytesWritten);
-NTSTATUS SbieApi_FlushInstructionCache(HANDLE hProcess, DWORD64 lpBaseAddress, SIZE_T nSize);
-NTSTATUS SbieApi_QueryVirtualMemory(HANDLE hProcess, DWORD64 BaseAddress, MEMORY_INFORMATION_CLASS MemoryInformationClass, PVOID MemoryInformation, SIZE_T MemoryInformationLength, PSIZE_T ReturnLength);
+NTSTATUS MyApi_ProtectVirtualMemory(HANDLE hProcess, DWORD64 lpAddress, SIZE_T dwSize, ULONG flNewProtect, ULONG* lpflOldProtect);
+NTSTATUS MyApi_ReadVirtualMemory(HANDLE hProcess, DWORD64 lpBaseAddress, LPVOID lpBuffer, SIZE_T nSize, ULONG64* lpNumberOfBytesRead);
+NTSTATUS MyApi_WriteVirtualMemory(HANDLE hProcess, DWORD64 lpBaseAddress, LPVOID lpBuffer, SIZE_T nSize, ULONG64* lpNumberOfBytesWritten);
+NTSTATUS MyApi_FlushInstructionCache(HANDLE hProcess, DWORD64 lpBaseAddress, SIZE_T nSize);
+NTSTATUS MyApi_QueryVirtualMemory(HANDLE hProcess, DWORD64 BaseAddress, MEMORY_INFORMATION_CLASS MemoryInformationClass, PVOID MemoryInformation, SIZE_T MemoryInformationLength, PSIZE_T ReturnLength);
 
 BOOLEAN Win32_HookWin32WoW64();
 #endif
@@ -74,7 +74,7 @@ _FX BOOLEAN Win32_HookWin32SysCalls(HMODULE win32u_base)
 	if (!syscall_data)
 		return FALSE;
 
-    if (!NT_SUCCESS(SbieApi_Call(API_QUERY_SYSCALLS, 2, (ULONG_PTR)syscall_data, 1))) {
+    if (!NT_SUCCESS(MyApi_Call(API_QUERY_SYSCALLS, 2, (ULONG_PTR)syscall_data, 1))) {
         HeapFree(GetProcessHeap(), 0, syscall_data);
         return FALSE;
     }
@@ -250,7 +250,7 @@ _FX BOOLEAN Win32_Init(HMODULE hmodule)
     Dll_Win32u = hmodule;
 
 	// In Windows 10 all Win32k.sys calls are located in win32u.dll
-    if (Dll_OsBuild < 14393 || (Dll_ProcessFlags & SBIE_FLAG_WIN32K_HOOKABLE) == 0 || !SbieApi_QueryConfBool(NULL, L"EnableWin32kHooks", TRUE))
+    if (Dll_OsBuild < 14393 || (Dll_ProcessFlags & SBIE_FLAG_WIN32K_HOOKABLE) == 0 || !MyApi_QueryConfBool(NULL, L"EnableWin32kHooks", TRUE))
         return TRUE; // just return on older builds, or not enabled
 
     if (Dll_CompartmentMode || SbieApi_data->flags.bNoSysHooks)
@@ -289,11 +289,11 @@ _FX BOOLEAN Win32_Init(HMODULE hmodule)
 
 
 //---------------------------------------------------------------------------
-// SbieApi_SysCall
+// MyApi_SysCall
 //---------------------------------------------------------------------------
 
 
-NTSTATUS SbieApi_SysCall(const char* name, USHORT* syscall_index, ULONG64* stack)
+NTSTATUS MyApi_SysCall(const char* name, USHORT* syscall_index, ULONG64* stack)
 {
     __declspec(align(8)) ANSI_STRING64 Name;
     __declspec(align(8)) ULONG64 parms[API_NUM_ARGS];
@@ -311,7 +311,7 @@ NTSTATUS SbieApi_SysCall(const char* name, USHORT* syscall_index, ULONG64* stack
     parms[3] = (ULONG64)(ULONG_PTR)&Name;
     parms[4] = (ULONG64)(ULONG_PTR)syscall_index; // we cache the syscall index for subsequent calls to avoid the slow name lookup
 
-    NTSTATUS status = SbieApi_Ioctl(parms);
+    NTSTATUS status = MyApi_Ioctl(parms);
     return status;
 }
 
@@ -399,7 +399,7 @@ _FX BOOLEAN Win32_HookWin32WoW64()
 
     extern void* NtQueryVirtualMemory64;
     if (!NtQueryVirtualMemory64)
-        NtQueryVirtualMemory64 = SbieApi_QueryVirtualMemory;
+        NtQueryVirtualMemory64 = MyApi_QueryVirtualMemory;
 
     //
     // get the 64-bit address of the wow64win.dll
@@ -409,19 +409,19 @@ _FX BOOLEAN Win32_HookWin32WoW64()
 
     SIZE_T SizeOfImage = 0x00100000; // 1 MB should be more than enough
     if (!BaseAddress) {
-        SbieApi_Log(2303, L"win32k, wow64win.dll base not found");
+        MyApi_Log(2303, L"win32k, wow64win.dll base not found");
         return FALSE;
     }
 
     dll_data = (UCHAR *)HeapAlloc(GetProcessHeap(), 0, (SIZE_T)SizeOfImage);
     if (!dll_data) {
-        SbieApi_Log(2303, L"win32k, alloc failed (1)");
+        MyApi_Log(2303, L"win32k, alloc failed (1)");
         goto finish;
     }
 
     ULONG64 SizeRead;
-    if (!NT_SUCCESS(SbieApi_ReadVirtualMemory(NtCurrentProcess(), (PVOID64)BaseAddress, dll_data, SizeOfImage, &SizeRead))) {
-        SbieApi_Log(2303, L"win32k, wow64win.dll read failed");
+    if (!NT_SUCCESS(MyApi_ReadVirtualMemory(NtCurrentProcess(), (PVOID64)BaseAddress, dll_data, SizeOfImage, &SizeRead))) {
+        MyApi_Log(2303, L"win32k, wow64win.dll read failed");
         goto finish;
     }
 
@@ -437,12 +437,12 @@ _FX BOOLEAN Win32_HookWin32WoW64()
 
     syscall_data = (UCHAR*)HeapAlloc(GetProcessHeap(), 0, 16384); // enough room for over 2000 syscalls
     if (!syscall_data) {
-        SbieApi_Log(2303, L"win32k, alloc failed (2)");
+        MyApi_Log(2303, L"win32k, alloc failed (2)");
         goto finish;
     }
 
-    if (!NT_SUCCESS(SbieApi_Call(API_QUERY_SYSCALLS, 2, (ULONG_PTR)syscall_data, 1))) {
-        SbieApi_Log(2303, L"win32k, syscall query failed");
+    if (!NT_SUCCESS(MyApi_Call(API_QUERY_SYSCALLS, 2, (ULONG_PTR)syscall_data, 1))) {
+        MyApi_Log(2303, L"win32k, syscall query failed");
         goto finish;
     }
 
@@ -460,7 +460,7 @@ _FX BOOLEAN Win32_HookWin32WoW64()
 		}
 
 	    if ((DWORD64)aCode >= (DWORD64)dll_data + SizeRead) {
-            SbieApi_Log(2303, L"win32k, get first syscall wrapper failed");
+            MyApi_Log(2303, L"win32k, get first syscall wrapper failed");
             goto finish;
 	    }
 
@@ -496,23 +496,23 @@ _FX BOOLEAN Win32_HookWin32WoW64()
                 // and then restore the original page protection
                 //
 
-                if (!NT_SUCCESS(SbieApi_ProtectVirtualMemory(NtCurrentProcess(), RegionBase, RegionSize, PAGE_EXECUTE_READWRITE, &OldProtect))) {
-                    SbieApi_Log(2303, L"win32k %d (1)", SyscallNum);
+                if (!NT_SUCCESS(MyApi_ProtectVirtualMemory(NtCurrentProcess(), RegionBase, RegionSize, PAGE_EXECUTE_READWRITE, &OldProtect))) {
+                    MyApi_Log(2303, L"win32k %d (1)", SyscallNum);
                     goto finish;
                 }
 
-                if (!NT_SUCCESS(SbieApi_WriteVirtualMemory(NtCurrentProcess(), RegionBase, ZwXxxPtr, RegionSize, &SizeRead))) {
-                    SbieApi_Log(2303, L"win32k %d (2)", SyscallNum);
+                if (!NT_SUCCESS(MyApi_WriteVirtualMemory(NtCurrentProcess(), RegionBase, ZwXxxPtr, RegionSize, &SizeRead))) {
+                    MyApi_Log(2303, L"win32k %d (2)", SyscallNum);
                     goto finish;
                 }
                 
-                if (!NT_SUCCESS(SbieApi_FlushInstructionCache(NtCurrentProcess(), RegionBase, RegionSize))) {
-                    SbieApi_Log(2303, L"win32k %d (3)", SyscallNum);
+                if (!NT_SUCCESS(MyApi_FlushInstructionCache(NtCurrentProcess(), RegionBase, RegionSize))) {
+                    MyApi_Log(2303, L"win32k %d (3)", SyscallNum);
                     goto finish;
                 }
 
-                if (!NT_SUCCESS(SbieApi_ProtectVirtualMemory(NtCurrentProcess(), RegionBase, RegionSize, OldProtect, &OldProtect))) {
-                    SbieApi_Log(2303, L"win32k %d (4)", SyscallNum);
+                if (!NT_SUCCESS(MyApi_ProtectVirtualMemory(NtCurrentProcess(), RegionBase, RegionSize, OldProtect, &OldProtect))) {
+                    MyApi_Log(2303, L"win32k %d (4)", SyscallNum);
                     goto finish;
                 }
 
@@ -539,7 +539,7 @@ _FX BOOLEAN Win32_HookWin32WoW64()
         }
 
         if (FuncTable == 0) {
-            SbieApi_Log(2303, L"win32k, wow64win.dll sys call table not found");
+            MyApi_Log(2303, L"win32k, wow64win.dll sys call table not found");
             goto finish;
         }
 
@@ -585,18 +585,18 @@ _FX BOOLEAN Win32_HookWin32WoW64()
                     // and then restore the original page protection
                     //
 
-                    if (!NT_SUCCESS(SbieApi_ProtectVirtualMemory(NtCurrentProcess(), RegionBase, RegionSize, PAGE_EXECUTE_READWRITE, &OldProtect))) {
-                        SbieApi_Log(2303, L"win32k %d (1)", SyscallNum);
+                    if (!NT_SUCCESS(MyApi_ProtectVirtualMemory(NtCurrentProcess(), RegionBase, RegionSize, PAGE_EXECUTE_READWRITE, &OldProtect))) {
+                        MyApi_Log(2303, L"win32k %d (1)", SyscallNum);
                         goto finish;
                     }
 
-                    if (!NT_SUCCESS(SbieApi_WriteVirtualMemory(NtCurrentProcess(), RegionBase, ZwXxxPtr, RegionSize, &SizeRead))) {
-                        SbieApi_Log(2303, L"win32k %d (2)", SyscallNum);
+                    if (!NT_SUCCESS(MyApi_WriteVirtualMemory(NtCurrentProcess(), RegionBase, ZwXxxPtr, RegionSize, &SizeRead))) {
+                        MyApi_Log(2303, L"win32k %d (2)", SyscallNum);
                         goto finish;
                     }
 
-                    if (!NT_SUCCESS(SbieApi_ProtectVirtualMemory(NtCurrentProcess(), RegionBase, RegionSize, OldProtect, &OldProtect))) {
-                        SbieApi_Log(2303, L"win32k %d (3)", SyscallNum);
+                    if (!NT_SUCCESS(MyApi_ProtectVirtualMemory(NtCurrentProcess(), RegionBase, RegionSize, OldProtect, &OldProtect))) {
+                        MyApi_Log(2303, L"win32k %d (3)", SyscallNum);
                         goto finish;
                     }
                 }
@@ -626,11 +626,11 @@ finish:
 
 
 //---------------------------------------------------------------------------
-// SbieApi_ProtectVirtualMemory
+// MyApi_ProtectVirtualMemory
 //---------------------------------------------------------------------------
 
 
-NTSTATUS SbieApi_ProtectVirtualMemory(HANDLE hProcess, DWORD64 lpAddress, SIZE_T dwSize, ULONG flNewProtect, ULONG* lpflOldProtect)
+NTSTATUS MyApi_ProtectVirtualMemory(HANDLE hProcess, DWORD64 lpAddress, SIZE_T dwSize, ULONG flNewProtect, ULONG* lpflOldProtect)
 {
     ULONG64 BaseAddress = lpAddress;
     ULONG64 NumberOfBytesToProtect = dwSize;
@@ -643,16 +643,16 @@ NTSTATUS SbieApi_ProtectVirtualMemory(HANDLE hProcess, DWORD64 lpAddress, SIZE_T
 	stack[4] = lpflOldProtect;
 
     static USHORT syscall_index = 0xFFF;
-    return SbieApi_SysCall("ProtectVirtualMemory", &syscall_index, stack);
+    return MyApi_SysCall("ProtectVirtualMemory", &syscall_index, stack);
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_ReadVirtualMemory
+// MyApi_ReadVirtualMemory
 //---------------------------------------------------------------------------
 
 
-NTSTATUS SbieApi_ReadVirtualMemory(HANDLE hProcess, DWORD64 lpBaseAddress, LPVOID lpBuffer, SIZE_T nSize, ULONG64 *lpNumberOfBytesRead)
+NTSTATUS MyApi_ReadVirtualMemory(HANDLE hProcess, DWORD64 lpBaseAddress, LPVOID lpBuffer, SIZE_T nSize, ULONG64 *lpNumberOfBytesRead)
 {
 	ULONG64 stack[17];
 	stack[0] = hProcess;
@@ -662,7 +662,7 @@ NTSTATUS SbieApi_ReadVirtualMemory(HANDLE hProcess, DWORD64 lpBaseAddress, LPVOI
 	stack[4] = lpNumberOfBytesRead;
 
     static USHORT syscall_index = 0xFFF;
-    NTSTATUS status = SbieApi_SysCall("ReadVirtualMemory", &syscall_index, stack);
+    NTSTATUS status = MyApi_SysCall("ReadVirtualMemory", &syscall_index, stack);
     if (status == STATUS_PARTIAL_COPY)
         status = STATUS_SUCCESS;
     return status;
@@ -670,11 +670,11 @@ NTSTATUS SbieApi_ReadVirtualMemory(HANDLE hProcess, DWORD64 lpBaseAddress, LPVOI
 
 
 //---------------------------------------------------------------------------
-// SbieApi_WriteVirtualMemory
+// MyApi_WriteVirtualMemory
 //---------------------------------------------------------------------------
 
 
-NTSTATUS SbieApi_WriteVirtualMemory(HANDLE hProcess, DWORD64 lpBaseAddress, LPVOID lpBuffer, SIZE_T nSize, ULONG64 *lpNumberOfBytesWritten)
+NTSTATUS MyApi_WriteVirtualMemory(HANDLE hProcess, DWORD64 lpBaseAddress, LPVOID lpBuffer, SIZE_T nSize, ULONG64 *lpNumberOfBytesWritten)
 {
 	ULONG64 stack[17];
 	stack[0] = hProcess;
@@ -684,16 +684,16 @@ NTSTATUS SbieApi_WriteVirtualMemory(HANDLE hProcess, DWORD64 lpBaseAddress, LPVO
 	stack[4] = lpNumberOfBytesWritten;
 
     static USHORT syscall_index = 0xFFF;
-    return SbieApi_SysCall("WriteVirtualMemory", &syscall_index, stack);
+    return MyApi_SysCall("WriteVirtualMemory", &syscall_index, stack);
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_FlushInstructionCache
+// MyApi_FlushInstructionCache
 //---------------------------------------------------------------------------
 
 
-NTSTATUS SbieApi_FlushInstructionCache(HANDLE hProcess, DWORD64 lpBaseAddress, SIZE_T nSize)
+NTSTATUS MyApi_FlushInstructionCache(HANDLE hProcess, DWORD64 lpBaseAddress, SIZE_T nSize)
 {
 	ULONG64 stack[17];
 	stack[0] = hProcess;
@@ -701,16 +701,16 @@ NTSTATUS SbieApi_FlushInstructionCache(HANDLE hProcess, DWORD64 lpBaseAddress, S
 	stack[2] = nSize;
 
     static USHORT syscall_index = 0xFFF;
-    return SbieApi_SysCall("FlushInstructionCache", &syscall_index, stack);
+    return MyApi_SysCall("FlushInstructionCache", &syscall_index, stack);
 }
 
 
 //---------------------------------------------------------------------------
-// SbieApi_QueryVirtualMemory
+// MyApi_QueryVirtualMemory
 //---------------------------------------------------------------------------
 
 
-NTSTATUS SbieApi_QueryVirtualMemory(HANDLE hProcess, DWORD64 BaseAddress, MEMORY_INFORMATION_CLASS MemoryInformationClass, PVOID MemoryInformation, SIZE_T MemoryInformationLength, PSIZE_T ReturnLength)
+NTSTATUS MyApi_QueryVirtualMemory(HANDLE hProcess, DWORD64 BaseAddress, MEMORY_INFORMATION_CLASS MemoryInformationClass, PVOID MemoryInformation, SIZE_T MemoryInformationLength, PSIZE_T ReturnLength)
 {
     DWORD64 ReturnLength64 = 0;
 
@@ -723,7 +723,7 @@ NTSTATUS SbieApi_QueryVirtualMemory(HANDLE hProcess, DWORD64 BaseAddress, MEMORY
     stack[5] = &ReturnLength64;
 
     static USHORT syscall_index = 0xFFF;
-    NTSTATUS status = SbieApi_SysCall("QueryVirtualMemory", &syscall_index, stack);
+    NTSTATUS status = MyApi_SysCall("QueryVirtualMemory", &syscall_index, stack);
     if(ReturnLength) 
         *ReturnLength = (SIZE_T)ReturnLength64;
     return status;

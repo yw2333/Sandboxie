@@ -144,7 +144,7 @@ static HANDLE Sxs_QueueEventHandle  = NULL;
 _FX void Sxs_Error(ULONG level, ULONG status)
 {
     extern const WCHAR *ServiceTitle;
-    SbieApi_Log(2203, L"%S - (%S) [%02X/%08X]",
+    MyApi_Log(2203, L"%S - (%S) [%02X/%08X]",
                 Sxs_QueueName, ServiceTitle, level, status);
 }
 
@@ -167,7 +167,7 @@ _FX BOOLEAN Sxs_Init(void)
     // initialize stuff needed to call SxsGenerateActivationContext
     //
 
-    if (SbieApi_QueryConfBool(NULL, L"DisableBoxedWinSxS", FALSE))
+    if (MyApi_QueryConfBool(NULL, L"DisableBoxedWinSxS", FALSE))
         return FALSE;
 
     memzero(&osvi, sizeof(OSVERSIONINFO));

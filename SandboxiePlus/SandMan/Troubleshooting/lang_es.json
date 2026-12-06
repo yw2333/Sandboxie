@@ -90,9 +90,9 @@
 "SBIE2115: File is too large to copy into sandbox, opening in read only": "SBIE2115: El archivo es demasiado grande para copiarlo en la sandbox, se abrirá en solo lectura",
 "File is too large to copy into sandbox, opening in read only": "El archivo es demasiado grande para copiarlo en la sandbox, se abrirá en solo lectura",
 
-"SBIE2181: Failed to load SbieDll.dll": "SBIE2181: No se pudo cargar SbieDll.dll",
+"SBIE2181: Failed to load MyDll.dll": "SBIE2181: No se pudo cargar MyDll.dll",
 "Fix the DACLs of Sandboxie's home folder": "Corregir las DACL de la carpeta principal de Sandboxie",
-"Failures to load SbieDll.dll when encountered by Chrome, or another software employing app containers, it is often caused by invalid DACL entries for the Sandboxie home directory. This mitigation measure will fix them, for this reason it will prompt for admin privileges which need to be granted for kmdutil.exe.": "Los fallos al cargar SbieDll.dll cuando son encontrados por Chrome u otro software que utiliza contenedores de aplicaciones, a menudo son causados por entradas DACL inválidas para el directorio principal de Sandboxie. Esta medida de mitigación los corregirá, por lo que solicitará privilegios de administrador que deben concederse a kmdutil.exe.",
+"Failures to load MyDll.dll when encountered by Chrome, or another software employing app containers, it is often caused by invalid DACL entries for the Sandboxie home directory. This mitigation measure will fix them, for this reason it will prompt for admin privileges which need to be granted for kmdutil.exe.": "Los fallos al cargar MyDll.dll cuando son encontrados por Chrome u otro software que utiliza contenedores de aplicaciones, a menudo son causados por entradas DACL inválidas para el directorio principal de Sandboxie. Esta medida de mitigación los corregirá, por lo que solicitará privilegios de administrador que deben concederse a kmdutil.exe.",
 "The DACLs have been adjusted, please try to run your application again and indicate if the issue has been resolved.": "Los DACLs han sido ajustados, intenta ejecutar tu aplicación de nuevo e indica si se ha resuelto el problema.",
 "DACLs fix did not resolve the issue": "La corrección de DACLs no resolvió el problema",
 

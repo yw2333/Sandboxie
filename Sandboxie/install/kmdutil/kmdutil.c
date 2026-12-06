@@ -450,16 +450,28 @@ BOOL Kmd_Install_Service(
         NULL,                       // LocalSystem account
         NULL);
 
-    if (Path) free(Path);
-
+    BOOL ok = TRUE;
     if (! service) {
-        if (GetLastError() != ERROR_SERVICE_EXISTS) {
+        DWORD error = GetLastError();
+        if (error == ERROR_SERVICE_EXISTS &&
+                (_wcsicmp(Service_Name, SBIEDRV) == 0 ||
+                 _wcsicmp(Service_Name, SBIESVC) == 0)) {
+            // Keep the registered service and update its executable path on upgrade.
+            service = OpenService(ScMgr, Service_Name, SERVICE_CHANGE_CONFIG);
+            ok = service && ChangeServiceConfig(
+                service, SERVICE_NO_CHANGE, SERVICE_NO_CHANGE, SERVICE_NO_CHANGE,
+                Service_Path, NULL, NULL, NULL, NULL, NULL, NULL);
+            if (! ok)
+                Display_Error(L"ChangeServiceConfig", 0);
+        } else if (error != ERROR_SERVICE_EXISTS) {
             Display_Error(L"CreateService", 0);
-            return FALSE;
+            ok = FALSE;
         }
     }
 
-    return TRUE;
+    if (service) CloseServiceHandle(service);
+    if (Path) free(Path);
+    return ok;
 }
 
 //---------------------------------------------------------------------------
@@ -744,7 +756,7 @@ BOOL Kmd_Show_Message(
     ULONG id = _wtoi(message);
     if (id == 0)
         return FALSE;
-    SbieApi_LogMsgEx(-1, id, text, wcslen(text)* sizeof(WCHAR));
+    MyApi_LogMsgEx(-1, id, text, wcslen(text)* sizeof(WCHAR));
     return TRUE;
 }
 

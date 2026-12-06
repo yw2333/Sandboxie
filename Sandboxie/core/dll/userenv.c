@@ -402,7 +402,7 @@ _FX HRESULT UserEnv_CreateAppContainerProfile(
 //{
 //    extern BOOLEAN Dll_UseChromeSecurePreferencesHack;
 //    if (pdwFlags && Dll_ImageType == DLL_IMAGE_GOOGLE_CHROME && Dll_UseChromeSecurePreferencesHack) {
-//		SbieApi_Log(2325, L"UserEnv_GetProfileType called, returning PT_ROAMING");
+//		MyApi_Log(2325, L"UserEnv_GetProfileType called, returning PT_ROAMING");
 //        *pdwFlags = PT_ROAMING;
 //    }
 //    return TRUE;

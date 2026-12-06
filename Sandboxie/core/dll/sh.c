@@ -309,7 +309,7 @@ _FX BOOL SH_OpenFolder(const WCHAR *PathW, WCHAR verb, HANDLE *hProcess)
                 NULL, cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
 
         ULONG err = GetLastError();
-        SbieApi_Log(2210, L"%S (%d)", PathW, err);
+        MyApi_Log(2210, L"%S (%d)", PathW, err);
         return FALSE;
     }
 
@@ -923,7 +923,7 @@ static void SH32_TraceShellNotifyIcon(
         hwnd,
         uid,
         proxyRoute ? L"proxy" : L"direct");
-    SbieApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, msg);
+    MyApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, msg);
     TlsData->sh32_notify_trace_active = FALSE;
 
     SetLastError(lastError);
@@ -1390,7 +1390,7 @@ _FX HRESULT SH32_SHGetFolderLocation(
         // in the sandbox, then issue an error message
         //
 
-        SbieApi_Log(2306, L"Documents");
+        MyApi_Log(2306, L"Documents");
     }
 
     return hr;
@@ -1508,7 +1508,7 @@ _FX BOOLEAN SH32_Init(HMODULE module)
         ||  Dll_ImageType == DLL_IMAGE_INTERNET_EXPLORER) {
 
         WCHAR buf[8];
-        SbieApi_QueryConfAsIs(
+        MyApi_QueryConfAsIs(
             NULL, L"NoAutoExitExplorer", 0, buf, sizeof(buf));
         if (! buf[0]) {
 
@@ -2047,7 +2047,7 @@ _FX ULONG SH_WindowMonitorCount(void)
                             (ULONG_PTR)info_ptr->InheritedFromProcessId) {
 
             WCHAR image[112];
-            status = SbieApi_QueryProcess(info_ptr->UniqueProcessId,
+            status = MyApi_QueryProcess(info_ptr->UniqueProcessId,
                                           NULL, image, NULL, NULL);
             if (NT_SUCCESS(status) && _wcsicmp(image, L"iexplore.exe") == 0)
                 info_ptr->HandleCount = 1;
@@ -2342,7 +2342,7 @@ _FX void SH32_IContextMenu_Hook(REFCLSID rclsid, void *pContextMenu)
         return;
 
     while (1) {
-        NTSTATUS status = SbieApi_QueryConfAsIs(
+        NTSTATUS status = MyApi_QueryConfAsIs(
                 NULL, L"IContextMenuClsid", index, buf, 90 * sizeof(WCHAR));
         if (! NT_SUCCESS(status))
             break;
@@ -2674,7 +2674,7 @@ static void SH32_FakeDisp_TraceName(const WCHAR *objectName, const WCHAR *member
         objectName ? objectName : L"?",
         memberName ? memberName : L"?",
         (ULONG)hr);
-    SbieApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE, text, FALSE);
+    MyApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE, text, FALSE);
 }
 
 static void SH32_FakeDisp_TraceInvoke(const WCHAR *objectName, const WCHAR *memberName, WORD wFlags, HRESULT hr)
@@ -2686,7 +2686,7 @@ static void SH32_FakeDisp_TraceInvoke(const WCHAR *objectName, const WCHAR *memb
         memberName ? memberName : L"?",
         (ULONG)wFlags,
         (ULONG)hr);
-    SbieApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE, text, FALSE);
+    MyApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE, text, FALSE);
 }
 
 static const SH32_FakeDispEntry *SH32_FakeDisp_FindName(
@@ -3971,7 +3971,7 @@ _FX HRESULT WINAPI SH32_IShellWindows_FindWindowSW(
             }
             *ppdispOut = (IDispatch *)SH32_FakeDesktop_Create();
             if (*ppdispOut)
-                SbieApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
+                MyApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
                     L"UseFakeShellDispatch[S0]: enabled in compartment mode -> synthetic dispatch", FALSE);
             return *ppdispOut ? S_OK : E_OUTOFMEMORY;
         }
@@ -3992,23 +3992,23 @@ _FX HRESULT WINAPI SH32_IShellWindows_FindWindowSW(
                     __sys_GetWindowThreadProcessId((HWND)(LONG_PTR)*phwnd, &ownerPid);
                 if (ownerPid) {
                     WCHAR sbxname[BOXNAME_COUNT];
-                    LONG st = SbieApi_QueryProcess(
+                    LONG st = MyApi_QueryProcess(
                         (HANDLE)(ULONG_PTR)ownerPid, sbxname, NULL, NULL, NULL);
                     ownerInSandbox = NT_SUCCESS(st) && sbxname[0] != L'\0';
                 }
             }
             if (ownerInSandbox) {
-                SbieApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
+                MyApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
                     L"UseFakeShellDispatch[S1A]: desktop dispatch already usable", FALSE);
             } else {
                 valid_dispatch = FALSE;
-                SbieApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
+                MyApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
                     L"UseFakeShellDispatch[S1A]: hwnd not in sandbox -> fallback", FALSE);
             }
         }
 
         if (! valid_dispatch) {
-            SbieApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
+            MyApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
                 L"UseFakeShellDispatch[S1]: desktop dispatch unusable, trying fallbacks", FALSE);
 
             IDispatch *pDispatch2 = NULL;
@@ -4032,7 +4032,7 @@ _FX HRESULT WINAPI SH32_IShellWindows_FindWindowSW(
                 if (phwnd)
                     *phwnd = hwnd2;
                 hr = hr2;
-                SbieApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
+                MyApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
                     L"UseFakeShellDispatch[S2]: explorer fallback yielded usable dispatch", FALSE);
             }
             else {
@@ -4047,7 +4047,7 @@ _FX HRESULT WINAPI SH32_IShellWindows_FindWindowSW(
                     hr = S_OK;
                     // *phwnd is not updated here: IShellWindows::Item() returns no window
                     // handle.  The tail GetShellWindow() call below fills it in.
-                    SbieApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
+                    MyApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
                         L"UseFakeShellDispatch[S3]: Item(0) fallback yielded usable dispatch", FALSE);
                 }
                 else {
@@ -4073,7 +4073,7 @@ _FX HRESULT WINAPI SH32_IShellWindows_FindWindowSW(
                                     *ppdispOut = pDispatch2;
                                     hr = S_OK;
                                     // *phwnd is not updated here for the same reason as S3.
-                                    SbieApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
+                                    MyApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
                                         L"UseFakeShellDispatch[S4]: Item(n) fallback yielded usable dispatch", FALSE);
                                     break;
                                 }
@@ -4088,7 +4088,7 @@ _FX HRESULT WINAPI SH32_IShellWindows_FindWindowSW(
                         if (! *ppdispOut) {
                             *ppdispOut = (IDispatch *)SH32_FakeDesktop_Create();
                             if (*ppdispOut)
-                                SbieApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
+                                MyApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE,
                                     L"UseFakeShellDispatch[S5]: no usable real dispatch -> synthetic dispatch", FALSE);
                             hr = *ppdispOut ? S_OK : E_OUTOFMEMORY;
                         }
@@ -4144,7 +4144,7 @@ _FX void SH32_IShellWindows_Hook(REFCLSID rclsid, REFIID riid, void *pUnknown)
         return;
 
     if (!SH32_ComGetVtbl(pUnknown, 15, &vtbl)) {
-        SbieApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE, TraceMsg, FALSE);
+        MyApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE, TraceMsg, FALSE);
         return;
     }
 
@@ -4152,12 +4152,12 @@ _FX void SH32_IShellWindows_Hook(REFCLSID rclsid, REFIID riid, void *pUnknown)
     hr = ((P_QueryInterface)vtbl[0])(
         pUnknown, &SH32_IID_IShellWindows, (void **)&pIsw);
     if (FAILED(hr) || !pIsw) {
-        SbieApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE, TraceMsg, FALSE);
+        MyApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE, TraceMsg, FALSE);
         return;
     }
 
     if (!SH32_ComGetVtbl(pIsw, 15, &vtbl)) {
-        SbieApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE, TraceMsg, FALSE);
+        MyApi_MonitorPut2(MONITOR_COMCLASS | MONITOR_TRACE, TraceMsg, FALSE);
         SH32_ComRelease(pIsw);
         return;
     }

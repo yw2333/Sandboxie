@@ -1740,7 +1740,7 @@ _FX NTSTATUS File_GetMergedInformation(
         //if (ptr_info->FileId.QuadPart == -1) {
         //    WCHAR msg[1024];
         //    Sbie_snwprintf(msg, 1024, L"File_MergeDummy simulate %s", ptr_info->FileName);
-        //    SbieApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, msg);
+        //    MyApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, msg);
         //}
 
         if (File_Delete_v2) {
@@ -3558,14 +3558,14 @@ _FX void File_CreateBaseFolders()
 
     //File_CreateBoxedPath(File_SysVolume);
     // 
-    //if (SbieApi_QueryConfBool(NULL, L"SeparateUserFolders", TRUE)) {
+    //if (MyApi_QueryConfBool(NULL, L"SeparateUserFolders", TRUE)) {
     //    File_CreateBoxedPath(File_AllUsers);
     //    File_CreateBoxedPath(File_CurrentUser);
     //}
 
     for (ULONG index = 0; ; ++index) {
 
-        status = SbieApi_QueryConf(
+        status = MyApi_QueryConf(
             L"TemplateDefaultFolders", L"DefaultFolder", index | CONF_GET_NO_GLOBAL, conf_buf, sizeof(conf_buf) - 16 * sizeof(WCHAR));
         if (!NT_SUCCESS(status))
             break;
@@ -3575,7 +3575,7 @@ _FX void File_CreateBaseFolders()
 
     for (ULONG index = 0; ; ++index) {
 
-        status = SbieApi_QueryConf(
+        status = MyApi_QueryConf(
             NULL, L"DefaultFolder", index | CONF_GET_NO_EXPAND, conf_buf, sizeof(conf_buf) - 16 * sizeof(WCHAR));
         if (!NT_SUCCESS(status))
             break;

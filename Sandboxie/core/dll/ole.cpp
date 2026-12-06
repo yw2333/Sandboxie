@@ -121,7 +121,7 @@ extern "C" _FX BOOLEAN Ole_Init(HMODULE module)
     void *RevokeDragDrop;
 
     // DisableComProxy BEGIN
-    if (!SbieApi_QueryConfBool(NULL, L"DisableComProxy", FALSE))
+    if (!MyApi_QueryConfBool(NULL, L"DisableComProxy", FALSE))
     // DisableComProxy END
     if (! SbieDll_IsOpenCOM()) {
 

@@ -446,7 +446,7 @@ _FX BOOL Sxs_ReadTextAndClose(HANDLE hFile, UCHAR *Text)
     if (ok && ((! len) || (len >= SXS_TEXT_LEN))) {
 
         if (len >= SXS_TEXT_LEN)
-            SbieApi_Log(2205, Sxs_Manifest_Length, len);
+            MyApi_Log(2205, Sxs_Manifest_Length, len);
         LastError = ERROR_SXS_MANIFEST_FORMAT_ERROR;
         ok = FALSE;
 
@@ -502,7 +502,7 @@ _FX void Sxs_ConvertUnicodeToAscii(UCHAR *Text)
     }
 
     if (warn)
-        SbieApi_Log(2205, L"SXS/UNICODE");
+        MyApi_Log(2205, L"SXS/UNICODE");
 }
 
 
@@ -765,7 +765,7 @@ _FX BOOLEAN Sxs_GetPathAndText(ACTCTX *ActCtx, SXS_ARGS *args)
             if ((! len) || (len >= SXS_TEXT_LEN)) {
 
                 if (len >= SXS_TEXT_LEN)
-                    SbieApi_Log(2205, Sxs_Manifest_Length, len);
+                    MyApi_Log(2205, Sxs_Manifest_Length, len);
                 LastError = ERROR_SXS_MANIFEST_FORMAT_ERROR;
 
             } else {
@@ -1003,7 +1003,7 @@ _FX void *Sxs_CallService(SXS_ARGS *args, BOOLEAN *UseAltCreateActCtx)
 
         } else {
 
-            SbieApi_Log(2203, L"%S - %S [%08X]",
+            MyApi_Log(2203, L"%S - %S [%08X]",
                         Sxs_QueueName, Dll_ImageName, status);
         }
 
@@ -1555,7 +1555,7 @@ _FX void Sxs_RtlRaiseException(EXCEPTION_RECORD *ExceptionRecord)
 {
     ULONG code = ExceptionRecord->ExceptionCode;
     if ((code & 0xFFFF0000) != 0x40010000)  // ignore debug exceptions
-        SbieApi_Log(2205, L"TrustedInstaller %08X", code);
+        MyApi_Log(2205, L"TrustedInstaller %08X", code);
     __sys_RtlRaiseException(ExceptionRecord);
 }
 
@@ -1583,7 +1583,7 @@ _FX BOOL Sxs_SxsInstallW(void *info)
 {
     BOOL ok = __sys_SxsInstallW(info);
     if (! ok) {
-        SbieApi_Log(2205, L"SxsInstallW");
+        MyApi_Log(2205, L"SxsInstallW");
         SetLastError(0);
         ok = TRUE;
     }
@@ -2116,7 +2116,7 @@ _FX BOOLEAN Sxs_KeyCallback(const WCHAR *path, HANDLE *out_handle)
                 CloseHandle(handle);
             }
 
-            SbieApi_Log(2205, ValueName);
+            MyApi_Log(2205, ValueName);
         }
     }
 
@@ -2224,7 +2224,7 @@ _FX BOOLEAN Sxs_FileCallback(const WCHAR *path, HANDLE *out_handle)
             CloseHandle(handle);
         }
 
-        SbieApi_Log(2205, FileName + 1);
+        MyApi_Log(2205, FileName + 1);
     }
 
     return FALSE;

@@ -117,7 +117,7 @@ _FX void File_InitRecoverFolders(void)
     // init list of recover folders
     //
 
-    if (SbieApi_QueryConfBool(NULL, L"AutoRecover", FALSE)) {
+    if (MyApi_QueryConfBool(NULL, L"AutoRecover", FALSE)) {
 
         ULONG buf_len = 4096 * sizeof(WCHAR);
         WCHAR *buf = Dll_AllocTemp(buf_len);
@@ -151,7 +151,7 @@ _FX void File_InitRecoverList(
     ULONG index = 0;
     while (1) {
 
-        NTSTATUS status = SbieApi_QueryConf(
+        NTSTATUS status = MyApi_QueryConf(
             NULL, setting, index, buf, buf_len - 16 * sizeof(WCHAR));
         if (! NT_SUCCESS(status))
             break;
@@ -989,7 +989,7 @@ _FX void File_DoAutoRecover_2(BOOLEAN force, ULONG ticks)
                 status = File_GetName(NULL, &uni, &TruePath, &CopyPath, NULL);
 
 				const WCHAR* strings[] = { Dll_BoxName, rec->path, CopyPath, NULL };
-				SbieApi_LogMsgExt(-1, 2199, strings);
+				MyApi_LogMsgExt(-1, 2199, strings);
 			}
             List_Remove(&File_RecPaths, rec);
         }

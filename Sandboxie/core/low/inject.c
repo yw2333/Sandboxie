@@ -34,8 +34,8 @@ typedef long NTSTATUS;
 // Functions
 //---------------------------------------------------------------------------
 
-_FX NTSTATUS SbieApi_LogMsg(ULONG64 pNtDeviceIoControlFile, ULONG64 api_device_handle, ULONG code, const WCHAR* text);
-_FX NTSTATUS SbieApi_DebugError(SBIELOW_DATA* data, ULONG error);
+_FX NTSTATUS MyApi_LogMsg(ULONG64 pNtDeviceIoControlFile, ULONG64 api_device_handle, ULONG code, const WCHAR* text);
+_FX NTSTATUS MyApi_DebugError(SBIELOW_DATA* data, ULONG error);
 
 UCHAR *FindDllExport(void *DllBase, const UCHAR *ProcName, ULONG *pErr);
 
@@ -136,7 +136,7 @@ ULONG_PTR DetourFunc(INJECT_DATA *inject)
     status = ((P_LdrLoadDll)inject->LdrLoadDll)(NULL, 0, pDllPath, &ModuleHandle);
     
     //
-    // load sbiedll.dll
+    // load MyDll.dll
     //
 
     if (status == 0) {
@@ -155,7 +155,7 @@ ULONG_PTR DetourFunc(INJECT_DATA *inject)
         status = ((P_LdrGetProcedureAddress)inject->LdrGetProcAddr)(ModuleHandle, NULL, 1, (ULONG_PTR*)&SbieDllOrdinal1);
 #ifdef _M_ARM64
         //
-        // on ARM64EC we hook the native code, hence we need to obtain the address of the native ordinal 1 from our SbieDll.dll
+        // on ARM64EC we hook the native code, hence we need to obtain the address of the native ordinal 1 from our MyDll.dll
         // instead of the FFS sequence as given by NtGetProcedureAddress when in ARM64EC mode
         //
 
@@ -168,7 +168,7 @@ ULONG_PTR DetourFunc(INJECT_DATA *inject)
     }
 
     //
-    // call ordinal 1 of sbiedll.dll
+    // call ordinal 1 of MyDll.dll
     //
 
     if (status == 0) {
@@ -183,7 +183,7 @@ ULONG_PTR DetourFunc(INJECT_DATA *inject)
     else {
 
         wchar_t text[] = { 0 };
-        SbieApi_LogMsg(inject->NtDeviceIoControlFile, inject->api_device_handle, 2181, text);
+        MyApi_LogMsg(inject->NtDeviceIoControlFile, inject->api_device_handle, 2181, text);
 
         status = 0xC0000142; // = STATUS_DLL_INIT_FAILED
         ULONG_PTR Parameters[1] = { (ULONG_PTR)pDllPath };
@@ -248,10 +248,10 @@ _FX void InitInject(SBIELOW_DATA *data, void *DetourCode)
 
 		ntdll_base = (void *)data->ntdll_wow64_base;
 
-        //extern ULONG64 SbieApi_QueryProcessInfo(
+        //extern ULONG64 MyApi_QueryProcessInfo(
         //                            SBIELOW_DATA *data, ULONG info_type);
 		//
-        //ULONG ntdll32_base = (ULONG)SbieApi_QueryProcessInfo(data, 'nt32');
+        //ULONG ntdll32_base = (ULONG)MyApi_QueryProcessInfo(data, 'nt32');
 		//
         //ntdll_base = (void *)(ULONG_PTR)ntdll32_base;
 
@@ -283,7 +283,7 @@ _FX void InitInject(SBIELOW_DATA *data, void *DetourCode)
         inject->LdrLoadDll = (ULONG_PTR)Hook_GetFFSTarget((UCHAR*)inject->LdrLoadDll);
 #endif
     if (!inject->LdrLoadDll) {
-        SbieApi_DebugError(data, (0x01 << 4) | uError);
+        MyApi_DebugError(data, (0x01 << 4) | uError);
         return;
     }
 
@@ -294,7 +294,7 @@ _FX void InitInject(SBIELOW_DATA *data, void *DetourCode)
         inject->LdrGetProcAddr = (ULONG_PTR)Hook_GetFFSTarget((UCHAR*)inject->LdrGetProcAddr);
 #endif
     if (!inject->LdrGetProcAddr) {
-        SbieApi_DebugError(data, (0x02 << 4) | uError);
+        MyApi_DebugError(data, (0x02 << 4) | uError);
         return;
     }
 
@@ -304,21 +304,21 @@ _FX void InitInject(SBIELOW_DATA *data, void *DetourCode)
         inject->NtProtectVirtualMemory = (ULONG_PTR)FindDllExport(ntdll_base,
                                                 (UCHAR*)extra + extra->NtProtectVirtualMemory_offset, &uError);
         if (!inject->NtProtectVirtualMemory) {
-            SbieApi_DebugError(data, (0x03 << 4) | uError);
+            MyApi_DebugError(data, (0x03 << 4) | uError);
             return;
         }
 
         inject->NtRaiseHardError = (ULONG_PTR)FindDllExport(ntdll_base,
                                                 (UCHAR*)extra + extra->NtRaiseHardError_offset, &uError);
         if (!inject->NtRaiseHardError) {
-            SbieApi_DebugError(data, (0x04 << 4) | uError);
+            MyApi_DebugError(data, (0x04 << 4) | uError);
             return;
         }
 
         inject->NtDeviceIoControlFile = (ULONG_PTR)FindDllExport(ntdll_base,
                                                 (UCHAR*)extra + extra->NtDeviceIoControlFile_offset, &uError);
         if (!inject->NtDeviceIoControlFile) {
-            SbieApi_DebugError(data, (0x05 << 4) | uError);
+            MyApi_DebugError(data, (0x05 << 4) | uError);
             return;
         }
     }
@@ -352,7 +352,7 @@ _FX void InitInject(SBIELOW_DATA *data, void *DetourCode)
         HookTarget = FindDllExport(ntdll_base,
                         (UCHAR *)extra + extra->RtlFindActCtx_offset, &uError);
         if (!HookTarget) {
-            SbieApi_DebugError(data, (0x05 << 4) | uError);
+            MyApi_DebugError(data, (0x05 << 4) | uError);
             return;
         }
     }
@@ -373,7 +373,7 @@ _FX void InitInject(SBIELOW_DATA *data, void *DetourCode)
 #endif
 
     //
-    // select the right version of SbieDll.dll
+    // select the right version of MyDll.dll
     //
 
 #ifdef _M_ARM64

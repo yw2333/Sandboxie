@@ -90,9 +90,9 @@
 "SBIE2115: File is too large to copy into sandbox, opening in read only": "SBIE2115: Filen är för stor för att kopieras till sandboxen, öppnas skrivskyddad",
 "File is too large to copy into sandbox, opening in read only": "Filen är för stor för att kopieras till sandboxen, öppnas skrivskyddad",
 
-"SBIE2181: Failed to load SbieDll.dll": "SBIE2181: Det gick inte att läsa in SbieDll.dll",
+"SBIE2181: Failed to load MyDll.dll": "SBIE2181: Det gick inte att läsa in MyDll.dll",
 "Fix the DACLs of Sandboxie's home folder": "Åtgärda DACL:erna för Sandboxies hemmapp",
-"Failures to load SbieDll.dll when encountered by Chrome, or another software employing app containers, it is often caused by invalid DACL entries for the Sandboxie home directory. This mitigation measure will fix them, for this reason it will prompt for admin privileges which need to be granted for kmdutil.exe.": "Misslyckanden att ladda SbieDll.dll när påträffad av Chrome, eller annat program som använder appcontainers. Det är ofta orsakat av ogiltiga DACL-entreèr för Sandboxie:s hemkatalog. Denna lindringsåtgärd kommer lösa dem. För det skälet kommer den att be om adminprivilegier vilket behöver bli tillåtet för kmdutil.exe.",
+"Failures to load MyDll.dll when encountered by Chrome, or another software employing app containers, it is often caused by invalid DACL entries for the Sandboxie home directory. This mitigation measure will fix them, for this reason it will prompt for admin privileges which need to be granted for kmdutil.exe.": "Misslyckanden att ladda MyDll.dll när påträffad av Chrome, eller annat program som använder appcontainers. Det är ofta orsakat av ogiltiga DACL-entreèr för Sandboxie:s hemkatalog. Denna lindringsåtgärd kommer lösa dem. För det skälet kommer den att be om adminprivilegier vilket behöver bli tillåtet för kmdutil.exe.",
 "The DACLs have been adjusted, please try to run your application again and indicate if the issue has been resolved.": "DACL-erna har justerats, vänligen försök köra applikationen igen och indikera om problemet har lösts.",
 "DACLs fix did not resolve the issue": "DACL-lösningarna löste inte problemet",
 

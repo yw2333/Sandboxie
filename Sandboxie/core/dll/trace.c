@@ -76,15 +76,15 @@ BOOLEAN Dll_FileTrace = FALSE;
 
 _FX int Trace_Init(void)
 {
-    Dll_HookTrace = SbieApi_QueryConfBool(NULL, L"HookTrace", FALSE);
+    Dll_HookTrace = MyApi_QueryConfBool(NULL, L"HookTrace", FALSE);
 
-    Dll_SbieTrace = SbieApi_QueryConfBool(NULL, L"SbieTrace", FALSE);
+    Dll_SbieTrace = MyApi_QueryConfBool(NULL, L"SbieTrace", FALSE);
 
     Dll_ApiTrace = Config_GetSettingsForImageName_bool(L"ApiTrace", FALSE);
 
     Dll_FileTrace = Config_GetSettingsForImageName_bool(L"FileTrace", FALSE);
 
-    if (SbieApi_QueryConfBool(NULL, L"ErrorTrace", FALSE)) {
+    if (MyApi_QueryConfBool(NULL, L"ErrorTrace", FALSE)) {
 
         //
         // intercept NTDLL entry points
@@ -96,7 +96,7 @@ _FX int Trace_Init(void)
         SBIEDLL_HOOK(Trace_, RtlSetLastWin32Error);
     }
 
-    if (SbieApi_QueryConfBool(NULL, L"DebugTrace", FALSE)) {
+    if (MyApi_QueryConfBool(NULL, L"DebugTrace", FALSE)) {
 
         //
         // intercept KERNEL32 entry points
@@ -120,9 +120,9 @@ _FX int Trace_Init(void)
     //
 
     WCHAR wsTraceOptions[4];
-    if (SbieApi_QueryConf(NULL, L"CallTraceEx", 0, wsTraceOptions, sizeof(wsTraceOptions)) == STATUS_SUCCESS && wsTraceOptions[0] != L'\0') {
+    if (MyApi_QueryConf(NULL, L"CallTraceEx", 0, wsTraceOptions, sizeof(wsTraceOptions)) == STATUS_SUCCESS && wsTraceOptions[0] != L'\0') {
         if (!NT_SUCCESS(InstallInstrumentationCallback()))
-            SbieApi_Log(2205, L"ProcessInstrumentationCallback");
+            MyApi_Log(2205, L"ProcessInstrumentationCallback");
     }
 
     return TRUE;
@@ -151,7 +151,7 @@ ALIGNED void Trace_RtlSetLastWin32Error(ULONG err)
     if (err) {
 		WCHAR strW[64];
         Sbie_snwprintf(strW, 64, L"SetError: %d\n", err);
-		SbieApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, strW);
+		MyApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, strW);
     }
     __sys_RtlSetLastWin32Error(err);
 }
@@ -164,7 +164,7 @@ ALIGNED void Trace_RtlSetLastWin32Error(ULONG err)
 
 ALIGNED void Trace_OutputDebugStringW(const WCHAR *strW)
 {
-	SbieApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, strW);
+	MyApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, strW);
 
     __sys_OutputDebugStringW(strW);
 }
@@ -179,7 +179,7 @@ ALIGNED void Trace_OutputDebugStringA(const UCHAR *strA)
 {
 	WCHAR strW[256 + 1];
 	Sbie_snwprintf(strW, 256 + 1, L"%S", strA); // convert to WCHAR
-	SbieApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, strW);
+	MyApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, strW);
 
     __sys_OutputDebugStringA(strA);
 }
@@ -437,7 +437,7 @@ VOID InstrumentationTrace(ULONG_PTR ReturnAddress, NTSTATUS ReturnStatus)
                 NtFunction == MatchFunction ? "" : "(?)",
                 '\0',
                 ReturnStatus);
-            SbieApi_MonitorPut2Ex(MONITOR_SYSCALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
+            MyApi_MonitorPut2Ex(MONITOR_SYSCALL | MONITOR_TRACE, len, trace_str, FALSE, FALSE);
 
             //DbgPrint("[TRACKING] %s Called\n", FunctionName ? FunctionName : "Unknown Function");
             break;
@@ -519,7 +519,7 @@ void __fastcall ApiInstrumentation(const char* pName, void** pStack)
         return;
     *sbie_deph += 1;
 
-    SbieApi_MonitorPutApiTrace(pName);
+    MyApi_MonitorPutApiTrace(pName);
 
     *sbie_deph -= 1;
 }

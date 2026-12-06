@@ -53,11 +53,11 @@ void BuildSvcSet()
     g_setSvcNames.clear();
 
     // Loop through every section, searching for "HostInjectProcess", and add the service names to the set.
-    while (SbieApi_QueryConf(NULL, NULL, i++, wszConfigLine, sizeof(wszConfigLine)) == STATUS_SUCCESS)
+    while (MyApi_QueryConf(NULL, NULL, i++, wszConfigLine, sizeof(wszConfigLine)) == STATUS_SUCCESS)
     {
-        if (SbieApi_IsBoxEnabled(wszConfigLine) == STATUS_SUCCESS)
+        if (MyApi_IsBoxEnabled(wszConfigLine) == STATUS_SUCCESS)
         {
-            if (SbieApi_QueryConf(wszConfigLine, L"HostInjectProcess", 0, wszConfigLine, sizeof(wszConfigLine)) == STATUS_SUCCESS)
+            if (MyApi_QueryConf(wszConfigLine, L"HostInjectProcess", 0, wszConfigLine, sizeof(wszConfigLine)) == STATUS_SUCCESS)
             {
                 WCHAR   wszProcName[261];
                 WCHAR   wszSvcName[261];

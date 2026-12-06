@@ -76,14 +76,14 @@ _FX BOOLEAN Gui_InitTitle(HMODULE module)
 
         const WCHAR* BoxName = Dll_BoxName;
         WCHAR BoxDisplayName[MAX_PATH + BOXNAME_COUNT + 4];
-        ULONG AliasDisplayMode = SbieApi_QueryConfNumber(
+        ULONG AliasDisplayMode = MyApi_QueryConfNumber(
             L"GlobalSettings", L"BoxAliasDisplayMode", 0);
         if (AliasDisplayMode > 2)
             AliasDisplayMode = 0;
 
         NTSTATUS status;
 		WCHAR BoxAlias[MAX_PATH];
-		status = SbieApi_QueryConfAsIs(NULL, L"BoxAlias", 0, BoxAlias, sizeof(BoxAlias));
+		status = MyApi_QueryConfAsIs(NULL, L"BoxAlias", 0, BoxAlias, sizeof(BoxAlias));
         if (AliasDisplayMode != 1 && NT_SUCCESS(status) && *BoxAlias) {
             if (AliasDisplayMode == 2 && _wcsicmp(BoxAlias, Dll_BoxName) != 0) {
                 Sbie_snwprintf(BoxDisplayName, ARRAYSIZE(BoxDisplayName),

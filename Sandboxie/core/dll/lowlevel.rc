@@ -40,15 +40,15 @@
 // - the sources file names LowLevel.lib as a dependency, along with
 // a corresponding BUILD_CONSUMES statement, and for good measure, also
 // the SYNCHRONIZE_PASS2_DRAIN statement.  all this to make sure that
-// SbieSvc.exe is linked only after LowLevel.dll has been linked.
+// MySvc.exe is linked only after LowLevel.dll has been linked.
 //
 // - the sources files names LowLevel.res (the compiled output for this
 // resource file) as a dependency for linking in build pass 2, and the
 // makefile.inc file names LowLevel.dll as a dependency for LowLevel.res.
 //
-// the end result is that if LowLevel.dll is newer than SbieSvc.exe, then
+// the end result is that if LowLevel.dll is newer than MySvc.exe, then
 // this resource file gets recompiled during build pass 2 (linking) for
-// SbieSvc.exe, after which SbieSvc.exe is relinked, thus embedding the
+// MySvc.exe, after which MySvc.exe is relinked, thus embedding the
 // most recent copy of LowLevel.dll.
 //
 

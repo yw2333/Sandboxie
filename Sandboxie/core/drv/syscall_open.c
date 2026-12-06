@@ -734,7 +734,7 @@ _FX NTSTATUS Syscall_DuplicateHandle(
     }
 
     //  if (! NT_SUCCESS(status)) {
-    //      if(!wcsicmp(proc->image_name,L"SandboxieBITS.exe") && status == STATUS_ACCESS_DENIED) { 
+    //      if(!wcsicmp(proc->image_name,L"MyBITS.exe") && status == STATUS_ACCESS_DENIED) {
     //          return status;
     //      }
     //

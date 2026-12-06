@@ -335,7 +335,7 @@ SBIE2180 LowLevel.dll hatası %2
 .
 
 2181;pop;inf;01
-SBIE2181 LowLevel.dll dolambaçlı yoldan SbieDll.dll'yi hedef işleme yükleyemedi.
+SBIE2181 LowLevel.dll dolambaçlı yoldan MyDll.dll'yi hedef işleme yükleyemedi.
 .
 
 2189;pop;inf;01
@@ -3255,7 +3255,7 @@ Yeniden adlandı&r
 #----------------------------------------------------------------------------
 
 6001;txt;01
-Klasik Sandboxie UI (SbieCtrl.exe) oldukça sınırlı
+Klasik Sandboxie UI (MyCtrl.exe) oldukça sınırlı
 kaynak ve olay izleme yeteneklerine sahiptir.
 
 En uygun sorun giderme için,

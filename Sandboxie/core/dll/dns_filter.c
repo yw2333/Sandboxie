@@ -497,7 +497,7 @@ _FX BOOLEAN WSA_InitNetDnsFilter(HMODULE module)
     WCHAR conf_buf[256];
     for (ULONG index = 0; ; ++index) {
 
-        NTSTATUS status = SbieApi_QueryConf(
+        NTSTATUS status = MyApi_QueryConf(
             NULL, L"NetworkDnsFilter", index, conf_buf, sizeof(conf_buf) - 16 * sizeof(WCHAR));
         if (!NT_SUCCESS(status))
             break;
@@ -574,10 +574,10 @@ _FX BOOLEAN WSA_InitNetDnsFilter(HMODULE module)
         map_init(&WSA_LookupMap, Dll_Pool);
 
         __declspec(align(8)) SCertInfo CertInfo = { 0 };
-        if (!NT_SUCCESS(SbieApi_QueryDrvInfo(-1, &CertInfo, sizeof(CertInfo))) || !(CertInfo.active && CertInfo.opt_net)) {
+        if (!NT_SUCCESS(MyApi_QueryDrvInfo(-1, &CertInfo, sizeof(CertInfo))) || !(CertInfo.active && CertInfo.opt_net)) {
 
             const WCHAR* strings[] = { L"NetworkDnsFilter" , NULL };
-            SbieApi_LogMsgExt(-1, 6009, strings);
+            MyApi_LogMsgExt(-1, 6009, strings);
 
             WSA_FilterEnabled = FALSE;
         }
@@ -604,7 +604,7 @@ _FX BOOLEAN WSA_InitNetDnsFilter(HMODULE module)
 
     // If there are any DnsTrace options set, then output this debug string
     WCHAR wsTraceOptions[4];
-    if (SbieApi_QueryConf(NULL, L"DnsTrace", 0, wsTraceOptions, sizeof(wsTraceOptions)) == STATUS_SUCCESS && wsTraceOptions[0] != L'\0')
+    if (MyApi_QueryConf(NULL, L"DnsTrace", 0, wsTraceOptions, sizeof(wsTraceOptions)) == STATUS_SUCCESS && wsTraceOptions[0] != L'\0')
         WSA_DnsTraceFlag = TRUE;
 
     return TRUE;
@@ -648,7 +648,7 @@ _FX int WSA_WSALookupServiceBeginW(
                     wcscpy_s(pLookup->DomainName, path_len + 1, lpqsRestrictions->lpszServiceInstanceName);
                 }
                 else {
-                    SbieApi_Log(2205, L"NetworkDnsFilter: Failed to allocate domain name");
+                    MyApi_Log(2205, L"NetworkDnsFilter: Failed to allocate domain name");
                 }
 
                 pLookup->Namespace = lpqsRestrictions->dwNameSpace;
@@ -659,7 +659,7 @@ _FX int WSA_WSALookupServiceBeginW(
                         memcpy(pLookup->ServiceClassId, lpqsRestrictions->lpServiceClassId, sizeof(GUID));
                     }
                     else {
-                        SbieApi_Log(2205, L"NetworkDnsFilter: Failed to allocate service class ID");
+                        MyApi_Log(2205, L"NetworkDnsFilter: Failed to allocate service class ID");
                     }
                 }
 
@@ -683,7 +683,7 @@ _FX int WSA_WSALookupServiceBeginW(
                 Sbie_snwprintf(msg, 512, L"DNS Request Intercepted: %s%s (NS: %d, Type: %s, Hdl: %p) - Using filtered response",
                     lpqsRestrictions->lpszServiceInstanceName, ClsId, lpqsRestrictions->dwNameSpace,
                     WSA_IsIPv6Query(lpqsRestrictions->lpServiceClassId) ? L"IPv6" : L"IPv4", fakeHandle);
-                SbieApi_MonitorPutMsg(MONITOR_DNS | MONITOR_DENY, msg);
+                MyApi_MonitorPutMsg(MONITOR_DNS | MONITOR_DENY, msg);
             }
 
             Dll_Free(path_lwr);
@@ -710,7 +710,7 @@ _FX int WSA_WSALookupServiceBeginW(
             lpqsRestrictions->lpszServiceInstanceName ? lpqsRestrictions->lpszServiceInstanceName : L"Unnamed",
             ClsId, lpqsRestrictions->dwNameSpace, isIPv6 ? L"IPv6" : L"IPv4",
             lphLookup ? *lphLookup : NULL, ret == SOCKET_ERROR ? GetLastError() : 0);
-        SbieApi_MonitorPutMsg(MONITOR_DNS, msg);
+        MyApi_MonitorPutMsg(MONITOR_DNS, msg);
     }
 
     return ret;
@@ -756,7 +756,7 @@ _FX int WSA_WSALookupServiceNextW(
                             WSA_DumpIP(lpqsResults->lpcsaBuffer[i].RemoteAddr.lpSockaddr->sa_family, &ip, msg);
                     }
 
-                    SbieApi_MonitorPutMsg(MONITOR_DNS, msg);
+                    MyApi_MonitorPutMsg(MONITOR_DNS, msg);
                 }
 
                 return NO_ERROR;
@@ -883,7 +883,7 @@ _FX int WSA_WSALookupServiceNextW(
             }
         }
 
-        SbieApi_MonitorPutMsg(MONITOR_DNS, msg);
+        MyApi_MonitorPutMsg(MONITOR_DNS, msg);
     }
 
     return ret;
@@ -914,7 +914,7 @@ _FX int WSA_WSALookupServiceEnd(HANDLE hLookup)
             if (WSA_DnsTraceFlag) {
                 WCHAR msg[256];
                 Sbie_snwprintf(msg, 256, L"DNS Filtered Request End (Hdl: %p)", hLookup);
-                SbieApi_MonitorPutMsg(MONITOR_DNS, msg);
+                MyApi_MonitorPutMsg(MONITOR_DNS, msg);
             }
 
             return NO_ERROR;
@@ -926,7 +926,7 @@ _FX int WSA_WSALookupServiceEnd(HANDLE hLookup)
     if (WSA_DnsTraceFlag) {
         WCHAR msg[256];
         Sbie_snwprintf(msg, 256, L"DNS Request End (Hdl: %p)", hLookup);
-        SbieApi_MonitorPutMsg(MONITOR_DNS, msg);
+        MyApi_MonitorPutMsg(MONITOR_DNS, msg);
     }
 
     return __sys_WSALookupServiceEnd(hLookup);

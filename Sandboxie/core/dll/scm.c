@@ -382,9 +382,9 @@ static const WCHAR *Scm_ServicesKeyPath =
 static const WCHAR *Scm_MsiServer     = L"MSIServer";
        const WCHAR *Scm_CryptSvc      = L"cryptsvc";
 
-static const WCHAR *SandboxieBITS     = SANDBOXIE L"BITS.exe";
-static const WCHAR *SandboxieWUAU     = SANDBOXIE L"WUAU.exe";
-static const WCHAR *SandboxieCrypto   = SANDBOXIE L"Crypto.exe";
+static const WCHAR *SandboxieBITS     = L"MyBITS.exe";
+static const WCHAR *SandboxieWUAU     = L"MyWUAU.exe";
+static const WCHAR *SandboxieCrypto   = L"MyCrypto.exe";
 
 static const WCHAR *_bits             = L"bits";
 static const WCHAR *_wuauserv         = L"wuauserv";
@@ -406,7 +406,7 @@ static const WCHAR *_TrustedInstaller = L"TrustedInstaller";
     __sys_##base##suffix =                                              \
     (P_##base)Ldr_GetProcAddrNew(m, L#base L#suffix,#base #suffix);     \
     if (! __sys_##base##suffix) {                                       \
-        SbieApi_Log(2303, L"%s (ADV)", ProcName);                       \
+        MyApi_Log(2303, L"%s (ADV)", ProcName);                       \
         return FALSE;                                                   \
     }                                                                   \
     }

@@ -43,7 +43,7 @@ BOOL SboxHostDll_OpenProcessToken(HANDLE ProcessHandle, DWORD DesiredAccess, PHA
     if (bRet)
     {
         // todo:
-        //HANDLE hAltToken = (HANDLE)SbieApi_QueryProcessInfoEx((HANDLE)GetProcessId(ProcessHandle), 'ptok', 0);
+        //HANDLE hAltToken = (HANDLE)MyApi_QueryProcessInfoEx((HANDLE)GetProcessId(ProcessHandle), 'ptok', 0);
         //if (hAltToken) {
         //    CloseHandle(hToken);
         //    if (phTokenOut)
@@ -51,7 +51,7 @@ BOOL SboxHostDll_OpenProcessToken(HANDLE ProcessHandle, DWORD DesiredAccess, PHA
         //    bRet = TRUE;
         //}
 
-        if (SbieApi_QueryProcessInfo((HANDLE)GetProcessId(ProcessHandle), 0) & SBIE_FLAG_VALID_PROCESS)
+        if (MyApi_QueryProcessInfo((HANDLE)GetProcessId(ProcessHandle), 0) & SBIE_FLAG_VALID_PROCESS)
         {
             BOOL bNeedAnotherValidToken = FALSE;
             LUID idLogonSession = {0};
@@ -94,7 +94,7 @@ BOOL SboxHostDll_OpenProcessToken(HANDLE ProcessHandle, DWORD DesiredAccess, PHA
                     nPidCount = cbReturned / sizeof(DWORD);
                     for ( UINT i = 0; i < nPidCount; i++ )
                     {
-                        if (!SbieApi_QueryProcessInfo((HANDLE)aPid[i], 0) & SBIE_FLAG_VALID_PROCESS)
+                        if (!MyApi_QueryProcessInfo((HANDLE)aPid[i], 0) & SBIE_FLAG_VALID_PROCESS)
                         {
                             HANDLE hProc = OpenProcess(PROCESS_ALL_ACCESS, TRUE, aPid[i]);
                             if (hProc)

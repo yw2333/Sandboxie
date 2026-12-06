@@ -13,4 +13,4 @@
     .Set CabinetNameTemplate=SbieDrv_x32.cab
     .Set DestinationDir=..\Projects\Bin\SbieRelease
     SbieDrv.inf
-    ..\..\Bin\Win32\SbieRelease\SbieDrv.sys
+    ..\..\Bin\Win32\SbieRelease\MyDrv.sys

@@ -374,9 +374,9 @@ _FX BOOLEAN Gui_Init(HMODULE module)
 
     const UCHAR *ProcName;
 
-    Gui_UseProtectScreen = SbieApi_QueryConfBool(NULL, L"CoverBoxedWindows", FALSE);
+    Gui_UseProtectScreen = MyApi_QueryConfBool(NULL, L"CoverBoxedWindows", FALSE);
 
-    Gui_UseBlockCapture = SbieApi_QueryConfBool(NULL, L"BlockScreenCapture", FALSE);
+    Gui_UseBlockCapture = MyApi_QueryConfBool(NULL, L"BlockScreenCapture", FALSE);
     if (Gui_UseBlockCapture)
         Gdi_InitDCCache();
 
@@ -391,7 +391,7 @@ _FX BOOLEAN Gui_Init(HMODULE module)
     // disable the use of the gui proxy
     //
 
-    Gui_UseProxyService = !(Dll_CompartmentMode || SbieApi_QueryConfBool(NULL, L"NoSandboxieDesktop", FALSE));
+    Gui_UseProxyService = !(Dll_CompartmentMode || MyApi_QueryConfBool(NULL, L"NoSandboxieDesktop", FALSE));
     // NoSbieDesk END
 
 	GUI_IMPORT___(PrintWindow);
@@ -444,7 +444,7 @@ _FX BOOLEAN Gui_Init(HMODULE module)
     GUI_IMPORT___(ExitWindowsEx);
     GUI_IMPORT___(EndTask);
     // NoSbieCons BEGIN
-    if (!Dll_CompartmentMode && !SbieApi_QueryConfBool(NULL, L"NoSandboxieConsole", FALSE))
+    if (!Dll_CompartmentMode && !MyApi_QueryConfBool(NULL, L"NoSandboxieConsole", FALSE))
 	// NoSbieCons END
     if (Dll_OsBuild >= 8400) {
         GUI_IMPORT___(ConsoleControl);
@@ -554,7 +554,7 @@ _FX BOOLEAN Gui_Init(HMODULE module)
 import_fail:
 
     if (ProcName)
-        SbieApi_Log(2303, L"%s (0)", ProcName);
+        MyApi_Log(2303, L"%s (0)", ProcName);
 
     //
     // initialize sub-modules
@@ -583,7 +583,7 @@ import_fail:
     if (ok)
         ok = Gui_InitDlgTmpl(module);
 
-    if (ok && SbieApi_QueryConfBool(NULL, L"BlockRegisterDeviceNotification", FALSE))
+    if (ok && MyApi_QueryConfBool(NULL, L"BlockRegisterDeviceNotification", FALSE))
         ok = Gui_Init3(module); // todo remove later
 
     if (Gui_UseProxyService) {
@@ -608,7 +608,7 @@ _FX BOOLEAN Gui_Init2(HMODULE module)
     SBIEDLL_HOOK_GUI(ExitWindowsEx);
     SBIEDLL_HOOK_GUI(EndTask);
     // NoSbieCons BEGIN
-    if (!Dll_CompartmentMode && !SbieApi_QueryConfBool(NULL, L"NoSandboxieConsole", FALSE))
+    if (!Dll_CompartmentMode && !MyApi_QueryConfBool(NULL, L"NoSandboxieConsole", FALSE))
 	// NoSbieCons END
     if (__sys_ConsoleControl) {
         SBIEDLL_HOOK_GUI(ConsoleControl);
@@ -902,7 +902,7 @@ _FX BOOLEAN Gui_ConnectToWindowStationAndDesktop(HMODULE User32)
     ULONG errlvl = 0;
 
     // NoSbieDesk BEGIN
-	if (Dll_CompartmentMode || SbieApi_QueryConfBool(NULL, L"NoSandboxieDesktop", FALSE))
+	if (Dll_CompartmentMode || MyApi_QueryConfBool(NULL, L"NoSandboxieDesktop", FALSE))
 		return TRUE;
 	// NoSbieDesk END
 
@@ -972,7 +972,7 @@ _FX BOOLEAN Gui_ConnectToWindowStationAndDesktop(HMODULE User32)
             errlvl = 2;
         else {
 
-            if (SbieApi_QueryConfBool(NULL, L"OpenWndStation", FALSE))
+            if (MyApi_QueryConfBool(NULL, L"OpenWndStation", FALSE))
                 Gui_ProcessDesktop = (HDESK)-1;
             else {
 
@@ -1076,7 +1076,7 @@ _FX BOOLEAN Gui_ConnectToWindowStationAndDesktop(HMODULE User32)
                     rc = (ULONG_PTR)NtCurrentThread();
 
                     // OriginalToken BEGIN
-                    if (Dll_CompartmentMode || SbieApi_QueryConfBool(NULL, L"OriginalToken", FALSE))
+                    if (Dll_CompartmentMode || MyApi_QueryConfBool(NULL, L"OriginalToken", FALSE))
                         rc = 0;
                     else
                         // OriginalToken END
@@ -1153,7 +1153,7 @@ ConnectThread:
     if (errlvl) {
         WCHAR errtxt[48];
         Sbie_snwprintf(errtxt, 48, L"Win32Init.%d (%08p)", errlvl, (void*)rc);
-        SbieApi_Log(2205, errtxt);
+        MyApi_Log(2205, errtxt);
     }
 
     return (rc == 0) ? TRUE : FALSE;
@@ -1240,10 +1240,10 @@ _FX BOOLEAN Gui_IsSameBox(
         return TRUE;
 
     // not a valid sandboxed process. host injected process has boxname.
-    if ( (SbieApi_QueryProcessInfo((HANDLE)(ULONG_PTR)idProcess, 0) & SBIE_FLAG_VALID_PROCESS) != SBIE_FLAG_VALID_PROCESS )
+    if ( (MyApi_QueryProcessInfo((HANDLE)(ULONG_PTR)idProcess, 0) & SBIE_FLAG_VALID_PROCESS) != SBIE_FLAG_VALID_PROCESS )
         return FALSE;
 
-    status = SbieApi_QueryProcess((HANDLE)(ULONG_PTR)idProcess,
+    status = MyApi_QueryProcess((HANDLE)(ULONG_PTR)idProcess,
                                   boxname, NULL, NULL, &session_id);
     if (! NT_SUCCESS(status))
         return FALSE;
@@ -1678,7 +1678,7 @@ _FX LRESULT Gui_WindowProcW(
 
 	if (uMsg == WM_QUERYENDSESSION)
 	{
-		if (SbieApi_QueryConfBool(NULL, L"BlockInterferePower", FALSE))
+		if (MyApi_QueryConfBool(NULL, L"BlockInterferePower", FALSE))
 			return TRUE;
 	}
 
@@ -1740,7 +1740,7 @@ _FX LRESULT Gui_WindowProcA(
 		
 	if (uMsg == WM_QUERYENDSESSION)
 	{
-		if (SbieApi_QueryConfBool(NULL, L"BlockInterferePower", FALSE))
+		if (MyApi_QueryConfBool(NULL, L"BlockInterferePower", FALSE))
 			return TRUE;
 	}
     wndproc = __sys_GetPropW(hWnd, (LPCWSTR)Gui_WindowProcOldA_Atom);
@@ -1828,7 +1828,7 @@ _FX ULONG_PTR Gui_ActivateKeyboardLayout(ULONG_PTR hkl, UINT flags)
 
 _FX BOOL Gui_ExitWindowsEx(UINT uFlags, DWORD dwReason)
 {
-    SbieApi_Log(2104, L"%S [%S]", Dll_ImageName, Dll_BoxName);
+    MyApi_Log(2104, L"%S [%S]", Dll_ImageName, Dll_BoxName);
     SetLastError(ERROR_PRIVILEGE_NOT_HELD);
     return FALSE;
 }
@@ -2212,7 +2212,7 @@ _FX BOOL Gui_ConsoleControl(ULONG ctlcode, ULONG *data, ULONG_PTR unknown)
         BOOLEAN ok = SbieDll_KillOne(*data);
         if (ok)
             return STATUS_SUCCESS;
-        //SbieApi_Log(2205, L"ConsoleControl"); // don't log when the process was already killed
+        //MyApi_Log(2205, L"ConsoleControl"); // don't log when the process was already killed
     }
     return __sys_ConsoleControl(ctlcode, data, unknown);
 }
@@ -2850,7 +2850,7 @@ _FX void *Gui_CallProxyEx(
         }
     }
 
-    SbieApi_Log(2203, L"%S; MsgId: %d - %S [%08X]", _QueueName, *(ULONG*)req, Dll_ImageName, status);
+    MyApi_Log(2203, L"%S; MsgId: %d - %S [%08X]", _QueueName, *(ULONG*)req, Dll_ImageName, status);
     SetLastError(ERROR_SERVER_DISABLED);
     return NULL;
 }

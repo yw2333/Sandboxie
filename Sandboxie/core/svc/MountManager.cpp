@@ -219,7 +219,7 @@ MSG_HEADER *MountManager::Handler(void *_this, MSG_HEADER *msg)
 
     HANDLE idProcess = (HANDLE)(ULONG_PTR)PipeServer::GetCallerProcessId();
 
-    if (0 == SbieApi_QueryProcess(idProcess, NULL, NULL, NULL, NULL))
+    if (0 == MyApi_QueryProcess(idProcess, NULL, NULL, NULL, NULL))
         return SHORT_REPLY(STATUS_ACCESS_DENIED);
 
     if (msg->msgid == MSGID_IMBOX_CREATE) {
@@ -345,7 +345,7 @@ MSG_HEADER *MountManager::MountHandler(MSG_HEADER *msg)
 
         ULONG admin_only = req->admin_only ? 1 : 0;
 
-        if (NT_SUCCESS(SbieApi_Call(API_PROTECT_ROOT, 3, req->reg_root, TargetNtPath.c_str(), admin_only)))
+        if (NT_SUCCESS(MyApi_Call(API_PROTECT_ROOT, 3, req->reg_root, TargetNtPath.c_str(), admin_only)))
             pMount->Protected = true;
     }
 
@@ -415,7 +415,7 @@ MSG_HEADER *MountManager::UnmountHandler(MSG_HEADER *msg)
         RemoveJunction(pRoot->Path, session_id);
 
         if (pRoot->Mount->Protected)
-            SbieApi_Call(API_UNPROTECT_ROOT, 1, req->reg_root);
+            MyApi_Call(API_UNPROTECT_ROOT, 1, req->reg_root);
 
         ok = UnmountImDiskLocked(pRoot->Mount, session_id);
     }
@@ -702,7 +702,7 @@ int MountManager::CreateJunction(const std::wstring& TargetNtPath, const std::ws
 
     if (errlvl == 0 && !JunctionTarget.empty()) {
         if (_wcsicmp(JunctionTarget.c_str(), TargetNtPath.c_str()) != 0) {
-            SbieApi_LogEx(session_id, 2231, L"%S != %S", JunctionTarget.c_str(), TargetNtPath.c_str());
+            MyApi_LogEx(session_id, 2231, L"%S != %S", JunctionTarget.c_str(), TargetNtPath.c_str());
 
             memset(buf, 0, REPARSE_MOUNTPOINT_HEADER_SIZE);
 	        ReparseBuffer.ReparseTag = IO_REPARSE_TAG_MOUNT_POINT;
@@ -838,7 +838,7 @@ retry:
         switch (GetLastError())
         {
         case ERROR_FILE_NOT_FOUND:
-            SbieApi_LogEx(session_id, 2232, L"");
+            MyApi_LogEx(session_id, 2232, L"");
             return NULL;
 
         case ERROR_MORE_DATA:
@@ -846,7 +846,7 @@ retry:
             goto retry;
 
         default:
-            SbieApi_LogEx(session_id, 2233, L"%d", GetLastError());
+            MyApi_LogEx(session_id, 2233, L"%d", GetLastError());
             return NULL;
         }
     }
@@ -986,7 +986,7 @@ std::shared_ptr<BOX_MOUNT> MountManager::MountImDisk(const std::wstring& ImageFi
     else
         Drive[0] = ImDiskFindFreeDriveLetter();
     if (Drive[0] == 0) {
-        SbieApi_LogEx(session_id, 2234, L"");
+        MyApi_LogEx(session_id, 2234, L"");
         return NULL;
     }
 
@@ -1028,7 +1028,7 @@ std::shared_ptr<BOX_MOUNT> MountManager::MountImDisk(const std::wstring& ImageFi
     VOID* pMem = NULL;
 
     WCHAR app[768];
-    if (!NT_SUCCESS(SbieApi_GetHomePath(NULL, 0, app, 768)))
+    if (!NT_SUCCESS(MyApi_GetHomePath(NULL, 0, app, 768)))
         return NULL;
     wcscat(app, L"\\ImBox.exe");
 
@@ -1078,18 +1078,18 @@ std::shared_ptr<BOX_MOUNT> MountManager::MountImDisk(const std::wstring& ImageFi
             DWORD ret;
             GetExitCodeProcess(pi.hProcess, &ret);
             if (ret == STILL_ACTIVE) {
-                SbieApi_LogEx(session_id, 2240, L"%S", Drive);
+                MyApi_LogEx(session_id, 2240, L"%S", Drive);
                 //TerminateProcess(pi.hProcess, -1);
             }
             else {
                 switch (ret) {
-                case ERR_FILE_NOT_OPENED:   SbieApi_LogEx(session_id, 2241, L"%S", ImageFile.c_str()); break;
-                case ERR_UNKNOWN_CIPHER:    SbieApi_LogEx(session_id, 2242, L""); break;
-                case ERR_WRONG_PASSWORD:    SbieApi_LogEx(session_id, 2243, L""); break;
-                case ERR_KEY_REQUIRED:      SbieApi_LogEx(session_id, 2244, L""); break;
-                case ERR_IMDISK_FAILED:     SbieApi_LogEx(session_id, 2236, L"ImDisk"); break;
-                case ERR_IMDISK_TIMEOUT:    SbieApi_LogEx(session_id, 2240, L"%S", Drive); break;
-                default:                    SbieApi_LogEx(session_id, 2246, L"%d", ret); break;
+                case ERR_FILE_NOT_OPENED:   MyApi_LogEx(session_id, 2241, L"%S", ImageFile.c_str()); break;
+                case ERR_UNKNOWN_CIPHER:    MyApi_LogEx(session_id, 2242, L""); break;
+                case ERR_WRONG_PASSWORD:    MyApi_LogEx(session_id, 2243, L""); break;
+                case ERR_KEY_REQUIRED:      MyApi_LogEx(session_id, 2244, L""); break;
+                case ERR_IMDISK_FAILED:     MyApi_LogEx(session_id, 2236, L"ImDisk"); break;
+                case ERR_IMDISK_TIMEOUT:    MyApi_LogEx(session_id, 2240, L"%S", Drive); break;
+                default:                    MyApi_LogEx(session_id, 2246, L"%d", ret); break;
                 }
             }
         }
@@ -1132,7 +1132,7 @@ std::shared_ptr<BOX_MOUNT> MountManager::MountImDisk(const std::wstring& ImageFi
 
                 if (!drvLetter) {
                     if (!DefineDosDevice(DDD_REMOVE_DEFINITION | DDD_EXACT_MATCH_ON_REMOVE | DDD_RAW_TARGET_PATH, Drive, pMount->NtPath.c_str())) {
-                        SbieApi_LogEx(session_id, 2235, L"%S", Drive);
+                        MyApi_LogEx(session_id, 2235, L"%S", Drive);
                     }
                 }
             }
@@ -1145,7 +1145,7 @@ std::shared_ptr<BOX_MOUNT> MountManager::MountImDisk(const std::wstring& ImageFi
         CloseHandle(pi.hThread);
     }
     else
-        SbieApi_LogEx(session_id, 2236, L"ImBox");
+        MyApi_LogEx(session_id, 2236, L"ImBox");
 
     //if (pSection) {
     //    memzero(pSection, 0x1000);
@@ -1226,14 +1226,14 @@ std::wstring MountManager::GetImageFileName(const WCHAR* file_root)
 
 bool MountManager::AcquireBoxRoot(const WCHAR* boxname, const WCHAR* reg_root, const WCHAR* file_root, ULONG session_id)
 {
-    BOOLEAN UseRamDisk = SbieApi_QueryConfBool(boxname, L"UseRamDisk", FALSE);
-    BOOLEAN UseFileImage = SbieApi_QueryConfBool(boxname, L"UseFileImage", FALSE);
+    BOOLEAN UseRamDisk = MyApi_QueryConfBool(boxname, L"UseRamDisk", FALSE);
+    BOOLEAN UseFileImage = MyApi_QueryConfBool(boxname, L"UseFileImage", FALSE);
 
     //
     // We use the [KeyRootPath] to uniquely identify a sandbox, the driver requires
     // both [KeyRootPath] as well as the hive file location [FileRootPath]\RegHive to match,
     // hence either is a good unique identifier, in case of a conflict the second sandbox start attempt fails.
-    // As SbieApi_GetUnmountHive provides only [KeyRootPath] and no file path it is expedient to use it.
+    // As MyApi_GetUnmountHive provides only [KeyRootPath] and no file path it is expedient to use it.
     //
 
     ULONG errlvl = 0;
@@ -1270,26 +1270,26 @@ bool MountManager::AcquireBoxRoot(const WCHAR* boxname, const WCHAR* reg_root, c
     std::wstring TargetNtPath;
 
     __declspec(align(8)) SCertInfo CertInfo = { 0 };
-    if ((UseFileImage || UseRamDisk) && (!NT_SUCCESS(SbieApi_QueryDrvInfo(-1, &CertInfo, sizeof(CertInfo))) || !(CertInfo.active && (UseFileImage ? CertInfo.opt_enc : CertInfo.opt_sec)))) {
+    if ((UseFileImage || UseRamDisk) && (!NT_SUCCESS(MyApi_QueryDrvInfo(-1, &CertInfo, sizeof(CertInfo))) || !(CertInfo.active && (UseFileImage ? CertInfo.opt_enc : CertInfo.opt_sec)))) {
         const WCHAR* strings[] = { boxname, UseFileImage ? L"UseFileImage" : L"UseRamDisk" , NULL };
-        SbieApi_LogMsgExt(session_id, UseFileImage ? 6009 : 6008, strings);
+        MyApi_LogMsgExt(session_id, UseFileImage ? 6009 : 6008, strings);
         errlvl = 0x66;
     } else
 
     if(!pRoot->Mount || pRoot->Mount->NtPath.empty()) {
-//        SbieApi_LogEx(session_id, 2201, L"AcquireBoxRoot %S", boxname);
+//        MyApi_LogEx(session_id, 2201, L"AcquireBoxRoot %S", boxname);
         
         if (UseRamDisk) {
 
             if(!m_RamDisk || m_RamDisk->NtPath.empty())
                 m_RamDisk = FindImDisk(L"", session_id);
             if (!m_RamDisk) {
-                ULONG sizeKb = SbieApi_QueryConfNumber(NULL, L"RamDiskSizeKb", 0);
+                ULONG sizeKb = MyApi_QueryConfNumber(NULL, L"RamDiskSizeKb", 0);
 				if (sizeKb < 100*1024) // we want at lesat 100MB
-					SbieApi_LogEx(session_id, 2238, L"");
+					MyApi_LogEx(session_id, 2238, L"");
                 else {
                     WCHAR drvLetter[32] = { 0 };
-                    SbieApi_QueryConf(NULL, L"RamDiskLetter", 0, drvLetter, sizeof(drvLetter));
+                    MyApi_QueryConf(NULL, L"RamDiskLetter", 0, drvLetter, sizeof(drvLetter));
                     m_RamDisk = MountImDisk(L"", NULL, sizeKb, session_id, *drvLetter ? drvLetter : NULL);
                 }
             }
@@ -1300,14 +1300,14 @@ bool MountManager::AcquireBoxRoot(const WCHAR* boxname, const WCHAR* reg_root, c
             std::wstring ImageFile = GetImageFileName(file_root);
 
             //WCHAR Password[128 + 1];
-            //SbieApi_QueryConfAsIs(boxname, L"BoxPassword", 0, Password, sizeof(Password)); // todo
+            //MyApi_QueryConfAsIs(boxname, L"BoxPassword", 0, Password, sizeof(Password)); // todo
             pRoot->Mount = FindImDisk(ImageFile, session_id);
             if (!pRoot->Mount) {
-                //ULONG sizeKb = SbieApi_QueryConfNumber(NULL, L"BoxImageSizeKb", 4194304);
+                //ULONG sizeKb = MyApi_QueryConfNumber(NULL, L"BoxImageSizeKb", 4194304);
                 pRoot->Mount = MountImDisk(ImageFile, NULL, 0, session_id);
             }
 
-            //pRoot->AutoUnmount = SbieApi_QueryConfBool(boxname, L"AutoUnmount", FALSE);
+            //pRoot->AutoUnmount = MyApi_QueryConfBool(boxname, L"AutoUnmount", FALSE);
         }
             
         if (!pRoot->Mount || pRoot->Mount->NtPath.empty())
@@ -1350,9 +1350,9 @@ bool MountManager::AcquireBoxRoot(const WCHAR* boxname, const WCHAR* reg_root, c
 
         ULONG err = GetLastError();
         if (err == ERROR_DIR_NOT_EMPTY)
-            SbieApi_LogEx(session_id, 2239, L"%S", boxname);
+            MyApi_LogEx(session_id, 2239, L"%S", boxname);
         else
-            SbieApi_LogEx(session_id, 2230, L"%S [%02X / %d]", boxname, errlvl, err);
+            MyApi_LogEx(session_id, 2230, L"%S [%02X / %d]", boxname, errlvl, err);
 
         //
         // Clean up on error
@@ -1377,7 +1377,7 @@ void MountManager::LockBoxRoot(const WCHAR* reg_root, ULONG session_id)
 
     auto I = m_RootMap.find(reg_root);
     if (I != m_RootMap.end()) {
-//        SbieApi_LogEx(session_id, 2201, L"LockBoxRoot %S", reg_root);
+//        MyApi_LogEx(session_id, 2201, L"LockBoxRoot %S", reg_root);
         I->second->InUse = true;
     }
     
@@ -1396,7 +1396,7 @@ void MountManager::ReleaseBoxRoot(const WCHAR* reg_root, bool force, ULONG sessi
 
     auto I = m_RootMap.find(reg_root);
     if (I != m_RootMap.end()) {
-//        SbieApi_LogEx(session_id, 2201, L"ReleaseBoxRoot %S", reg_root);
+//        MyApi_LogEx(session_id, 2201, L"ReleaseBoxRoot %S", reg_root);
         I->second->InUse = false;
 		if (!I->second->Mount)
 			m_RootMap.erase(I);
@@ -1411,7 +1411,7 @@ void MountManager::ReleaseBoxRoot(const WCHAR* reg_root, bool force, ULONG sessi
             else {
 
                 if (I->second->Mount->Protected)
-                    SbieApi_Call(API_UNPROTECT_ROOT, 1, I->first.c_str());
+                    MyApi_Call(API_UNPROTECT_ROOT, 1, I->first.c_str());
 
                 UnmountImDiskLocked(I->second->Mount, session_id);
             }
@@ -1465,7 +1465,7 @@ void MountManager::ReleaseBoxRoot(const WCHAR* reg_root, bool force, ULONG sessi
 //        bool ok = UnMountImDisk(Device, hProcess);
 //
 //        if(!ok)
-//            SbieApi_LogEx(session_id, 2237, L"%S", Device.c_str());
+//            MyApi_LogEx(session_id, 2237, L"%S", Device.c_str());
 //
 //        EnterCriticalSection(&This->m_CritSec);
 //
@@ -1473,7 +1473,7 @@ void MountManager::ReleaseBoxRoot(const WCHAR* reg_root, bool force, ULONG sessi
 //            for (auto I = This->m_RootMap.begin(); I != This->m_RootMap.end(); ++I) {
 //                if (I->second->Mount == pToUnMount) {
 //                    if(I->second->Mount->Protected)
-//                        SbieApi_Call(API_UNPROTECT_ROOT, 1, I->first.c_str());
+//                        MyApi_Call(API_UNPROTECT_ROOT, 1, I->first.c_str());
 //                    This->m_RootMap.erase(I);
 //                    break;
 //                }
@@ -1565,7 +1565,7 @@ bool MountManager::UnmountImDiskLocked(const std::shared_ptr<BOX_MOUNT>& pToUnMo
     bool ok = UnmountImDisk(Device, hProcess);
 
     if(!ok)
-        SbieApi_LogEx(session_id, 2237, L"%S", Device.c_str());
+        MyApi_LogEx(session_id, 2237, L"%S", Device.c_str());
 
     EnterCriticalSection(&m_CritSec);
 

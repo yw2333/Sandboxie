@@ -309,9 +309,9 @@ QString CMcpClients::ResolveIdentity(quint32 PeerPid)
 		return QString();
 
 	// Only our own bridge earns the parent indirection, and only by full path.
-	// Trusting the image *name* would let anything called SbieMcp.exe choose
+	// Trusting the image *name* would let anything called MyMcp.exe choose
 	// which program it claims to be acting for.
-	const QString OurShim = QDir::cleanPath(QApplication::applicationDirPath() + "/SbieMcp.exe");
+	const QString OurShim = QDir::cleanPath(QApplication::applicationDirPath() + "/MyMcp.exe");
 	if (PeerPath.compare(OurShim, Qt::CaseInsensitive) != 0)
 		return PeerPath;
 

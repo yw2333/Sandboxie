@@ -423,7 +423,7 @@ _FX ULONG SbieDll_InjectLow_InitSyscalls(BOOLEAN drv_init)
 	else */
 	if (drv_init)
 	{
-		status = SbieApi_GetHomePath(NULL, 0, sbie_home, 512);
+		status = MyApi_GetHomePath(NULL, 0, sbie_home, 512);
 		if (status != 0)
 			return status;
 	}
@@ -456,7 +456,7 @@ _FX ULONG SbieDll_InjectLow_InitSyscalls(BOOLEAN drv_init)
 		// Get a full sys call list from the driver
 		//
 
-		status = SbieApi_Call(API_QUERY_SYSCALLS, 1, (ULONG_PTR)syscall_data);
+		status = MyApi_Call(API_QUERY_SYSCALLS, 1, (ULONG_PTR)syscall_data);
 		if (status != 0)
 			return status;
 
@@ -510,9 +510,9 @@ _FX ULONG SbieDll_InjectLow_InitSyscalls(BOOLEAN drv_init)
 
 		wchar_t KernelDll_str[13]		= L"kernel32.dll";
 
-		wchar_t NativeSbieDll_str[]		= L"...\\SbieDll.dll";
-		wchar_t Arm64ecSbieDll_str[]	= L"...\\64\\SbieDll.dll";
-		wchar_t Wow64SbieDll_str[]		= L"...\\32\\SbieDll.dll";
+		wchar_t NativeSbieDll_str[]		= L"...\\MyDll.dll";
+		wchar_t Arm64ecSbieDll_str[]	= L"...\\64\\MyDll.dll";
+		wchar_t Wow64SbieDll_str[]		= L"...\\32\\MyDll.dll";
 
 		struct INJECT_DATA {
 			// ...
@@ -689,7 +689,7 @@ _FX ULONG SbieDll_InjectLow_InitSyscalls(BOOLEAN drv_init)
 		ULONG* aCode = SbieDll_FindFirstSysCallFunc((ULONG*)Dll_Ntdll, &HandleStubHijack);
 
 		if (aCode == NULL) {
-			SbieApi_Log(2303, L"syscall, wrappers not found");
+			MyApi_Log(2303, L"syscall, wrappers not found");
 			return STATUS_SUCCESS; // we will fail process creation for ec processes later
 		}
 
@@ -1053,7 +1053,7 @@ _FX ULONG SbieDll_InjectLow(HANDLE hProcess, ULONG init_flags, BOOLEAN dup_drv_h
 		)) {
 
 		//UCHAR *code = lowdata.LdrInitializeThunk_tramp;
-		//SbieApi_LogEx(msg->session_id, 2335,
+		//MyApi_LogEx(msg->session_id, 2335,
 		//	L"%S [%02X %02X %02X %02X %02X %02X"
 		//	L" %02X %02X %02X %02X %02X %02X]",
 		//	msg->process_name,

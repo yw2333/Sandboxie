@@ -430,7 +430,7 @@ _FX BOOLEAN SbieDll_Mount(const WCHAR* BoxName, const WCHAR* BoxKey, BOOLEAN Pro
     ULONG reg_path_len;
     BOOLEAN ok = FALSE;
 
-    if (!NT_SUCCESS(SbieApi_QueryBoxPath(BoxName, NULL, NULL, NULL, &file_path_len, NULL, NULL)))
+    if (!NT_SUCCESS(MyApi_QueryBoxPath(BoxName, NULL, NULL, NULL, &file_path_len, NULL, NULL)))
         return FALSE;
 
     req_len = sizeof(IMBOX_MOUNT_REQ) + file_path_len;
@@ -444,7 +444,7 @@ _FX BOOLEAN SbieDll_Mount(const WCHAR* BoxName, const WCHAR* BoxKey, BOOLEAN Pro
     req->auto_unmount = FALSE;
 
     reg_path_len = MAX_REG_ROOT_LEN;
-    if (NT_SUCCESS(SbieApi_QueryBoxPath(BoxName, req->file_root, req->reg_root, NULL, &file_path_len, &reg_path_len, NULL))) {
+    if (NT_SUCCESS(MyApi_QueryBoxPath(BoxName, req->file_root, req->reg_root, NULL, &file_path_len, &reg_path_len, NULL))) {
 
         rpl = SbieDll_CallServer(&req->h);
     }
@@ -475,7 +475,7 @@ _FX BOOLEAN SbieDll_Unmount(const WCHAR *BoxName)
     req.h.msgid = MSGID_IMBOX_UNMOUNT;
 
     ULONG reg_len = MAX_REG_ROOT_LEN;
-    if (!NT_SUCCESS(SbieApi_QueryBoxPath(BoxName, NULL, req.reg_root, NULL, NULL, &reg_len, NULL)))
+    if (!NT_SUCCESS(MyApi_QueryBoxPath(BoxName, NULL, req.reg_root, NULL, NULL, &reg_len, NULL)))
         return FALSE;
 
     rpl = SbieDll_CallServer(&req.h);
@@ -838,7 +838,7 @@ _FX WCHAR *SbieDll_FormatMessage(ULONG code, const WCHAR **ins)
     ULONG err = GetLastError();
 
     //
-    // get the handle for SbieMsg.dll
+    // get the handle for MyMsg.dll
     //
 
     if (! SbieMsgDll) {
@@ -857,7 +857,7 @@ _FX WCHAR *SbieDll_FormatMessage(ULONG code, const WCHAR **ins)
             WCHAR *path = LocalAlloc(
                                 LMEM_FIXED, (MAX_PATH + 64) * sizeof(WCHAR));
             if (path) {
-                if (SbieApi_GetHomePath(NULL, 0, path, MAX_PATH) == 0) {
+                if (MyApi_GetHomePath(NULL, 0, path, MAX_PATH) == 0) {
                     wcscat(path, L"\\" SBIEMSG_DLL);
                     SbieMsgDll =
                         LoadLibraryEx(path, NULL, LOAD_LIBRARY_AS_DATAFILE);

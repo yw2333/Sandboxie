@@ -90,9 +90,9 @@
 "SBIE2115: File is too large to copy into sandbox, opening in read only": "SBIE2115: Fila er for stor til å kopiere til sandkasse, åpning i lesebeskyttet",
 "File is too large to copy into sandbox, opening in read only": "Filen er for stor til å kopiere til sandkasse, åpning i lesekun",
 
-"SBIE2181: Failed to load SbieDll.dll": "SBIE2181: Klarte ikke å laste SbieDll.dll",
+"SBIE2181: Failed to load MyDll.dll": "SBIE2181: Klarte ikke å laste MyDll.dll",
 "Fix the DACLs of Sandboxie's home folder": "Løs DACLs av Sandboxies hjemmemappe",
-"Failures to load SbieDll.dll when encountered by Chrome, or another software employing app containers, it is often caused by invalid DACL entries for the Sandboxie home directory. This mitigation measure will fix them, for this reason it will prompt for admin privileges which need to be granted for kmdutil.exe.": "Feil å laste SbieDll.dll når det støttes av Chrome, eller en annen programvare som benytter appbeholdere, er det ofte forårsaket av ugyldige DACL-oppføringer for Sandboxie hjemmemappen. Denne begrensningen tiltak vil fikse dem, av denne grunn vil det be om admin privilegier som må gis for kmdutil.exe.",
+"Failures to load MyDll.dll when encountered by Chrome, or another software employing app containers, it is often caused by invalid DACL entries for the Sandboxie home directory. This mitigation measure will fix them, for this reason it will prompt for admin privileges which need to be granted for kmdutil.exe.": "Feil å laste MyDll.dll når det støttes av Chrome, eller en annen programvare som benytter appbeholdere, er det ofte forårsaket av ugyldige DACL-oppføringer for Sandboxie hjemmemappen. Denne begrensningen tiltak vil fikse dem, av denne grunn vil det be om admin privilegier som må gis for kmdutil.exe.",
 "The DACLs have been adjusted, please try to run your application again and indicate if the issue has been resolved.": "DACL-ene er justert, prøv å kjøre programmet igjen og angi om problemet er løst.",
 "DACLs fix did not resolve the issue": "DACLs fix løste ikke problemet",
 

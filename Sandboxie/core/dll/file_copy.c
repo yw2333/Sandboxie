@@ -80,7 +80,7 @@ _FX BOOLEAN File_InitFileMigration(void)
 
     File_InitCopyLimit();
 
-    File_NotifyNoCopy = SbieApi_QueryConfBool(NULL, L"NotifyNoCopy", FALSE);
+    File_NotifyNoCopy = MyApi_QueryConfBool(NULL, L"NotifyNoCopy", FALSE);
 
     return TRUE;
 }
@@ -267,7 +267,7 @@ _FX VOID File_MigrateFile_Message(const WCHAR* TruePath, ULONGLONG file_size, in
     Sbie_snwprintf(text, (TruePathNameLen + 64), L"%s [%s / %I64u]",
         name, Dll_BoxName, file_size);
 
-    SbieApi_Log(MsgID, text);
+    MyApi_Log(MsgID, text);
 
     Dll_Free(text);
 }
@@ -285,7 +285,7 @@ _FX ULONG File_MigrateFile_GetMode(const WCHAR* TruePath, ULONGLONG file_size)
     ULONG path_len = (wcslen(TruePath) + 1) * sizeof(WCHAR);
     WCHAR* path_lwr = Dll_AllocTemp(path_len);
     if (!path_lwr) {
-        SbieApi_Log(2305, NULL);
+        MyApi_Log(2305, NULL);
         return FILE_DONT_COPY;
     }
     memcpy(path_lwr, TruePath, path_len);
@@ -345,7 +345,7 @@ found_match:
     MAN_FILE_MIGRATION_RPL* rpl = NULL;
     BOOLEAN ok = FALSE;
 
-    if (SbieApi_QueryConfBool(NULL, L"PromptForFileMigration", TRUE))
+    if (MyApi_QueryConfBool(NULL, L"PromptForFileMigration", TRUE))
     {
         req.msgid = MAN_FILE_MIGRATION;
         req.file_size = file_size;
@@ -410,8 +410,8 @@ _FX void File_InitCopyLimit(void)
     // get configuration settings for CopyLimitKb and CopyLimitSilent
     //
 
-    File_CopyLimitKb = SbieApi_QueryConfNumber64(NULL, _CopyLimitKb, -1);
-    File_CopyLimitSilent = SbieApi_QueryConfBool(NULL, _CopyLimitSilent, FALSE);
+    File_CopyLimitKb = MyApi_QueryConfNumber64(NULL, _CopyLimitKb, -1);
+    File_CopyLimitSilent = MyApi_QueryConfBool(NULL, _CopyLimitSilent, FALSE);
 }
 
 
@@ -655,7 +655,7 @@ _FX NTSTATUS File_MigrateFile(
 
     if (status == STATUS_SHARING_VIOLATION) {
 
-        status = SbieApi_OpenFile(&TrueHandle, TruePath);
+        status = MyApi_OpenFile(&TrueHandle, TruePath);
 
         if (!NT_SUCCESS(status)) {
 
@@ -884,7 +884,7 @@ _FX NTSTATUS File_MigrateFile(
                 WCHAR size_str[32];
                 Sbie_snwprintf(size_str, 32, L"%I64u", file_size);
                 const WCHAR* strings[] = { Dll_BoxName, TruePath, size_str, NULL };
-                SbieApi_LogMsgExt(-1, 2198, strings);
+                MyApi_LogMsgExt(-1, 2198, strings);
             }
         }
 
@@ -972,7 +972,7 @@ _FX NTSTATUS File_MigrateJunction(
 
     if (status == STATUS_SHARING_VIOLATION) {
 
-        status = SbieApi_OpenFile(&TrueHandle, TruePath);
+        status = MyApi_OpenFile(&TrueHandle, TruePath);
     }*/
 
     if (!NT_SUCCESS(status))

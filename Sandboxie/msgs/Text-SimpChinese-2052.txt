@@ -423,7 +423,7 @@ SBIE2180 LowLevel.dll 错误 %2
 .
 
 2181;pop;inf;01
-SBIE2181 LowLevel.dll 绕行无法将 SbieDll.dll 加载到目标进程中。
+SBIE2181 LowLevel.dll 绕行无法将 MyDll.dll 加载到目标进程中。
 .
 
 2189;pop;inf;01
@@ -3701,7 +3701,7 @@ BT 种子(Torrent)客户端
 #----------------------------------------------------------------------------
 
 6001;txt;01
-Sandboxie Classic 的经典视图(SbieCtrl.exe)具有非常有限的资源监视和事件跟踪功能。
+Sandboxie Classic 的经典视图(MyCtrl.exe)具有非常有限的资源监视和事件跟踪功能。
 
 为了实现最佳的故障排除效果，强烈建议安装新版用户界面 Sandboxie-Plus (SandMan.exe)，
 它提供了出色的跟踪和监视功能。

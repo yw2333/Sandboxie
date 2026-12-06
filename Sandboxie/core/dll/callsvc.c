@@ -179,7 +179,7 @@ _FX MSG_HEADER *SbieDll_CallServer(MSG_HEADER *req)
         //default: Sbie_snwprintf(dbg, 1024, L"SbieDll_CallServer: %s 0x%04x", Dll_ImageName, req->msgid);
         default: Sbie_snwprintf(dbg, 1024, L"SbieDll_CallServer: %s %s", Dll_ImageName, Trace_SbieSvcFunc2Str(req->msgid));
         }
-        SbieApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, dbg);
+        MyApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, dbg);
     }
 
     //
@@ -219,7 +219,7 @@ _FX MSG_HEADER *SbieDll_CallServer(MSG_HEADER *req)
 
         if (!NT_SUCCESS(status)) {
             if (!Dll_AppContainerToken && !Silent) // todo: fix me make service available for appcontainer processes
-                SbieApi_Log(2203, L"connect %08X (msg_id 0x%04X)", status, req->msgid);
+                MyApi_Log(2203, L"connect %08X (msg_id 0x%04X)", status, req->msgid);
             return NULL;
         }
     }
@@ -282,7 +282,7 @@ _FX MSG_HEADER *SbieDll_CallServer(MSG_HEADER *req)
         msg = (PORT_MESSAGE *)spaceRpl;
 
         if (buf_len && msg->u1.s1.DataLength) {
-            SbieApi_Log(2203, L"early reply");
+            MyApi_Log(2203, L"early reply");
             return NULL;
         }
     }
@@ -292,7 +292,7 @@ _FX MSG_HEADER *SbieDll_CallServer(MSG_HEADER *req)
         NtClose(data->PortHandle);
         data->PortHandle = NULL;
 
-        SbieApi_Log(2203, L"request %08X", status);
+        MyApi_Log(2203, L"request %08X", status);
         return NULL;
     }
 
@@ -308,7 +308,7 @@ _FX MSG_HEADER *SbieDll_CallServer(MSG_HEADER *req)
     if (msg->u1.s1.DataLength >= sizeof(MSG_HEADER)) {
 
         if (msg_data[3] != curr_sequence) {
-            SbieApi_Log(2203, L"mismatched reply");
+            MyApi_Log(2203, L"mismatched reply");
             return NULL;
         }
 
@@ -319,7 +319,7 @@ _FX MSG_HEADER *SbieDll_CallServer(MSG_HEADER *req)
         buf_len = 0;
 
     if (buf_len == 0) {
-        SbieApi_Log(2203, L"null reply (msg %08X len %d)",
+        MyApi_Log(2203, L"null reply (msg %08X len %d)",
                     req->msgid, req->length);
         return NULL;
     }
@@ -366,7 +366,7 @@ _FX MSG_HEADER *SbieDll_CallServer(MSG_HEADER *req)
             NtClose(data->PortHandle);
             data->PortHandle = NULL;
 
-            SbieApi_Log(2203, L"reply %08X", status);
+            MyApi_Log(2203, L"reply %08X", status);
             return NULL;
         }
     }
@@ -442,7 +442,7 @@ _FX void *SbieDll_CallServerQueue(const WCHAR* queue, void *req, ULONG req_len, 
 		}
 	}
 
-	SbieApi_Log(2203, L"%S - %S [%08X]", QueueName, Dll_ImageName, status);
+	MyApi_Log(2203, L"%S - %S [%08X]", QueueName, Dll_ImageName, status);
 	SetLastError(ERROR_SERVER_DISABLED);
 	return NULL;
 }
@@ -859,7 +859,7 @@ _FX void *SbieDll_CallProxySvr(
         }
     }
 
-    SbieApi_Log(2203, L"%S; MsgId: %d - %S [%08X]", QueueName, *(ULONG*)req, Dll_ImageName, status);
+    MyApi_Log(2203, L"%S; MsgId: %d - %S [%08X]", QueueName, *(ULONG*)req, Dll_ImageName, status);
     SetLastError(ERROR_SERVER_DISABLED);
     return NULL;
 }

@@ -176,9 +176,9 @@ _FX BOOLEAN Gui_InitClass(HMODULE module)
 
     //WCHAR text[128];
     //Sbie_snwprintf(text, ARRAYSIZE(text), L"Gui_OpenAllWinClasses: %d; Gui_RenameClasses: %d", Gui_OpenAllWinClasses, Gui_RenameClasses);
-    //SbieApi_MonitorPutMsg(MONITOR_DEBUG, text);
+    //MyApi_MonitorPutMsg(MONITOR_DEBUG, text);
 
-    Gui_UseProtectScreen = SbieApi_QueryConfBool(NULL, L"CoverBoxedWindows", FALSE);
+    Gui_UseProtectScreen = MyApi_QueryConfBool(NULL, L"CoverBoxedWindows", FALSE);
 
     //
     // hook functions
@@ -986,7 +986,7 @@ _FX BOOLEAN Gui_NoRenameClass(const WCHAR* iptr)
     ULONG path_len = (wcslen(iptr) + 1) * sizeof(WCHAR);
     WCHAR* path_lwr = Dll_AllocTemp(path_len);
     if (!path_lwr) {
-        SbieApi_Log(2305, NULL);
+        MyApi_Log(2305, NULL);
         return FALSE;
     }
     memcpy(path_lwr, iptr, path_len);

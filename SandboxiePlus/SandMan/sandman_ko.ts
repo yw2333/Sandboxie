@@ -2207,8 +2207,8 @@ It is off until you turn it on, it is not reachable from inside a sandbox, and i
     </message>
     <message>
         <location filename="Mcp/McpConnectDialog.cpp" line="115"/>
-        <source>SbieMcp.exe was not found next to SandMan, so this installation cannot accept agent connections.</source>
-        <translation>SandMan 옆에서 SbieMcp.exe를 찾을 수 없어, 이 설치는 에이전트 연결을 허용할 수 없습니다.</translation>
+        <source>MyMcp.exe was not found next to SandMan, so this installation cannot accept agent connections.</source>
+        <translation>SandMan 옆에서 MyMcp.exe를 찾을 수 없어, 이 설치는 에이전트 연결을 허용할 수 없습니다.</translation>
     </message>
     <message>
         <location filename="Mcp/McpConnectDialog.cpp" line="138"/>
@@ -6026,8 +6026,8 @@ No will choose: %2</source>
     </message>
     <message>
         <location filename="SandMan.cpp" line="4588"/>
-        <source>CAUTION: Another agent (probably SbieCtrl.exe) is already managing this Sandboxie session, please close it first and reconnect to take over.</source>
-        <translation>주의: 다른 에이전트 (아마도 SbieCtrl.exe)가 이미 이 Sandboxie 세션을 관리하고 있습니다. 먼저 이 세션을 닫은 후 다시 연결하여 작업을 수행하세요.</translation>
+        <source>CAUTION: Another agent (probably MyCtrl.exe) is already managing this Sandboxie session, please close it first and reconnect to take over.</source>
+        <translation>주의: 다른 에이전트 (아마도 MyCtrl.exe)가 이미 이 Sandboxie 세션을 관리하고 있습니다. 먼저 이 세션을 닫은 후 다시 연결하여 작업을 수행하세요.</translation>
     </message>
     <message>
         <location filename="SandMan.cpp" line="4720"/>
@@ -7135,8 +7135,8 @@ This file is part of Sandboxie and all changed done to it will be reverted next 
     </message>
     <message>
         <location filename="SandMan.cpp" line="5633"/>
-        <source>Sandboxie-Plus is an open source continuation of Sandboxie.&lt;br /&gt;Visit &lt;a href=&quot;https://sandboxie-plus.com&quot;&gt;sandboxie-plus.com&lt;/a&gt; for more information.&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;Features: %3&lt;br /&gt;&lt;br /&gt;Installation: %1&lt;br /&gt;SbieDrv.sys: %4&lt;br /&gt; SbieSvc.exe: %5&lt;br /&gt; SbieDll.dll: %6&lt;br /&gt;&lt;br /&gt;Icons from &lt;a href=&quot;https://icons8.com&quot;&gt;icons8.com&lt;/a&gt;</source>
-        <translation>Sandboxie-Plus는 Sandboxie의 오픈 소스 확장판입니다.&lt;br /&gt;자세한 내용은 &lt;a href=&quot;https://sandboxie-plus.com &quot;&gt;sandboxie-plus.com &lt;/a&gt;를 방문해 주세요.&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;기능: %3&lt;br /&gt;&lt;br /&gt;설치: %1&lt;br /&gt;SbieDrv.sys: %4&lt;br /&gt; SbieSvc.exe: %5&lt;br /&gt; SbieDll.dll: %6&lt;br /&gt;&lt;br /&gt;아이콘 출처: &lt;a href=&quot;https://icons8.com &quot;&gt;icons8.com &lt;/a&gt;</translation>
+        <source>Sandboxie-Plus is an open source continuation of Sandboxie.&lt;br /&gt;Visit &lt;a href=&quot;https://sandboxie-plus.com&quot;&gt;sandboxie-plus.com&lt;/a&gt; for more information.&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;Features: %3&lt;br /&gt;&lt;br /&gt;Installation: %1&lt;br /&gt;MyDrv.sys: %4&lt;br /&gt; MySvc.exe: %5&lt;br /&gt; MyDll.dll: %6&lt;br /&gt;&lt;br /&gt;Icons from &lt;a href=&quot;https://icons8.com&quot;&gt;icons8.com&lt;/a&gt;</source>
+        <translation>Sandboxie-Plus는 Sandboxie의 오픈 소스 확장판입니다.&lt;br /&gt;자세한 내용은 &lt;a href=&quot;https://sandboxie-plus.com &quot;&gt;sandboxie-plus.com &lt;/a&gt;를 방문해 주세요.&lt;br /&gt;&lt;br /&gt;%2&lt;br /&gt;&lt;br /&gt;기능: %3&lt;br /&gt;&lt;br /&gt;설치: %1&lt;br /&gt;MyDrv.sys: %4&lt;br /&gt; MySvc.exe: %5&lt;br /&gt; MyDll.dll: %6&lt;br /&gt;&lt;br /&gt;아이콘 출처: &lt;a href=&quot;https://icons8.com &quot;&gt;icons8.com &lt;/a&gt;</translation>
     </message>
     <message>
         <location filename="SandMan.cpp" line="4358"/>
@@ -9970,8 +9970,8 @@ If you are a Great Supporter on Patreon already, Sandboxie can check online for 
     </message>
     <message>
         <location filename="Wizards/SetupWizard.cpp" line="433"/>
-        <source>&amp;Vintage SbieCtrl.exe UI</source>
-        <translation>빈티지 SbieCtrl.exe UI(&amp;V)</translation>
+        <source>&amp;Vintage MyCtrl.exe UI</source>
+        <translation>빈티지 MyCtrl.exe UI(&amp;V)</translation>
     </message>
     <message>
         <location filename="Wizards/SetupWizard.cpp" line="458"/>
@@ -10769,9 +10769,9 @@ This is done to prevent rogue processes inside the sandbox from creating a renam
     </message>
     <message>
         <location filename="Forms/OptionsWindow.ui" line="5088"/>
-        <source>Sandboxie&apos;s functionality can be enhanced by using optional DLLs which can be loaded into each sandboxed process on start by the SbieDll.dll file, the add-on manager in the global settings offers a couple of useful extensions, once installed they can be enabled here for the current box.</source>
-        <oldsource>Sandboxies functionality can be enhanced using optional dll’s which can be loaded into each sandboxed process on start by the SbieDll.dll, the add-on manager in the global settings offers a couple useful extensions, once installed they can be enabled here for the current box.</oldsource>
-        <translation>SbieDll.dll 파일을 통해 각 샌드박스 프로세스가 시작 시 로드할 수 있는 선택적 DLL을 사용하면 Sandboxie의 기능을 확장할 수 있습니다. 전역 설정의 애드온 관리자는 몇 가지 유용한 확장 기능을 제공하며, 설치 후에는 현재 샌드박스에서 여기에서 활성화할 수 있습니다.</translation>
+        <source>Sandboxie&apos;s functionality can be enhanced by using optional DLLs which can be loaded into each sandboxed process on start by the MyDll.dll file, the add-on manager in the global settings offers a couple of useful extensions, once installed they can be enabled here for the current box.</source>
+        <oldsource>Sandboxies functionality can be enhanced using optional dll’s which can be loaded into each sandboxed process on start by the MyDll.dll, the add-on manager in the global settings offers a couple useful extensions, once installed they can be enabled here for the current box.</oldsource>
+        <translation>MyDll.dll 파일을 통해 각 샌드박스 프로세스가 시작 시 로드할 수 있는 선택적 DLL을 사용하면 Sandboxie의 기능을 확장할 수 있습니다. 전역 설정의 애드온 관리자는 몇 가지 유용한 확장 기능을 제공하며, 설치 후에는 현재 샌드박스에서 여기에서 활성화할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="Forms/OptionsWindow.ui" line="2433"/>
@@ -12641,8 +12641,8 @@ Adaptive modes respect taskbar exclusion. Maximized/snapped behavior stays separ
     <message>
         <location filename="Mcp/McpClientSetup.cpp" line="173"/>
         <location filename="Mcp/McpClientSetup.cpp" line="247"/>
-        <source>SbieMcp.exe was not found next to SandMan.</source>
-        <translation>SandMan 옆에서 SbieMcp.exe를 찾을 수 없습니다.</translation>
+        <source>MyMcp.exe was not found next to SandMan.</source>
+        <translation>SandMan 옆에서 MyMcp.exe를 찾을 수 없습니다.</translation>
     </message>
     <message>
         <location filename="Mcp/McpClientSetup.cpp" line="187"/>
@@ -13631,8 +13631,8 @@ Prefer report_submit. This one requires the user to have a GitHub account and to
     </message>
     <message>
         <location filename="Mcp/McpReport.cpp" line="436"/>
-        <source>Writes a file holding the settings as an INI snippet plus the equivalent SbieIni.exe commands, so the fix can be shared or reapplied. Local only - nothing leaves the machine. The user picks where it goes.</source>
-        <translation>설정 내용을 INI 형식의 조각과 그에 대응하는 SbieIni.exe 명령어로 구성된 파일로 저장합니다. 이를 통해 수정 사항을 공유하거나 다시 적용할 수 있습니다. 모든 작업은 로컬에서만 이루어지며, 데이터가 외부로 유출되지 않습니다. 파일이 저장될 위치는 사용자가 직접 선택합니다.</translation>
+        <source>Writes a file holding the settings as an INI snippet plus the equivalent MyIni.exe commands, so the fix can be shared or reapplied. Local only - nothing leaves the machine. The user picks where it goes.</source>
+        <translation>설정 내용을 INI 형식의 조각과 그에 대응하는 MyIni.exe 명령어로 구성된 파일로 저장합니다. 이를 통해 수정 사항을 공유하거나 다시 적용할 수 있습니다. 모든 작업은 로컬에서만 이루어지며, 데이터가 외부로 유출되지 않습니다. 파일이 저장될 위치는 사용자가 직접 선택합니다.</translation>
     </message>
     <message>
         <location filename="Mcp/McpReport.cpp" line="456"/>
@@ -13765,8 +13765,8 @@ Nothing is submitted by opening it - you still have to press the button on the s
     </message>
     <message>
         <location filename="Mcp/McpReport.cpp" line="670"/>
-        <source>Written to %1 - %2 setting(s), as an INI section plus the equivalent SbieIni.exe commands.</source>
-        <translation>%1에 기록되었습니다. %2개의 설정이 INI 섹션 및 이에 대응하는 SbieIni.exe 명령 형태로 저장되었습니다.</translation>
+        <source>Written to %1 - %2 setting(s), as an INI section plus the equivalent MyIni.exe commands.</source>
+        <translation>%1에 기록되었습니다. %2개의 설정이 INI 섹션 및 이에 대응하는 MyIni.exe 명령 형태로 저장되었습니다.</translation>
     </message>
     <message>
         <location filename="Mcp/McpReport.cpp" line="678"/>

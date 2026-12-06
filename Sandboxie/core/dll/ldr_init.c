@@ -198,14 +198,14 @@ _FX void Ldr_LoadInjectDlls(BOOLEAN bHostInject)
     //
 
     WCHAR *path = Dll_AllocTemp(1024 * sizeof(WCHAR));
-    SbieApi_GetHomePath(NULL, 0, path, 1020);
+    MyApi_GetHomePath(NULL, 0, path, 1020);
 
     if (!__sys_LdrLoadDll)
         __sys_LdrLoadDll = (P_LdrLoadDll)GetProcAddress(Dll_Ntdll, "LdrLoadDll");
 
     while (1) {
 
-        status = SbieApi_QueryConfAsIs(
+        status = MyApi_QueryConfAsIs(
                         NULL, (bHostInject? Ldr_HostInjectDll:Ldr_InjectDll), index,
                         dllname, (MAX_PATH * 2 - 2) * sizeof(WCHAR));
         ++index;

@@ -1348,7 +1348,7 @@ Qt::CheckState CSettingsWindow::IsContextMenu()
 	QString cmd = CSbieUtils::GetContextMenuStartCmd();
 	if (cmd.contains("SandMan.exe", Qt::CaseInsensitive)) 
 		return Qt::Checked; // set up and sandman
-	if (!cmd.isEmpty()) // ... probably sbiectrl.exe
+	if (!cmd.isEmpty()) // ... probably MyCtrl.exe
 		return Qt::PartiallyChecked; 
 	return Qt::Unchecked; // not set up
 }
@@ -1364,7 +1364,7 @@ void CSettingsWindow::AddContextMenu(bool bAlwaysClassic)
 		
 		QDir::setCurrent(QCoreApplication::applicationDirPath());
 		QProcess Proc;
-		Proc.execute("rundll32.exe", QStringList() << "SbieShellExt.dll,RegisterPackage");
+		Proc.execute("rundll32.exe", QStringList() << "MyShellExt.dll,RegisterPackage");
 		Proc.waitForFinished();
 		return;
 	}
@@ -1381,7 +1381,7 @@ void CSettingsWindow::RemoveContextMenu()
 	{
 		QDir::setCurrent(QCoreApplication::applicationDirPath());
 		QProcess Proc;
-		Proc.execute("rundll32.exe", QStringList() << "SbieShellExt.dll,RemovePackage");
+		Proc.execute("rundll32.exe", QStringList() << "MyShellExt.dll,RemovePackage");
 		Proc.waitForFinished();
 	}
 

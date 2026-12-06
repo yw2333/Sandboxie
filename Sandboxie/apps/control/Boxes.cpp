@@ -94,11 +94,11 @@ void CBoxes::ReloadBoxes()
         if (GetSize() == 0)
             name[0] = L'\0';
         else {
-            index = SbieApi_EnumBoxesEx(
+            index = MyApi_EnumBoxesEx(
                             index, name, TRUE);
             if (index == -1)
                 break;
-            LONG rc = SbieApi_IsBoxEnabled(name);
+            LONG rc = MyApi_IsBoxEnabled(name);
             if (rc == STATUS_ACCOUNT_RESTRICTION)
                 m_AnyHiddenBoxes = true;
             if (rc != STATUS_SUCCESS)
@@ -127,7 +127,7 @@ void CBoxes::ReloadBoxes()
     bool doWriteExpandedView = false;
 
     if (GetSize() == 1 &&
-            SbieApi_IsBoxEnabled(m_DefaultBox) ==
+            MyApi_IsBoxEnabled(m_DefaultBox) ==
                 STATUS_OBJECT_NAME_NOT_FOUND) {
 
         CBox *box = new CBox(m_DefaultBox);
@@ -284,10 +284,10 @@ void CBoxes::GetHiddenBoxes(CStringList &list) const
     WCHAR name[64];
     int index = -1;
     while (1) {
-        index = SbieApi_EnumBoxesEx(index, name, TRUE);
+        index = MyApi_EnumBoxesEx(index, name, TRUE);
         if (index == -1)
             break;
-        LONG rc = SbieApi_IsBoxEnabled(name);
+        LONG rc = MyApi_IsBoxEnabled(name);
         if (rc == STATUS_ACCOUNT_RESTRICTION)
             list.AddTail(name);
     }

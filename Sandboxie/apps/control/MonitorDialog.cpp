@@ -55,7 +55,7 @@ CMonitorDialog::CMonitorDialog(CWnd *pParentWnd)
 CMonitorDialog::~CMonitorDialog()
 {
     ULONG NewState = FALSE;
-    SbieApi_MonitorControl(&NewState, NULL);
+    MyApi_MonitorControl(&NewState, NULL);
 }
 
 
@@ -83,7 +83,7 @@ BOOL CMonitorDialog::OnInitDialog()
     AddMinimizeButton();
 
     ULONG NewState = TRUE;
-    SbieApi_MonitorControl(&NewState, NULL);
+    MyApi_MonitorControl(&NewState, NULL);
 
     return TRUE;
 }
@@ -121,13 +121,13 @@ void CMonitorDialog::OnIdle()
         ULONG type;
         ULONG pid;
         ULONG tid;
-        //ULONG status = SbieApi_MonitorGetEx(&seq_num, &type, &pid, &tid, &name[12]);
-        ULONG status = SbieApi_MonitorGetEx(&type, &pid, &tid, &name[12]);
+        //ULONG status = MyApi_MonitorGetEx(&seq_num, &type, &pid, &tid, &name[12]);
+        ULONG status = MyApi_MonitorGetEx(&type, &pid, &tid, &name[12]);
 		if (status != 0)
 			break; // error or no more entries
 
 		//if(seq_num != m_last_entry_seq_num + 1)
-		//	SbieApi_Log(MSG_1242, NULL); // MSG_MONITOR_OVERFLOW
+		//	MyApi_Log(MSG_1242, NULL); // MSG_MONITOR_OVERFLOW
 		//m_last_entry_seq_num = seq_num;
 
 		if ((!type) || (!name[12]))

@@ -412,7 +412,7 @@ _FX BOOLEAN Key_Init(void)
 
     SbieDll_MatchPath(L'k', (const WCHAR *)-1);
 
-    Key_UseObjectNames = SbieApi_QueryConfBool(NULL, L"UseObjectNameForKeys", FALSE);
+    Key_UseObjectNames = MyApi_QueryConfBool(NULL, L"UseObjectNameForKeys", FALSE);
 
     List_Init(&Key_Handles);
     List_Init(&Key_MergeCacheList);
@@ -730,7 +730,7 @@ check_sandbox_prefix:
     }
 
     //
-    // on Windows Vista, SandboxieRpcSs.exe must not be allowed to see
+    // on Windows Vista, MyRpcSs.exe must not be allowed to see
     // the key for the Windows Firewall service, otherwise it tries to
     // manage it, and fails
     //
@@ -897,7 +897,7 @@ _FX NTSTATUS Key_FixNameWow64(
 
         // ToDo: ???
         // NoSysCallHooks BEGIN
-        //if(Dll_CompartmentMode || SbieApi_QueryConfBool(NULL, L"NoSysCallHooks", FALSE))
+        //if(Dll_CompartmentMode || MyApi_QueryConfBool(NULL, L"NoSysCallHooks", FALSE))
         //    return STATUS_SUCCESS;
         // NoSysCallHooks END
 
@@ -1193,7 +1193,7 @@ _FX NTSTATUS Key_NtOpenKeyEx(
     OpenOptions &= ~REG_OPTION_BACKUP_RESTORE;
     /*if (OpenOptions) {
         // probably REG_OPTION_OPEN_LINK
-        SbieApi_Log(2205, L"NtOpenKeyEx (%08X)", OpenOptions);
+        MyApi_Log(2205, L"NtOpenKeyEx (%08X)", OpenOptions);
     }*/
 
     status = Key_NtCreateKeyImpl(
@@ -1222,7 +1222,7 @@ _FX NTSTATUS Key_NtOpenKeyTransactedEx(
     OpenOptions &= ~REG_OPTION_BACKUP_RESTORE;
     /*if (OpenOptions) {
         // probably REG_OPTION_OPEN_LINK
-        SbieApi_Log(2205, L"NtOpenKeyEx (%08X)", OpenOptions);
+        MyApi_Log(2205, L"NtOpenKeyEx (%08X)", OpenOptions);
     }*/
 
     status = Key_NtCreateKeyImpl(
@@ -1596,7 +1596,7 @@ _FX NTSTATUS Key_NtCreateKeyImpl(
 
     if (status == STATUS_ACCESS_DENIED && Secure_IsRestrictedToken(TRUE)) {
 
-        NTSTATUS status2 = SbieApi_SetLowLabelKey(CopyPath);
+        NTSTATUS status2 = MyApi_SetLowLabelKey(CopyPath);
         if (NT_SUCCESS(status2)) {
 
             if (CreateOptions == tzuk) {
@@ -1752,12 +1752,12 @@ _FX NTSTATUS Key_NtCreateKeyImpl(
         //
         // if the path matches a write-only path, the key must be the
         // highest level key in the write-only hierarchy.  we use
-        // SbieApi_OpenKey which should open the key even if blocked
+        // MyApi_OpenKey which should open the key even if blocked
         //
 
         int depth = Key_CheckDepthForIsWritePath(TruePath);
         if (depth == 0) {
-            status = SbieApi_OpenKey(KeyHandle, TruePath);
+            status = MyApi_OpenKey(KeyHandle, TruePath);
             if (NT_SUCCESS(status))
                 goto SkipReadOnlyCheck;
         } else
@@ -1841,7 +1841,7 @@ SkipReadOnlyCheck:
 
     RtlInitUnicodeString(&objname, TruePath);
 
-    status = SbieApi_OpenKey(KeyHandle, TruePath);
+    status = MyApi_OpenKey(KeyHandle, TruePath);
 
     *BackslashPtr = L'\\';
 
@@ -2125,7 +2125,7 @@ _FX NTSTATUS Key_CreatePath(
             if (backslash) {
 
                 *backslash = L'\0';
-                status = SbieApi_SetLowLabelKey(path);
+                status = MyApi_SetLowLabelKey(path);
                 *backslash = L'\\';
 
                 if (NT_SUCCESS(status)) {
@@ -3008,7 +3008,7 @@ _FX NTSTATUS Key_NtQueryKeyImpl(
         KeyInformationClass != KeyCachedInformation)
     {
         status = STATUS_INVALID_PARAMETER;
-        SbieApi_Log(2205, L"NtQueryKeyImpl KeyInfo: %d", KeyInformationClass);
+        MyApi_Log(2205, L"NtQueryKeyImpl KeyInfo: %d", KeyInformationClass);
         __leave;
     }
 
@@ -3186,7 +3186,7 @@ _FX NTSTATUS Key_NtEnumerateKey(
         KeyInformationClass != KeyNodeInformation &&
         KeyInformationClass != KeyFullInformation)
     {
-        SbieApi_Log(2205, L"NtEnumerateKey KeyInfo: %d", KeyInformationClass);
+        MyApi_Log(2205, L"NtEnumerateKey KeyInfo: %d", KeyInformationClass);
         status = STATUS_INVALID_PARAMETER;
         __leave;
     }
@@ -4310,7 +4310,7 @@ _FX NTSTATUS Key_NtNotifyChangeMultipleKeys(
 
         if (Asynchronous && (! Event) && (! ApcRoutine)) {
 
-            SbieApi_Log(2205, L"NtNotifyChangeMultipleKeys");
+            MyApi_Log(2205, L"NtNotifyChangeMultipleKeys");
         }
 
         //
@@ -4526,7 +4526,7 @@ _FX NTSTATUS Key_NtRenameKey(
     THREAD_DATA *TlsData = Dll_GetTlsData(NULL);
 
     if (!Key_Delete_v2) {
-        SbieApi_Log(2205, L"NtRenameKey");
+        MyApi_Log(2205, L"NtRenameKey");
         return __sys_NtRenameKey(KeyHandle, ReplacementName);
     }
 
@@ -4645,7 +4645,7 @@ _FX NTSTATUS Key_NtRenameKey(
     InitializeObjectAttributes(
         &objattrs, &objname, OBJ_CASE_INSENSITIVE, NULL, NULL);
 
-    status = SbieApi_OpenKey(&handle, TruePath2);
+    status = MyApi_OpenKey(&handle, TruePath2);
 
     if (NT_SUCCESS(status)) {
 
@@ -4689,7 +4689,7 @@ _FX NTSTATUS Key_NtSaveKey(
     HANDLE KeyHandle, HANDLE FileHandle)
 {
     // todo: copy all reg keys from host to box for the used KeyHandle such that all will be saved
-    SbieApi_Log(2205, L"NtSaveKey");
+    MyApi_Log(2205, L"NtSaveKey");
     return __sys_NtSaveKey(KeyHandle, FileHandle);
 }
 
@@ -4703,7 +4703,7 @@ _FX NTSTATUS Key_NtSaveKeyEx(
     HANDLE KeyHandle, HANDLE FileHandle, ULONG Flags)
 {
     // todo: copy all reg keys from host to box for the used KeyHandle such that all will be saved
-    SbieApi_Log(2205, L"NtSaveKeyEx");
+    MyApi_Log(2205, L"NtSaveKeyEx");
     return __sys_NtSaveKeyEx(KeyHandle, FileHandle, Flags);
 }
 
@@ -4945,7 +4945,7 @@ _FX NTSTATUS Key_NtLoadKey3(
     status = __sys_NtLoadKey3(TargetObjectAttributes, SourceObjectAttributes, Flags,
         LoadArguments, LoadArgumentCount, DesiredAccess, KeyHandle, Unknown);
     if (status == STATUS_PRIVILEGE_NOT_HELD && !Dll_CompartmentMode)
-        SbieApi_Log(2205, L"NtLoadKey3");
+        MyApi_Log(2205, L"NtLoadKey3");
         //status = Key_NtLoadKeyImpl(TargetObjectAttributes, WorkPath);
 
     if(WorkPath) Dll_Free(WorkPath);
@@ -4983,7 +4983,7 @@ _FX NTSTATUS Key_NtLoadKeyEx(
     status = __sys_NtLoadKeyEx(TargetObjectAttributes, SourceObjectAttributes, Flags,
         TrustClassKey, Reserved, ObjectContext, CallbackReserved, IoStatusBlock);
     if (status == STATUS_PRIVILEGE_NOT_HELD && !Dll_CompartmentMode)
-        SbieApi_Log(2205, L"NtLoadKey3");
+        MyApi_Log(2205, L"NtLoadKey3");
         //status = Key_NtLoadKeyImpl(TargetObjectAttributes, WorkPath);
 
     if(WorkPath) Dll_Free(WorkPath);

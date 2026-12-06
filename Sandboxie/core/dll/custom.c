@@ -88,7 +88,7 @@ _FX BOOLEAN CustomizeSandbox(void)
         Custom_CreateRegLinks();
         DisableDCOM();
         DisableRecycleBin();
-        if (SbieApi_QueryConfBool(NULL, L"BlockWinRM", TRUE))
+        if (MyApi_QueryConfBool(NULL, L"BlockWinRM", TRUE))
             DisableWinRS();
         DisableWerFaultUI();
         EnableMsiDebugging();
@@ -178,7 +178,7 @@ _FX UCHAR GetSetCustomLevel(UCHAR SetLevel)
         if (! NT_SUCCESS(status)) {
             value_info.Data[0] = 0;
             Sbie_snwprintf(path, 256, L"%d [%08X]", -2, status);
-            SbieApi_Log(2206, path);
+            MyApi_Log(2206, path);
         }
 
         //
@@ -211,7 +211,7 @@ _FX UCHAR GetSetCustomLevel(UCHAR SetLevel)
         if (! NT_SUCCESS(status)) {
 
             Sbie_snwprintf(path, 256, L"%d [%08X]", -3, status);
-            SbieApi_Log(2206, path);
+            MyApi_Log(2206, path);
         }
     }
 
@@ -268,7 +268,7 @@ _FX BOOLEAN Custom_CreateRegLinks(void)
 
     if (! NT_SUCCESS(status)) {
         Sbie_snwprintf(err, 64, L"[11 / %08X]", status);
-        SbieApi_Log(2326, err);
+        MyApi_Log(2326, err);
         return FALSE;
     }
 
@@ -292,7 +292,7 @@ _FX BOOLEAN Custom_CreateRegLinks(void)
     } else if (status != STATUS_OBJECT_NAME_COLLISION) {
 
 		Sbie_snwprintf(err, 64, L"[22 / %08X]", status);
-        SbieApi_Log(2326, err);
+        MyApi_Log(2326, err);
         NtClose(hkey1);
         return FALSE;
     }
@@ -310,7 +310,7 @@ _FX BOOLEAN Custom_CreateRegLinks(void)
 
     if (! NT_SUCCESS(status)) {
 		Sbie_snwprintf(err, 64, L"[33 / %08X]", status);
-        SbieApi_Log(2326, err);
+        MyApi_Log(2326, err);
     }
 
     return TRUE;
@@ -349,7 +349,7 @@ _FX BOOLEAN DisableDCOM(void)
             status != STATUS_OBJECT_NAME_NOT_FOUND) {
 
 			Sbie_snwprintf(err, 64, L"[21 / %08X]", status);
-            SbieApi_Log(2309, err);
+            MyApi_Log(2309, err);
         }
 
     } else {
@@ -359,7 +359,7 @@ _FX BOOLEAN DisableDCOM(void)
         status = NtSetValueKey(handle, &objname, 0, REG_SZ, &no, sizeof(no));
         if (! NT_SUCCESS(status)) {
 			Sbie_snwprintf(err, 64, L"[22 / %08X]", status);
-            SbieApi_Log(2309, err);
+            MyApi_Log(2309, err);
         }
 
         NtClose(handle);
@@ -711,7 +711,7 @@ _FX BOOLEAN DisableRecycleBin(void)
     }
 
     if (error) {
-        SbieApi_Log(2311, L"[%02X / %08X]", error, status);
+        MyApi_Log(2311, L"[%02X / %08X]", error, status);
         return FALSE;
     }
 
@@ -816,7 +816,7 @@ _FX BOOLEAN Custom_EnableBrowseNewProcess(void)
     }
 
     if (error) {
-        SbieApi_Log(2312, L"[%02X / %08X]", error, status);
+        MyApi_Log(2312, L"[%02X / %08X]", error, status);
         return FALSE;
     }
 
@@ -1089,7 +1089,7 @@ _FX void AutoExec(void)
 
     while (1) {
 
-        status = SbieApi_QueryConfAsIs(
+        status = MyApi_QueryConfAsIs(
                             NULL, L"AutoExec", index, buf1, buf_len - 16);
         if (status != 0)
             break;
@@ -1120,7 +1120,7 @@ _FX void AutoExec(void)
 
             } else {
                 Sbie_snwprintf(error_str, 16, L"%d [%08X]", index, status);
-                SbieApi_Log(2206, error_str);
+                MyApi_Log(2206, error_str);
             }
         }
 
@@ -1228,7 +1228,7 @@ _FX WCHAR *SbieDll_ExpandEnvironmentStrings(
             NTSTATUS status;
 			wmemcpy(Var, ptr, length);
 			Var[length] = L'\0';
-            status = SbieApi_QueryConf(
+            status = MyApi_QueryConf(
                 NULL, Var, CONF_JUST_EXPAND, ptr2, remaining_chars * sizeof(WCHAR));
             if (NT_SUCCESS(status)) {
                 value_len = (ULONG)wcsnlen(ptr2, remaining_chars);

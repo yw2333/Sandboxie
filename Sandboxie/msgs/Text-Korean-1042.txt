@@ -423,7 +423,7 @@ SBIE2180 LowLevel.dll 오류 %2
 .
 
 2181;pop;inf;01
-SBIE2181 LowLevel.dll 우회가 SbieDll.dll을 대상 프로세스로 로드하지 못했습니다.
+SBIE2181 LowLevel.dll 우회가 MyDll.dll을 대상 프로세스로 로드하지 못했습니다.
 .
 
 2189;pop;inf;01
@@ -3743,7 +3743,7 @@ Torrent 클라이언트
 #----------------------------------------------------------------------------
 
 6001;txt;01
-기존 Sandboxie UI (SbieCtrl.exe)는 리소스 모니터링 및 
+기존 Sandboxie UI (MyCtrl.exe)는 리소스 모니터링 및
 이벤트 추적 기능이 매우 제한적입니다.
 
 최적의 문제 해결을 위해 이 절차를 수행하는 것이 

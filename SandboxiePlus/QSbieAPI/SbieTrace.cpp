@@ -160,11 +160,11 @@ QString CTraceEntry::GetTypeStr() const
 		Type.append(" / " + m_SubType);
 
 	if (m_Type.User)
-		Type.append(" (U)"); // user mode (sbiedll.dll)
+		Type.append(" (U)"); // user mode (MyDll.dll)
 	//else if (m_Type.Agent)
-	//	Type.append(" (S)"); // system mode (sbiesvc.exe)
+	//	Type.append(" (S)"); // system mode (MySvc.exe)
 	else
-		Type.append(" (K)"); // kernel mode (sbiedrv.sys)
+		Type.append(" (K)"); // kernel mode (MyDrv.sys)
 
 	return Type;
 }

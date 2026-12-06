@@ -20,18 +20,18 @@
 ; Low Level DLL, entrypoint and boundary signatures
 ; The code section of this DLL is not executed as a typical "loaded" module
 ; in virtual address space.  Instead this dll is loaded from a resource in 
-; SbieSrv.exe named Lowlevel.  The code section is copied from this resource
+; MySvc.exe named Lowlevel.  The code section is copied from this resource
 ; and load directly in to memory and injected in to various targets.  Thus the
 ; code section of this dll is executed like shell code because of the manual 
-; load technique used by SbieSrv.exe and needs to execute in various memory locations
-; since it is the injected code.  SbieSrv.exe will parse the PE Header of
+; load technique used by MySvc.exe and needs to execute in various memory locations
+; since it is the injected code.  MySvc.exe will parse the PE Header of
 ; lowlevel.dll to locate the code section and copy it.  To simplify the work 
 ; needed to locate key locations with in the object code generated
 ; by entry.asm, lowlevel.dll needs to have the base address set to 0 in its PE Header.  
 ; There is a dependency on the linker setting that sets the base address of the dll to zero.  
 ; A non-zero address in the base address section of the PE header will result in a error from
-; SbieSrv.exe.  There is also a dependency on the section names ".text" and "zzzz".
-; SbieSrv.exe uses these section names to find the code section and critical symbol
+; MySvc.exe.  There is also a dependency on the section names ".text" and "zzzz".
+; MySvc.exe uses these section names to find the code section and critical symbol
 ; locations.  Currently these two sections need to be the first two sections defined
 ; in lowlevel.dll: ".text" must be the first section followed by "zzzz"
 ;----------------------------------------------------------------------------

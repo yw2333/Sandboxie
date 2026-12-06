@@ -377,7 +377,7 @@ abort:
 
     if (req)
         Dll_Free(req);
-    SbieApi_Log(2205, L"NetUseAdd");
+    MyApi_Log(2205, L"NetUseAdd");
     return ERROR_ACCESS_DENIED;
 }
 

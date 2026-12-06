@@ -342,7 +342,7 @@ void Secure_InitSecurityDescriptors(void)
     // build Normal Security Descriptor used for files, keys, etc
     //
 
-    if (SbieApi_QueryConfBool(NULL, L"LockBoxToUser", FALSE)) {
+    if (MyApi_QueryConfBool(NULL, L"LockBoxToUser", FALSE)) {
         MyAllocAndInitACL(MyAcl, 512);
         MyAddAccessAllowedAce(MyAcl, &SystemLogonSid);
         MyAddAccessAllowedAce(MyAcl, &AdministratorsSid);
@@ -442,7 +442,7 @@ _FX BOOLEAN Secure_Init(void)
     //
     // intercept NTDLL entry points
     //
-    if (!Dll_CompartmentMode && !SbieApi_QueryConfBool(NULL, L"NoSysCallHooks", FALSE)) {
+    if (!Dll_CompartmentMode && !MyApi_QueryConfBool(NULL, L"NoSysCallHooks", FALSE)) {
         SBIEDLL_HOOK(Secure_, NtOpenProcess);
         SBIEDLL_HOOK(Secure_, NtOpenThread);
         SBIEDLL_HOOK(Secure_, NtDuplicateObject);
@@ -452,7 +452,7 @@ _FX BOOLEAN Secure_Init(void)
     SBIEDLL_HOOK(Secure_,NtSetInformationToken);
     SBIEDLL_HOOK(Secure_,NtAdjustPrivilegesToken);
     // OriginalToken BEGIN
-    if (!Dll_CompartmentMode && !SbieApi_QueryConfBool(NULL, L"OriginalToken", FALSE))
+    if (!Dll_CompartmentMode && !MyApi_QueryConfBool(NULL, L"OriginalToken", FALSE))
     // OriginalToken END
     if (Dll_OsBuild >= 21286) {    // Windows 11
         SBIEDLL_HOOK(Secure_, NtDuplicateToken);
@@ -467,7 +467,7 @@ _FX BOOLEAN Secure_Init(void)
 
     SBIEDLL_HOOK(Ldr_, RtlEqualSid);
 
-    Secure_CopyACLs = SbieApi_QueryConfBool(NULL, L"UseOriginalACLs", FALSE);
+    Secure_CopyACLs = MyApi_QueryConfBool(NULL, L"UseOriginalACLs", FALSE);
 
     //
     // install hooks to fake administrator privileges
@@ -586,7 +586,7 @@ _FX HANDLE SbieDll_OpenProcess(ACCESS_MASK DesiredAccess, HANDLE idProcess)
     HANDLE hProcess = OpenProcess(DesiredAccess, FALSE, (DWORD)(UINT_PTR)idProcess);
     if (! hProcess) {
         if (!Dll_CompartmentMode) // NoDriverAssist
-        if (! NT_SUCCESS(SbieApi_OpenProcess(&hProcess, (HANDLE)idProcess)))
+        if (! NT_SUCCESS(MyApi_OpenProcess(&hProcess, (HANDLE)idProcess)))
             hProcess = NULL;
     }
     return hProcess;
@@ -614,7 +614,7 @@ _FX NTSTATUS Secure_NtOpenProcess(
     if (ClientId) {
 
         ULONG64 OtherProcessFlags =
-                        SbieApi_QueryProcessInfo(ClientId->UniqueProcess, 0);
+                        MyApi_QueryProcessInfo(ClientId->UniqueProcess, 0);
         if (OtherProcessFlags) {
             if (! Secure_IsSameBox(ClientId->UniqueProcess))
                 OtherProcessFlags = 0;
@@ -653,7 +653,7 @@ _FX NTSTATUS Secure_NtOpenProcess(
             // debug privileges
             //
 
-            return SbieApi_OpenProcess(
+            return MyApi_OpenProcess(
                         ProcessHandle, ClientId->UniqueProcess);
         }
 
@@ -756,7 +756,7 @@ _FX NTSTATUS Secure_NtDuplicateObject(
             HANDLE OtherProcessId =
                             (HANDLE)(ULONG_PTR)GetProcessId(SourceHandle);
             ULONG64 OtherProcessFlags =
-                            SbieApi_QueryProcessInfo(OtherProcessId, 0);
+                            MyApi_QueryProcessInfo(OtherProcessId, 0);
             if (OtherProcessFlags) {
                 if (! Secure_IsSameBox(OtherProcessId))
                     OtherProcessFlags = 0;
@@ -849,7 +849,7 @@ _FX NTSTATUS Secure_NtDuplicateObject(
             if (HandleAttributes & OBJ_INHERIT)
                 Options |= DUPLICATE_INHERIT;
 
-            status = SbieApi_DuplicateObject(
+            status = MyApi_DuplicateObject(
                 TargetHandle, OtherProcessHandle, SourceHandle,
                 DesiredAccess, Options);
         }
@@ -1014,7 +1014,7 @@ _FX void Ldr_TestToken(HANDLE token, PHANDLE hTokenReal, BOOLEAN bImpersonate)
         return;
 
     // OriginalToken BEGIN
-    if (Dll_CompartmentMode || SbieApi_QueryConfBool(NULL, L"OriginalToken", FALSE))
+    if (Dll_CompartmentMode || MyApi_QueryConfBool(NULL, L"OriginalToken", FALSE))
         return;
     // OriginalToken END
 
@@ -1086,7 +1086,7 @@ _FX NTSTATUS Ldr_NtQueryInformationToken(
     // we also ensure that the token belongs to the current process
     //
 
-    if ((Secure_FakeAdmin || TlsData->proc_create_process_fake_admin) && (SbieApi_QueryProcessInfoEx(0, 'ippt', (LONG_PTR)(hTokenReal ? hTokenReal : TokenHandle))))
+    if ((Secure_FakeAdmin || TlsData->proc_create_process_fake_admin) && (MyApi_QueryProcessInfoEx(0, 'ippt', (LONG_PTR)(hTokenReal ? hTokenReal : TokenHandle))))
     {
         FakeAdmin = TRUE;
     }
@@ -1735,7 +1735,7 @@ _FX BOOLEAN Secure_IsSameBox(HANDLE idProcess)
     WCHAR boxname[BOXNAME_COUNT];
     ULONG session_id;
     NTSTATUS status =
-        SbieApi_QueryProcess(idProcess, boxname, NULL, NULL, &session_id);
+        MyApi_QueryProcess(idProcess, boxname, NULL, NULL, &session_id);
     if (! NT_SUCCESS(status))
         return FALSE;
     if (session_id != Dll_SessionId)
@@ -1820,7 +1820,7 @@ typedef struct _SECURE_UAC_ARGS {
 typedef struct _SECURE_UAC_PACKET {
 
     //
-    // keep in sync with SbieSvc.exe / ServiceServer2
+    // keep in sync with MySvc.exe / ServiceServer2
     //
 
     ULONG   tzuk;

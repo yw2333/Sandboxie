@@ -391,7 +391,7 @@ SBIE2180 Errore di LowLevel.dll: %2
 .
 
 2181;pop;inf;01
-SBIE2181 Il detour di LowLevel.dll non è riuscito a caricare SbieDll.dll nel processo di destinazione.
+SBIE2181 Il detour di LowLevel.dll non è riuscito a caricare MyDll.dll nel processo di destinazione.
 .
 
 2191;pop;inf;01
@@ -3473,7 +3473,7 @@ Eli&mina
 #----------------------------------------------------------------------------
 
 6001;txt;01
-L'interfaccia classica di Sandboxie (SbieCtrl.exe) ha delle limitate
+L'interfaccia classica di Sandboxie (MyCtrl.exe) ha delle limitate
 funzionalità di monitoraggio delle risorse e di tracciamento degli eventi.
 
 Per una risoluzione ottimale dei problemi, si consiglia di

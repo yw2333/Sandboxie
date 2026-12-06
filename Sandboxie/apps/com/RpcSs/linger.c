@@ -67,10 +67,10 @@ typedef struct _MONITOR_PID {
 extern const WCHAR *_SandboxieRpcSs;
 extern const WCHAR *_msiexec;
 
-static const WCHAR *_SandboxieDcomLaunch = SANDBOXIE L"DcomLaunch.exe";
-static const WCHAR *_SandboxieCrypto     = SANDBOXIE L"Crypto.exe";
-static const WCHAR *_SandboxieBITS       = SANDBOXIE L"BITS.exe";
-static const WCHAR *_SandboxieWUAU       = SANDBOXIE L"WUAU.exe";
+static const WCHAR *_SandboxieDcomLaunch = L"MyDcomLaunch.exe";
+static const WCHAR *_SandboxieCrypto     = L"MyCrypto.exe";
+static const WCHAR *_SandboxieBITS       = L"MyBITS.exe";
+static const WCHAR *_SandboxieWUAU       = L"MyWUAU.exe";
 static const WCHAR *_wuauclt             = L"wuauclt.exe";
 static const WCHAR *_TrustedInstaller    = L"TrustedInstaller.exe";
 static const WCHAR *_tiworker            = L"tiworker.exe";
@@ -147,12 +147,12 @@ DWORD ProcessStartMonitor(void *arg) {
         EnterCriticalSection(&ProcessCritSec);
 
         ULONG pid_count = 0;
-        SbieApi_EnumProcessEx(NULL, FALSE, -1, NULL, &pid_count); // query count
+        MyApi_EnumProcessEx(NULL, FALSE, -1, NULL, &pid_count); // query count
         pid_count += 128;
 
         ULONG* pids = HeapAlloc(
             GetProcessHeap(), HEAP_GENERATE_EXCEPTIONS, sizeof(ULONG) * pid_count);
-        SbieApi_EnumProcessEx(NULL, FALSE, -1, pids, &pid_count); // query pids
+        MyApi_EnumProcessEx(NULL, FALSE, -1, pids, &pid_count); // query pids
 
         AddPid(pids, pid_count);
 
@@ -262,7 +262,7 @@ int DoLingerLeader(void)
 
         while (1)
         {
-            rc = SbieApi_QueryConfAsIs(
+            rc = MyApi_QueryConfAsIs(
                 NULL, L"LingerProcess", linger_count,
                 image, sizeof(WCHAR) * 120);
             if (rc != 0)
@@ -271,7 +271,7 @@ int DoLingerLeader(void)
             Add_LL_Entry(lingers, &linger_count, image);
         }
 
-        if (SbieApi_QueryConfBool(NULL, L"LingerLeniency", TRUE)) {
+        if (MyApi_QueryConfBool(NULL, L"LingerLeniency", TRUE)) {
 
             //
             // see which of the LingerProcess programs were already active
@@ -280,19 +280,19 @@ int DoLingerLeader(void)
             //
 
             ULONG pid_count = 0;
-            SbieApi_EnumProcessEx(NULL, FALSE, -1, NULL, &pid_count); // query count
+            MyApi_EnumProcessEx(NULL, FALSE, -1, NULL, &pid_count); // query count
             pid_count += 128;
 
             ULONG* pids = HeapAlloc(
                 GetProcessHeap(), HEAP_GENERATE_EXCEPTIONS, sizeof(ULONG) * pid_count);
-            SbieApi_EnumProcessEx(NULL, FALSE, -1, pids, &pid_count); // query pids
+            MyApi_EnumProcessEx(NULL, FALSE, -1, pids, &pid_count); // query pids
 
             AddPid(pids, pid_count);
 
             for (i = 0; i < pid_count; ++i) {
 
                 pids_i = (HANDLE)(ULONG_PTR)pids[i];
-                SbieApi_QueryProcess(pids_i, NULL, image, NULL, NULL);
+                MyApi_QueryProcess(pids_i, NULL, image, NULL, NULL);
 
                 for (j = 0; j < linger_count; ++j) {
                     if (_wcsicmp(lingers[j]->image, image) == 0) {
@@ -328,7 +328,7 @@ int DoLingerLeader(void)
 
         while (1) {
 
-            rc = SbieApi_QueryConfAsIs(
+            rc = MyApi_QueryConfAsIs(
                 NULL, L"LeaderProcess", leader_count,
                 image, sizeof(WCHAR) * 120);
             if (rc != 0)
@@ -355,7 +355,7 @@ int DoLingerLeader(void)
 
         for (i = 0; ; ++i) {
 
-            rc = SbieApi_QueryConfAsIs(
+            rc = MyApi_QueryConfAsIs(
                 NULL, L"StartService", i, image, sizeof(WCHAR) * 120);
             if (rc != 0)
                 break;
@@ -368,7 +368,7 @@ int DoLingerLeader(void)
 
         for (i = 0; ; ++i) {
 
-            rc = SbieApi_QueryConfAsIs(
+            rc = MyApi_QueryConfAsIs(
                 NULL, L"StartProgram", i, buf1, buf_len - 16);
             if (rc != 0)
                 break;
@@ -396,12 +396,12 @@ int DoLingerLeader(void)
         WaitForSingleObject(heventRpcSs, INFINITE);
         EnterCriticalSection(&ProcessCritSec);
 
-        SbieApi_EnumProcessEx(NULL, FALSE, -1, NULL, &process_count); // query count
+        MyApi_EnumProcessEx(NULL, FALSE, -1, NULL, &process_count); // query count
         process_count += 128;
 
         ULONG* pids = HeapAlloc(
             GetProcessHeap(), HEAP_GENERATE_EXCEPTIONS, sizeof(ULONG) * (process_count + 1)); // allocate one more for the -1 marker
-        SbieApi_EnumProcessEx(NULL, FALSE, -1, pids, &process_count); // query pids
+        MyApi_EnumProcessEx(NULL, FALSE, -1, pids, &process_count); // query pids
         pids[process_count] = -1; // set the end marker
 
         //
@@ -427,7 +427,7 @@ int DoLingerLeader(void)
             pids_i = (HANDLE)(ULONG_PTR)pids[i];
             image[0] = L'\0';
 
-            if (0 == SbieApi_QueryProcess(pids_i, NULL, image, NULL, NULL)
+            if (0 == MyApi_QueryProcess(pids_i, NULL, image, NULL, NULL)
                 && _wcsicmp(image, _SandboxieCrypto) != 0) {
 
                 //
@@ -444,7 +444,7 @@ int DoLingerLeader(void)
                 //}
                 //
                 //if (!is_local_system_sid) 
-                if (SbieApi_QueryConfBool(NULL, L"LingerLeniency", TRUE))
+                if (MyApi_QueryConfBool(NULL, L"LingerLeniency", TRUE))
                 {
                     //
                     // then check if the process was started explicitly
@@ -460,7 +460,7 @@ int DoLingerLeader(void)
                     //
 
                     ULONG64 ProcessFlags =
-                                SbieApi_QueryProcessInfo(pids_i, 0);
+                                MyApi_QueryProcessInfo(pids_i, 0);
 
                     if (ProcessFlags & (SBIE_FLAG_FORCED_PROCESS        |
                                         SBIE_FLAG_PARENT_WAS_START_EXE  |
@@ -538,7 +538,7 @@ int DoLingerLeader(void)
         // don't terminate if a lingering process has an open window
         //
 
-        if (terminate_and_stop && SbieApi_QueryConfBool(NULL, L"LingerExemptWnds", TRUE)) {
+        if (terminate_and_stop && MyApi_QueryConfBool(NULL, L"LingerExemptWnds", TRUE)) {
 
             //
             // if a process in the PID list has a window LingerEnumWindowsProc will return FALSE
@@ -554,10 +554,10 @@ int DoLingerLeader(void)
         // don't terminate if a lingering process has just started recently
         //
 
-        if (terminate_and_stop && SbieApi_QueryConfBool(NULL, L"LingerLeniency", TRUE)) {
+        if (terminate_and_stop && MyApi_QueryConfBool(NULL, L"LingerLeniency", TRUE)) {
             for (i = 0; i < process_count; ++i) {
                 HANDLE hProcess = NULL;
-                ULONG64 ProcessFlags = SbieApi_QueryProcessInfo(
+                ULONG64 ProcessFlags = MyApi_QueryProcessInfo(
                                 (HANDLE) (ULONG_PTR) pids[i], 0);
                 if (! (ProcessFlags & SBIE_FLAG_IMAGE_FROM_SBIE_DIR)) {
                     hProcess = OpenProcess(

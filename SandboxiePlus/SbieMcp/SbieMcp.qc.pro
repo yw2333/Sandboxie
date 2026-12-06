@@ -1,6 +1,6 @@
 
 TEMPLATE = app
-TARGET = SbieMcp
+TARGET = MyMcp
 QT = core network
 CONFIG += console
 CONFIG -= app_bundle

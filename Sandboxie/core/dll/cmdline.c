@@ -686,7 +686,7 @@ static BOOLEAN CmdLine_ParseArguments(CMD_STATE* state)
         if (pos == length)
             break;
         if (state->count >= capacity) {
-            SbieApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE,
+            MyApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE,
                 L"CustomProcessCommandLine: argument limit exceeded");
             return FALSE;
         }
@@ -1318,7 +1318,7 @@ static BOOLEAN CmdLine_AddChromiumFlags(
             *count >= CMDLINE_MAX_RULES)
         return TRUE;
 
-    status = SbieApi_QueryConfAsIs(
+    status = MyApi_QueryConfAsIs(
         NULL, CMDLINE_CHROMIUM_SETTING, 0, flags, sizeof(flags));
     if (!NT_SUCCESS(status) || !*flags)
         return TRUE;
@@ -1357,7 +1357,7 @@ static NTSTATUS CmdLine_QuerySetting(
     NTSTATUS status = STATUS_OBJECT_NAME_NOT_FOUND;
 
     while (*source < 2) {
-        status = SbieApi_QueryConfAsIs(
+        status = MyApi_QueryConfAsIs(
             *source ? CMDLINE_GLOBAL_SECTION : NULL, setting,
             (*index)++ | (*source ? 0 : CONF_GET_NO_GLOBAL),
             buffer, buffer_len);
@@ -1441,7 +1441,7 @@ BOOLEAN CmdLine_Build(
 
         if (!NT_SUCCESS(status)) {
             if (status == STATUS_BUFFER_TOO_SMALL) {
-                SbieApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE,
+                MyApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE,
                     L"CustomProcessCommandLine: oversized rule ignored");
                 continue;
             }
@@ -1453,7 +1453,7 @@ BOOLEAN CmdLine_Build(
             goto finish;
 
         if (!CmdLine_ParseRule(storage, &candidate)) {
-            SbieApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE,
+            MyApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE,
                 L"CustomProcessCommandLine: invalid rule ignored");
             LocalFree(storage);
             continue;
@@ -1463,7 +1463,7 @@ BOOLEAN CmdLine_Build(
             continue;
         }
         if (count >= CMDLINE_MAX_RULES) {
-            SbieApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE,
+            MyApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE,
                 L"CustomProcessCommandLine: relevant rule limit reached; later rules ignored");
             LocalFree(storage);
             break;
@@ -1521,7 +1521,7 @@ BOOLEAN CmdLine_Build(
             Sbie_snwprintf(diagnostic, ARRAYSIZE(diagnostic),
                 L"CustomProcessCommandLine: expansion failed (%08X); %s",
                 expansion_status, rule->expanded ? L"some variables kept literal" : L"plan discarded");
-            SbieApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, diagnostic);
+            MyApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, diagnostic);
         }
         if (!rule->expanded) {
             failure = NULL;
@@ -1644,7 +1644,7 @@ BOOLEAN CmdLine_Build(
 
 finish:
     if (!result && failure)
-        SbieApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, failure);
+        MyApi_MonitorPutMsg(MONITOR_OTHER | MONITOR_TRACE, failure);
     if (state.text)
         LocalFree(state.text);
     if (peb.text)

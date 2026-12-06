@@ -97,7 +97,7 @@ _FX BOOLEAN Ipc_StartServer(const WCHAR *TruePath, BOOLEAN Async)
     BOOLEAN event_created = FALSE;
     BOOLEAN bRet = TRUE;
 
-    if (SbieApi_QueryConfBool(NULL, L"NoSandboxieRpcSs", FALSE))
+    if (MyApi_QueryConfBool(NULL, L"NoSandboxieRpcSs", FALSE))
         return FALSE;
 
     //
@@ -229,7 +229,7 @@ _FX BOOLEAN Ipc_StartServer(const WCHAR *TruePath, BOOLEAN Async)
 
             if (errnum != -1) {
 
-                SbieApi_Log(2204, _format, service, errnum);
+                MyApi_Log(2204, _format, service, errnum);
 
                 CloseHandle(hServerEvent);
 
@@ -299,7 +299,7 @@ _FX BOOLEAN Ipc_StartServer(const WCHAR *TruePath, BOOLEAN Async)
 
                     if (rc == STATUS_LICENSE_QUOTA_EXCEEDED) {
 
-                        // duplicate copy of SandboxieRpcSs.exe,
+                        // duplicate copy of MyRpcSs.exe,
                         // so don't indicate any error.
                         // see also apps/com/rpcss/rpcss.c
 
@@ -307,16 +307,16 @@ _FX BOOLEAN Ipc_StartServer(const WCHAR *TruePath, BOOLEAN Async)
 
                         const WCHAR *FormatToUse =
                             (rc & 0x80000000) ? _formatHex : _format;
-                        SbieApi_Log(2204, FormatToUse, service, rc, rc);
+                        MyApi_Log(2204, FormatToUse, service, rc, rc);
                     }
 
                 } else
-                    SbieApi_Log(2204, _format, service, -3);
+                    MyApi_Log(2204, _format, service, -3);
 
                 break;
             }
 
-            SbieApi_Log(2204, _format, service, -1);
+            MyApi_Log(2204, _format, service, -1);
         }
 
         //
@@ -359,7 +359,7 @@ _FX BOOLEAN Ipc_StartServer(const WCHAR *TruePath, BOOLEAN Async)
                             if (GetExitCodeProcess(hServerProcess, &rc)
                                 && rc != 0 && rc != STILL_ACTIVE) {
 
-                                SbieApi_Log(2204, _format, _dcomlaunch, -4);
+                                MyApi_Log(2204, _format, _dcomlaunch, -4);
                                 bRet = FALSE;
                                 break;
                             }
@@ -373,7 +373,7 @@ _FX BOOLEAN Ipc_StartServer(const WCHAR *TruePath, BOOLEAN Async)
                                                 hEvent, 30 * 1000))
                         break;
 
-                    SbieApi_Log(2204, _format, _dcomlaunch, -2);
+                    MyApi_Log(2204, _format, _dcomlaunch, -2);
                 }
 
                 if (hEvent)

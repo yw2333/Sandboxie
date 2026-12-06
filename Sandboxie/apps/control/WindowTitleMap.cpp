@@ -125,7 +125,7 @@ void CWindowTitleMap::Clear()
 void CWindowTitleMap::Refresh()
 {
     ++m_counter;
-    SbieApi_EnumProcess(NULL, m_pids);
+    MyApi_EnumProcess(NULL, m_pids);
     EnumWindows(CWindowTitleMap::EnumProc, (LPARAM)this);
     RefreshIcons();
 }

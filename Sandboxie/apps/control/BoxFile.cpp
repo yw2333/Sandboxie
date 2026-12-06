@@ -118,7 +118,7 @@ void CBoxFile::RebuildSkeletonTree()
     ULONG buf_len = 4096 * sizeof(WCHAR);
     WCHAR *buf = malloc_WCHAR(buf_len);
 
-    SbieApi_QueryBoxPath(m_name, buf, NULL, NULL, &buf_len, NULL, NULL);
+    MyApi_QueryBoxPath(m_name, buf, NULL, NULL, &buf_len, NULL, NULL);
     if (buf[0]) {
 
         m_FilePath = buf;
@@ -181,7 +181,7 @@ void CBoxFile::CreateQuickRecoveryFolders()
     int index = 0;
     while (1) {
 
-        SbieApi_QueryConf(
+        MyApi_QueryConf(
             m_name, CBox::_RecoverFolder, index,
             buf, buf_len - 16 * sizeof(WCHAR));
         if (! buf[0])
@@ -321,7 +321,7 @@ bool CBoxFile::GetAbsolutePathForRecoveryFolder(WCHAR *buf, ULONG buf_len)
     if (NT_SUCCESS(status)) {
 
         buf_len -= 4;
-        status = SbieApi_GetFileName(hFile, buf, &buf_len, NULL);
+        status = MyApi_GetFileName(hFile, buf, &buf_len, NULL);
         if (status == 0 && SavePath.CompareNoCase(buf) != 0)
             converted = true;
 
@@ -360,7 +360,7 @@ CString CBoxFile::GetCopyPathForTruePath(const WCHAR *TruePath) const
 {
     ULONG TruePath_len = wcslen(TruePath);
 
-	BOOLEAN SeparateUserFolders = SbieApi_QueryConfBool(m_name, L"SeparateUserFolders", TRUE);
+	BOOLEAN SeparateUserFolders = MyApi_QueryConfBool(m_name, L"SeparateUserFolders", TRUE);
 
     for (int index = SeparateUserFolders ? -4 : -1; index < 26; ++index) {
 

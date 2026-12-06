@@ -4585,7 +4585,7 @@ SB_STATUS CSandMan::ConnectSbieImpl()
 	}
 
 	if (Status.GetStatus() == 0xC0000038L /*STATUS_DEVICE_ALREADY_ATTACHED*/) {
-		OnLogMessage(tr("CAUTION: Another agent (probably SbieCtrl.exe) is already managing this Sandboxie session, please close it first and reconnect to take over."));
+		OnLogMessage(tr("CAUTION: Another agent (probably MyCtrl.exe) is already managing this Sandboxie session, please close it first and reconnect to take over."));
 		Status = SB_OK;
 	}
 	else if (Status.GetStatus() == 0xC000A000L /*STATUS_INVALID_SIGNATURE*/) {
@@ -5639,11 +5639,11 @@ void CSandMan::OnAbout()
 			"Features: %3<br />"
 			"<br />"
 			"Installation: %1<br />"
-			"SbieDrv.sys: %4<br /> SbieSvc.exe: %5<br /> SbieDll.dll: %6<br />"
+			"MyDrv.sys: %4<br /> MySvc.exe: %5<br /> MyDll.dll: %6<br />"
 			"<br />"
 			"Icons from <a href=\"https://icons8.com\">icons8.com</a>"
 		).arg(SbiePath).arg(CertInfo).arg(theAPI->GetFeatureStr())
-		.arg(GetProductVersion(SbiePath + "\\SbieDrv.sys")).arg(GetProductVersion(SbiePath + "\\SbieSvc.exe")).arg(GetProductVersion(SbiePath + "\\SbieDll.dll"));
+		.arg(GetProductVersion(SbiePath + "\\MyDrv.sys")).arg(GetProductVersion(SbiePath + "\\MySvc.exe")).arg(GetProductVersion(SbiePath + "\\MyDll.dll"));
 
 		QMessageBox *msgBox = new QMessageBox(this);
 		msgBox->setAttribute(Qt::WA_DeleteOnClose);

@@ -151,7 +151,7 @@ BOOL UpdateFolderDACLs(const wchar_t* folderPath, EXPLICIT_ACCESS *ea)
 extern "C" BOOL Kmd_FixDacls()
 {
     WCHAR HomePath[MAX_PATH];
-    SbieApi_GetHomePath(NULL, 0, HomePath, MAX_PATH);
+    MyApi_GetHomePath(NULL, 0, HomePath, MAX_PATH);
     if (!*HomePath) // sbie not installed or not running
         return FALSE;
 
@@ -312,11 +312,11 @@ extern "C" BOOL Kmd_FixBoxDacls()
         WCHAR path[1024];
         ULONG path_len = sizeof(path);        // UNICODE_STRING, so bytes
 
-        index = SbieApi_EnumBoxes(index, boxname);
+        index = MyApi_EnumBoxes(index, boxname);
         if (index < 0)
             break;
 
-        if (SbieApi_QueryBoxPath(
+        if (MyApi_QueryBoxPath(
                 boxname, path, NULL, NULL, &path_len, NULL, NULL) != 0)
             continue;
         if (!*path)

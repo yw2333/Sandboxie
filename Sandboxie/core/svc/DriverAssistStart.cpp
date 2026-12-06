@@ -63,7 +63,7 @@ ULONG DriverAssist::StartDriverAsync(void *arg)
 
     bool ok = false;
 
-    LONG rc = SbieApi_GetVersionEx(NULL, NULL);
+    LONG rc = MyApi_GetVersionEx(NULL, NULL);
     if (rc == 0) {
         ok = true;
         goto driver_started;
@@ -131,7 +131,7 @@ driver_started:
 
         for (ULONG retries = 0; retries < 20; ++retries) {
 
-            rc = SbieApi_GetVersionEx(NULL, &drv_abi_ver);
+            rc = MyApi_GetVersionEx(NULL, &drv_abi_ver);
             if (rc == 0)
                 break;
             Sleep(500);
@@ -271,15 +271,15 @@ driver_started:
         std::string BlockList;
         BlockList.resize(0x10000, 0); // 64 kb should be enough
         ULONG BlockListLen = 0;
-        ULONG status = SbieApi_Call(API_GET_SECURE_PARAM, 5, L"CertBlockList", (ULONG_PTR)BlockList.c_str(), BlockList.size(), (ULONG_PTR)&BlockListLen, 1);
+        ULONG status = MyApi_Call(API_GET_SECURE_PARAM, 5, L"CertBlockList", (ULONG_PTR)BlockList.c_str(), BlockList.size(), (ULONG_PTR)&BlockListLen, 1);
         //BlockList.resize(BlockListLen);
         if (status != 0) // error
             BlockListLen = 0;
 
         if (BlockListLen < sizeof(BlockList0) - 1)
         {
-            SbieApi_Call(API_SET_SECURE_PARAM, 3, L"CertBlockList", BlockList0, sizeof(BlockList0) - 1);
-            SbieApi_Call(API_SET_SECURE_PARAM, 3, L"CertBlockListSig", BlockListSig0, sizeof(BlockListSig0));
+            MyApi_Call(API_SET_SECURE_PARAM, 3, L"CertBlockList", BlockList0, sizeof(BlockList0) - 1);
+            MyApi_Call(API_SET_SECURE_PARAM, 3, L"CertBlockListSig", BlockListSig0, sizeof(BlockListSig0));
             //BlockListLen = sizeof(BlockList0) - 1;
             //BlockList = BlockList0;
         }
@@ -290,7 +290,7 @@ driver_started:
     //
 
     if (ok) {
-        rc = SbieApi_Call(API_SET_SERVICE_PORT, 1, (ULONG_PTR)m_instance->m_PortHandle);
+        rc = MyApi_Call(API_SET_SERVICE_PORT, 1, (ULONG_PTR)m_instance->m_PortHandle);
         if (rc != 0) {
             LogEvent(MSG_9234, 0x9361, rc);
             ok = false;
@@ -312,7 +312,7 @@ driver_started:
             InitClipboard();
         }
 
-        rc = SbieApi_Call(API_INIT_GUI, 0);
+        rc = MyApi_Call(API_INIT_GUI, 0);
 
         if (rc != 0) {
             LogEvent(MSG_9234, 0x9156, rc);
@@ -345,7 +345,7 @@ driver_started:
                     LsaHandle, &AuthPkgName, &AuthPkgNum);
 
                 if (rc == 0)
-                    SbieApi_Call(API_SET_LSA_AUTH_PKG, 1, (ULONG_PTR)AuthPkgNum);
+                    MyApi_Call(API_SET_LSA_AUTH_PKG, 1, (ULONG_PTR)AuthPkgNum);
 
                 LsaDeregisterLogonProcess(LsaHandle);
             }
@@ -370,7 +370,7 @@ driver_started:
         //
 
         extern BOOLEAN DisableCHPE;
-        DisableCHPE = SbieApi_QueryConfBool(NULL, L"DisableCHPE", TRUE);
+        DisableCHPE = MyApi_QueryConfBool(NULL, L"DisableCHPE", TRUE);
 
         if (DisableCHPE) {
             HKEY hkey = NULL;
@@ -412,7 +412,7 @@ driver_started:
         WCHAR boxname[BOXNAME_COUNT];
         for (ULONG i = 0; ; ++i) {
 
-            rc = SbieApi_QueryConfAsIs(
+            rc = MyApi_QueryConfAsIs(
                 NULL, L"StartSystemBox", i, boxname, (BOXNAME_COUNT - 2) * sizeof(WCHAR));
             if (rc != 0)
                 break;
@@ -421,23 +421,23 @@ driver_started:
         }
     }
 
-    NTSTATUS status = SbieApi_ReloadConf(0, SBIE_CONF_FLAG_RELOAD_CERT);
+    NTSTATUS status = MyApi_ReloadConf(0, SBIE_CONF_FLAG_RELOAD_CERT);
     if (status == STATUS_CONTENT_BLOCKED) {
 
         BYTE CertBlocked = 1;
-        SbieApi_Call(API_SET_SECURE_PARAM, 3, L"CertBlocked", &CertBlocked, sizeof(CertBlocked));
+        MyApi_Call(API_SET_SECURE_PARAM, 3, L"CertBlocked", &CertBlocked, sizeof(CertBlocked));
 
         m_instance->m_DriverReady = false;
     }
     else {
 
         BYTE CertBlocked = 0;
-        SbieApi_Call(API_GET_SECURE_PARAM, 3, L"CertBlocked", &CertBlocked, sizeof(CertBlocked));
+        MyApi_Call(API_GET_SECURE_PARAM, 3, L"CertBlocked", &CertBlocked, sizeof(CertBlocked));
         if (CertBlocked) {
             __declspec(align(8)) SCertInfo CertInfo = { 0 };
-            if (NT_SUCCESS(status) && NT_SUCCESS(SbieApi_QueryDrvInfo(-1, &CertInfo, sizeof(CertInfo))) && CertInfo.type != eCertEvaluation) {
+            if (NT_SUCCESS(status) && NT_SUCCESS(MyApi_QueryDrvInfo(-1, &CertInfo, sizeof(CertInfo))) && CertInfo.type != eCertEvaluation) {
                 CertBlocked = 0;
-                SbieApi_Call(API_SET_SECURE_PARAM, 3, L"CertBlocked", &CertBlocked, sizeof(CertBlocked));
+                MyApi_Call(API_SET_SECURE_PARAM, 3, L"CertBlocked", &CertBlocked, sizeof(CertBlocked));
             } else
                 m_instance->m_DriverReady = false;
         }
@@ -503,7 +503,7 @@ void DriverAssist::InitClipboard()
                 SetClipboardData(0x333333, hGlobal2);
                 SetClipboardData(0x444444, hGlobal2);
 
-                SbieApi_Call(API_GUI_CLIPBOARD, 1, (ULONG_PTR)-1);
+                MyApi_Call(API_GUI_CLIPBOARD, 1, (ULONG_PTR)-1);
 
                 EmptyClipboard();
                 CloseClipboard();

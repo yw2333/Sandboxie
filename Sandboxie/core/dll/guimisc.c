@@ -187,9 +187,9 @@ _FX BOOLEAN Gui_InitMisc(HMODULE module)
 {
     if (! Gui_OpenAllWinClasses) {
 
-        Gui_BlockInterferenceControl = SbieApi_QueryConfBool(NULL, L"BlockInterferenceControl", FALSE);
+        Gui_BlockInterferenceControl = MyApi_QueryConfBool(NULL, L"BlockInterferenceControl", FALSE);
         if(Gui_BlockInterferenceControl)
-            Gui_DontAllowCoverTaskbar = !SbieApi_QueryConfBool(NULL, L"AllowCoverTaskbar", FALSE);
+            Gui_DontAllowCoverTaskbar = !MyApi_QueryConfBool(NULL, L"AllowCoverTaskbar", FALSE);
         
         SBIEDLL_HOOK_GUI(SetParent);
         if (Gui_UseProxyService) {
@@ -293,12 +293,12 @@ _FX BOOLEAN Gui_InitMisc(HMODULE module)
 		Ldr_GetProcAddrNew(DllName_user32, L"GetThreadDpiAwarenessContext","GetThreadDpiAwarenessContext");
 
 
-    if (SbieApi_QueryConfBool(NULL, L"BlockInterferePower", FALSE)) {
+    if (MyApi_QueryConfBool(NULL, L"BlockInterferePower", FALSE)) {
 
         SBIEDLL_HOOK_GUI(ShutdownBlockReasonCreate);
     }
 	
-	if (SbieApi_QueryConfBool(NULL, L"UseChangeSpeed", FALSE)) 	{
+	if (MyApi_QueryConfBool(NULL, L"UseChangeSpeed", FALSE)) 	{
 		P_SetTimer SetTimer = Ldr_GetProcAddrNew(DllName_user32, L"SetTimer", "SetTimer");
         if (SetTimer) {
             SBIEDLL_HOOK(Gui_, SetTimer);
@@ -376,7 +376,7 @@ _FX HWND Gui_SetParent(HWND hWndChild, HWND hWndNewParent)
         if (hWndNewParent == __sys_GetDesktopWindow())
             hWndNewParent = NULL;
         else {
-            //SbieApi_Log(2205, L"SetParent");
+            //MyApi_Log(2205, L"SetParent");
             SetLastError(ERROR_INVALID_WINDOW_HANDLE);
             return NULL;
         }
@@ -867,7 +867,7 @@ _FX BOOL Gui_CloseClipboard(void)
 
 _FX HANDLE Gui_SetClipboardData(UINT uFormat, HANDLE hMem)
 {
-    if (!SbieApi_QueryConfBool(NULL, L"OpenClipboard", TRUE))
+    if (!MyApi_QueryConfBool(NULL, L"OpenClipboard", TRUE))
         return NULL;
 
     return __sys_SetClipboardData(uFormat, hMem);
@@ -881,7 +881,7 @@ _FX HANDLE Gui_SetClipboardData(UINT uFormat, HANDLE hMem)
 
 _FX BOOL Gui_EmptyClipboard()
 {
-    if (!SbieApi_QueryConfBool(NULL, L"OpenClipboard", TRUE))
+    if (!MyApi_QueryConfBool(NULL, L"OpenClipboard", TRUE))
         return FALSE;
 
     return __sys_EmptyClipboard();
@@ -915,7 +915,7 @@ _FX HANDLE Gui_GetClipboardData(UINT uFormat)
     // clipboard data
     //
 
-    if (!SbieApi_QueryConfBool(NULL, L"OpenClipboard", TRUE))
+    if (!MyApi_QueryConfBool(NULL, L"OpenClipboard", TRUE))
         return NULL;
 
     hGlobalRet = __sys_GetClipboardData(uFormat);
@@ -1109,7 +1109,7 @@ _FX void Gui_GetClipboardData_BMP(void *buf, ULONG fmt)
     HBITMAP hBitmap = NULL;
 
     if (fmt != CF_BITMAP)
-        SbieApi_Log(2205, L"Clipboard Bitmap (fmt %04X)", fmt);
+        MyApi_Log(2205, L"Clipboard Bitmap (fmt %04X)", fmt);
 
     else {
         BITMAPINFO *pBitmapInfo = (BITMAPINFO *)buf;
@@ -1156,7 +1156,7 @@ _FX void Gui_GetClipboardData_EnhMF(void *buf, ULONG sz, ULONG fmt)
     HENHMETAFILE hEnhMetaFile;
 
     if (fmt != CF_ENHMETAFILE) {
-        SbieApi_Log(2205, L"Clipboard Enhanced MetaFile (fmt %04X sz %d)", fmt, sz);
+        MyApi_Log(2205, L"Clipboard Enhanced MetaFile (fmt %04X sz %d)", fmt, sz);
         return;
     }
 
@@ -1187,11 +1187,11 @@ _FX void Gui_GetClipboardData_MF(void *buf, ULONG sz, ULONG fmt)
     // create a local HMETAFILE handle
     //
 
-    if (!SbieApi_QueryConfBool(NULL, L"OpenClipboard", TRUE))
+    if (!MyApi_QueryConfBool(NULL, L"OpenClipboard", TRUE))
         return;
 
     if ((fmt != CF_METAFILEPICT) || (sz != sizeof(METAFILEPICT))) {
-        SbieApi_Log(2205, L"Clipboard MetaFile (fmt %04X sz %d)", fmt, sz);
+        MyApi_Log(2205, L"Clipboard MetaFile (fmt %04X sz %d)", fmt, sz);
         return;
     }
 
@@ -1260,7 +1260,7 @@ _FX LONG Gui_ChangeDisplaySettingsEx_impl(
     GUI_CHANGE_DISPLAY_SETTINGS_RPL* rpl;
 
     if ((dwflags & ~(CDS_UNKNOWNFLAG | CDS_RESET | CDS_FULLSCREEN | CDS_TEST)) || lParam || hwnd) {
-        SbieApi_Log(2205, L"ChangeDisplaySettingsEx %08X", dwflags);
+        MyApi_Log(2205, L"ChangeDisplaySettingsEx %08X", dwflags);
         SetLastError(ERROR_ACCESS_DENIED);
         return DISP_CHANGE_FAILED;
     }
@@ -1472,7 +1472,7 @@ static P_ImmCreateContext       __sys_ImmCreateContext      = NULL;
 _FX BOOLEAN Gui_Init_IMM32(HMODULE module)
 {
     // NoSbieDesk BEGIN
-    if (Dll_CompartmentMode || SbieApi_QueryConfBool(NULL, L"NoSandboxieDesktop", FALSE))
+    if (Dll_CompartmentMode || MyApi_QueryConfBool(NULL, L"NoSandboxieDesktop", FALSE))
         return TRUE;
 	// NoSbieDesk END
 
@@ -1678,7 +1678,7 @@ _FX BOOL Gui_ShutdownBlockReasonCreate(HWND hWnd, LPCWSTR pwszReason)
 
 _FX UINT_PTR Gui_SetTimer(HWND hWnd, UINT_PTR nIDEvent, UINT uElapse, TIMERPROC lpTimerFunc)
 {
-	ULONG add = SbieApi_QueryConfNumber(NULL, L"AddTimerSpeed", 1), low = SbieApi_QueryConfNumber(NULL, L"LowTimerSpeed", 1);
+	ULONG add = MyApi_QueryConfNumber(NULL, L"AddTimerSpeed", 1), low = MyApi_QueryConfNumber(NULL, L"LowTimerSpeed", 1);
 	if (add != 0 && low != 0) {
         UINT64 newElapse = uElapse;
         newElapse = newElapse * low / add;
@@ -1696,7 +1696,7 @@ _FX UINT_PTR Gui_SetTimer(HWND hWnd, UINT_PTR nIDEvent, UINT uElapse, TIMERPROC 
 
 _FX DWORD Wimm_timeGetTime()
 {
-    ULONG add = SbieApi_QueryConfNumber(NULL, L"AddTimerSpeed", 1), low = SbieApi_QueryConfNumber(NULL, L"LowTimerSpeed", 1);
+    ULONG add = MyApi_QueryConfNumber(NULL, L"AddTimerSpeed", 1), low = MyApi_QueryConfNumber(NULL, L"LowTimerSpeed", 1);
     ULONG64 time = __sys_timeGetTime();
     if(add != 0 && low != 0) {
         time = Dll_FirsttimeGetTimeValue + (time - Dll_FirsttimeGetTimeValue) * add / low; // multi
@@ -1713,7 +1713,7 @@ _FX DWORD Wimm_timeGetTime()
 
 _FX MMRESULT Wimm_timeSetEvent(UINT uDelay, UINT uResolution, LPTIMECALLBACK lpTimeProc, DWORD_PTR dwUser, UINT fuEvent)
 {
-	ULONG add = SbieApi_QueryConfNumber(NULL, L"AddTimerSpeed", 1), low = SbieApi_QueryConfNumber(NULL, L"LowTimerSpeed", 1);
+	ULONG add = MyApi_QueryConfNumber(NULL, L"AddTimerSpeed", 1), low = MyApi_QueryConfNumber(NULL, L"LowTimerSpeed", 1);
 	if (add != 0 && low != 0) {
         UINT64 newDelay = uDelay;
         newDelay = newDelay * low / add;

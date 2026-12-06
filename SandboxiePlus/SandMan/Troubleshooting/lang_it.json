@@ -90,9 +90,9 @@
 "SBIE2115: File is too large to copy into sandbox, opening in read only": "SBIE2115: il file è troppo grande per essere copiato nella sandbox, si apre in sola lettura",
 "File is too large to copy into sandbox, opening in read only": "Il file è troppo grande per essere copiato nella sandbox, si apre in sola lettura",
 
-"SBIE2181: Failed to load SbieDll.dll": "SBIE2181: impossibile caricare SbieDll.dll",
+"SBIE2181: Failed to load MyDll.dll": "SBIE2181: impossibile caricare MyDll.dll",
 "Fix the DACLs of Sandboxie's home folder": "Correggi i DACL della cartella home di Sandboxie",
-"Failures to load SbieDll.dll when encountered by Chrome, or another software employing app containers, it is often caused by invalid DACL entries for the Sandboxie home directory. This mitigation measure will fix them, for this reason it will prompt for admin privileges which need to be granted for kmdutil.exe.": "Il mancato caricamento di SbieDll.dll quando riscontrato da Chrome o da un altro software che utilizza contenitori di app è spesso causato da voci DACL non valide per la directory home Sandboxie. Questa misura di mitigazione li risolverà, per questo motivo richiederà i privilegi di amministratore che devono essere concessi per kmdutil.exe.",
+"Failures to load MyDll.dll when encountered by Chrome, or another software employing app containers, it is often caused by invalid DACL entries for the Sandboxie home directory. This mitigation measure will fix them, for this reason it will prompt for admin privileges which need to be granted for kmdutil.exe.": "Il mancato caricamento di MyDll.dll quando riscontrato da Chrome o da un altro software che utilizza contenitori di app è spesso causato da voci DACL non valide per la directory home Sandboxie. Questa misura di mitigazione li risolverà, per questo motivo richiederà i privilegi di amministratore che devono essere concessi per kmdutil.exe.",
 "The DACLs have been adjusted, please try to run your application again and indicate if the issue has been resolved.": "I DACL sono stati modificati, prova a eseguire nuovamente l'applicazione e indica se il problema è stato risolto.",
 "DACLs fix did not resolve the issue": "La correzione dei DACL non ha risolto il problema",
 

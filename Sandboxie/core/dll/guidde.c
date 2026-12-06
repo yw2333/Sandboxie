@@ -556,7 +556,7 @@ _FX BOOLEAN Gui_DDE_Post_In_Box(
 
     } else {
 
-        SbieApi_Log(2205, L"DDE %08X", uMsg);
+        MyApi_Log(2205, L"DDE %08X", uMsg);
         SetLastError(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
@@ -643,6 +643,6 @@ _FX LRESULT Gui_DDE_DATA_Posting(HWND hWnd, WPARAM wParam, LPARAM lParam)
     }
 
     if (! result)
-        SbieApi_Log(2205, L"DDE DATA");
+        MyApi_Log(2205, L"DDE DATA");
     return result;
 }

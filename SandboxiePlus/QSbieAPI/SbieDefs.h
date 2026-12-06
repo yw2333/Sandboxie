@@ -10,15 +10,15 @@
 //#define SANDBOXIE_INI   L"Sandboxie.ini"
 
 #define SBIEDRV         L"SbieDrv"
-#define SBIEDRV_SYS     L"SbieDrv.sys"
+#define SBIEDRV_SYS     L"MyDrv.sys"
 
 #define SBIESVC         L"SbieSvc"
-#define SBIESVC_EXE     L"SbieSvc.exe"
+#define SBIESVC_EXE     L"MySvc.exe"
 
-#define SBIELDR_EXE     L"SbieLdr.exe"
+#define SBIELDR_EXE     L"MyLdr.exe"
 
 #define SBIESTART_EXE   L"Start.exe"
 
-#define SBIEMSG_DLL     L"SbieMsg.dll"
+#define SBIEMSG_DLL     L"MyMsg.dll"
 
 #define MAX_REQUEST_LENGTH      (2048 * 1024)

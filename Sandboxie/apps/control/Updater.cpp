@@ -278,7 +278,7 @@ BOOLEAN CUpdater::QueryUpdateData(UPDATER_DATA* Context)
 	//CSbieIni::GetInstance().GetText(_GlobalSettings, L"UpdateKey", update_key);
 
     WCHAR CertPath[MAX_PATH];
-    SbieApi_GetHomePath(NULL, 0, CertPath, MAX_PATH);
+    MyApi_GetHomePath(NULL, 0, CertPath, MAX_PATH);
     wcscat(CertPath, L"\\Certificate.dat");
 	HANDLE hFile = CreateFile(CertPath, FILE_GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (hFile != INVALID_HANDLE_VALUE) {
@@ -302,11 +302,11 @@ BOOLEAN CUpdater::QueryUpdateData(UPDATER_DATA* Context)
 	Path += L"&update_key=" + update_key;
 
     QWORD RandID = 0;
-    SbieApi_Call(API_GET_SECURE_PARAM, 3, L"RandID", (ULONG_PTR)&RandID, sizeof(RandID));
+    MyApi_Call(API_GET_SECURE_PARAM, 3, L"RandID", (ULONG_PTR)&RandID, sizeof(RandID));
     if (RandID == 0) {
 		srand(GetTickCount());
         RandID = QWORD(rand() & 0xFFFF) | (QWORD(rand() & 0xFFFF) << 16) | (QWORD(rand() & 0xFFFF) << 32) | (QWORD(rand() & 0xFFFF) << 48);
-        SbieApi_Call(API_SET_SECURE_PARAM, 3, L"RandID", (ULONG_PTR)&RandID, sizeof(RandID));
+        MyApi_Call(API_SET_SECURE_PARAM, 3, L"RandID", (ULONG_PTR)&RandID, sizeof(RandID));
     }
 
 	CString Section;
@@ -387,7 +387,7 @@ CString CUpdater::DownloadUpdate(const CString& downloadUrl)
 	CString Name = downloadUrl.Left(queryPos);
 	Name = Name.Mid(Name.ReverseFind(L'/') + 1);
 	if (Name.IsEmpty() || Name.Right(4).CompareNoCase(L".exe") != 0)
-		Name = L"SandboxieInstall.exe";
+		Name = L"MyInstall.exe";
 
 	char* data = NULL;
 	ULONG size = 0;

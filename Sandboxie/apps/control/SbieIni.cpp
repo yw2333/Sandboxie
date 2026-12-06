@@ -191,7 +191,7 @@ void CSbieIni::GetSettingsNames(const CString &Section, CStringList &Names)
 
     ULONG index = 0;
     while (1) {
-        LONG rc = SbieApi_QueryConfAsIs(
+        LONG rc = MyApi_QueryConfAsIs(
                         Section, NULL, index, buf, buf_len - 4);
         if (rc != 0)
             break;
@@ -277,7 +277,7 @@ void CSbieIni::GetText(
     ULONG buf_len = sizeof(WCHAR) * CONF_LINE_LEN;
     WCHAR *buf = malloc_WCHAR(buf_len);
     int flags = Section.IsEmpty() ? 0 : CONF_GET_NO_GLOBAL;
-    SbieApi_QueryConfAsIs(
+    MyApi_QueryConfAsIs(
         Section, Setting, flags, buf, buf_len - 4);
     if (buf[0])
         Value = buf;
@@ -364,7 +364,7 @@ void CSbieIni::GetTextList(
     if (withBrackets)
         flags |= CONF_GET_NO_TEMPLS;
     while (1) {
-        SbieApi_QueryConfAsIs(
+        MyApi_QueryConfAsIs(
             Section, Setting, index | flags, buf, buf_len - 4);
         if (! buf[0])
             break;
@@ -620,7 +620,7 @@ BOOL CSbieIni::RenameOrCopySection(
 
     while (1) {
 
-        status = SbieApi_QueryConfAsIs(
+        status = MyApi_QueryConfAsIs(
                     OldName, NULL, setting_index | CONF_GET_NO_TEMPLS,
                     buf, buf_len - 4);
         if (status == STATUS_RESOURCE_NAME_NOT_FOUND) {
@@ -636,7 +636,7 @@ BOOL CSbieIni::RenameOrCopySection(
         int value_index = 0;
         while (1) {
 
-            status = SbieApi_QueryConfAsIs(
+            status = MyApi_QueryConfAsIs(
                     OldName, setting_name,
                     value_index | CONF_GET_NO_GLOBAL | CONF_GET_NO_TEMPLS,
                     buf, buf_len - 4);
@@ -660,7 +660,7 @@ BOOL CSbieIni::RenameOrCopySection(
 
     if (status == STATUS_SUCCESS && NewName.CompareNoCase(OldName) != 0) {
 
-        status = SbieApi_QueryConfAsIs(NewName, NULL, 0, buf, buf_len - 4);
+        status = MyApi_QueryConfAsIs(NewName, NULL, 0, buf, buf_len - 4);
         if (status == STATUS_RESOURCE_NAME_NOT_FOUND)
             status = STATUS_SUCCESS;
         else
@@ -794,13 +794,13 @@ void CSbieIni::GetTemplateClasses(CStringList &list)
 
     int index = 0;
     while (1) {
-        SbieApi_QueryConfAsIs(NULL, NULL, index, buf, buf_len - 4);
+        MyApi_QueryConfAsIs(NULL, NULL, index, buf, buf_len - 4);
         if (! buf[0])
             break;
         ++index;
 
         CString section(buf);
-        SbieApi_QueryConfAsIs(section, L"Tmpl.Class", CONF_GET_NO_GLOBAL,
+        MyApi_QueryConfAsIs(section, L"Tmpl.Class", CONF_GET_NO_GLOBAL,
                               buf, buf_len - 4);
         if (! buf[0])
             break;
@@ -837,7 +837,7 @@ void CSbieIni::GetTemplateNames(const CString &forClass, CStringList &list)
 
     int index = 0;
     while (1) {
-        SbieApi_QueryConfAsIs(NULL, NULL, index, buf, buf_len - 4);
+        MyApi_QueryConfAsIs(NULL, NULL, index, buf, buf_len - 4);
         if (! buf[0])
             break;
         ++index;
@@ -846,7 +846,7 @@ void CSbieIni::GetTemplateNames(const CString &forClass, CStringList &list)
         if (section.Left(9).CompareNoCase(m_Template_) != 0)
             continue;
 
-        SbieApi_QueryConfAsIs(section, L"Tmpl.Class", CONF_GET_NO_GLOBAL,
+        MyApi_QueryConfAsIs(section, L"Tmpl.Class", CONF_GET_NO_GLOBAL,
                               buf, buf_len - 4);
         if (buf[0] && (all_classes || forClass.CompareNoCase(buf) == 0))
             list.AddTail(section.Mid(9));
@@ -916,7 +916,7 @@ NOINLINE void CSbieIni::GetTextListWithBrackets(
 {
     int index = 0;
     while (1) {
-        SbieApi_QueryConfAsIs(
+        MyApi_QueryConfAsIs(
             Section, m_Template, index | CONF_GET_NO_TEMPLS,
             buf, buf_len - 4);
         if (! buf[0])
@@ -929,7 +929,7 @@ NOINLINE void CSbieIni::GetTextListWithBrackets(
         int tmpl_index = 0;
         while (1) {
 
-            SbieApi_QueryConfAsIs(
+            MyApi_QueryConfAsIs(
                 tmpl_name, Setting, tmpl_index | CONF_GET_NO_GLOBAL,
                 buf, buf_len - 4);
             if (! buf[0])

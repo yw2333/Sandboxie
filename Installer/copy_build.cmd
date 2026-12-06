@@ -106,8 +106,8 @@ copy %srcPath%\UGlobalHotkey.dll %instPath%\
 copy %srcPath%\UGlobalHotkey.pdb %instPath%\
 copy %srcPath%\SandMan.exe %instPath%\
 copy %srcPath%\SandMan.pdb %instPath%\
-copy %srcPath%\SbieMcp.exe %instPath%\
-copy %srcPath%\SbieMcp.pdb %instPath%\
+copy %srcPath%\MyMcp.exe %instPath%\
+copy %srcPath%\MyMcp.pdb %instPath%\
 
 ECHO Copying SandMan translations
 
@@ -131,59 +131,59 @@ rmdir /S /Q %instPath%\translations\
 
 ECHO Copying Sandboxie
 
-copy /y %sbiePath%\SbieSvc.exe %instPath%\
-copy /y %sbiePath%\SbieSvc.pdb %instPath%\
-copy /y %sbiePath%\SbieDll.dll %instPath%\
-copy /y %sbiePath%\SbieDll.pdb %instPath%\
+copy /y %sbiePath%\MySvc.exe %instPath%\
+copy /y %sbiePath%\MySvc.pdb %instPath%\
+copy /y %sbiePath%\MyDll.dll %instPath%\
+copy /y %sbiePath%\MyDll.pdb %instPath%\
 
-copy /y %sbiePath%\SbieDrv.sys %instPath%\
-copy /y %sbiePath%\SbieDrv.pdb %instPath%\
+copy /y %sbiePath%\MyDrv.sys %instPath%\
+copy /y %sbiePath%\MyDrv.pdb %instPath%\
 
-copy /y %sbiePath%\SbieCtrl.exe %instPath%\
-copy /y %sbiePath%\SbieCtrl.pdb %instPath%\
+copy /y %sbiePath%\MyCtrl.exe %instPath%\
+copy /y %sbiePath%\MyCtrl.pdb %instPath%\
 copy /y %sbiePath%\Start.exe %instPath%\
 copy /y %sbiePath%\Start.pdb %instPath%\
 copy /y %sbiePath%\kmdutil.exe %instPath%\
 copy /y %sbiePath%\kmdutil.pdb %instPath%\
-copy /y %sbiePath%\SbieIni.exe %instPath%\
-copy /y %sbiePath%\SbieIni.pdb %instPath%\
-copy /y %sbiePath%\SbieMsg.dll %instPath%\
-copy /y %sbiePath%\SboxHostDll.dll %instPath%\
-copy /y %sbiePath%\SboxHostDll.pdb %instPath%\
+copy /y %sbiePath%\MyIni.exe %instPath%\
+copy /y %sbiePath%\MyIni.pdb %instPath%\
+copy /y %sbiePath%\MyMsg.dll %instPath%\
+copy /y %sbiePath%\MyHostDll.dll %instPath%\
+copy /y %sbiePath%\MyHostDll.pdb %instPath%\
 
-copy /y %sbiePath%\SandboxieBITS.exe %instPath%\
-copy /y %sbiePath%\SandboxieBITS.pdb %instPath%\
-copy /y %sbiePath%\SandboxieCrypto.exe %instPath%\
-copy /y %sbiePath%\SandboxieCrypto.pdb %instPath%\
-copy /y %sbiePath%\SandboxieDcomLaunch.exe %instPath%\
-copy /y %sbiePath%\SandboxieDcomLaunch.pdb %instPath%\
-copy /y %sbiePath%\SandboxieRpcSs.exe %instPath%\
-copy /y %sbiePath%\SandboxieRpcSs.pdb %instPath%\
-copy /y %sbiePath%\SandboxieWUAU.exe %instPath%\
-copy /y %sbiePath%\SandboxieWUAU.pdb %instPath%\
+copy /y %sbiePath%\MyBITS.exe %instPath%\
+copy /y %sbiePath%\MyBITS.pdb %instPath%\
+copy /y %sbiePath%\MyCrypto.exe %instPath%\
+copy /y %sbiePath%\MyCrypto.pdb %instPath%\
+copy /y %sbiePath%\MyDcomLaunch.exe %instPath%\
+copy /y %sbiePath%\MyDcomLaunch.pdb %instPath%\
+copy /y %sbiePath%\MyRpcSs.exe %instPath%\
+copy /y %sbiePath%\MyRpcSs.pdb %instPath%\
+copy /y %sbiePath%\MyWUAU.exe %instPath%\
+copy /y %sbiePath%\MyWUAU.pdb %instPath%\
 
 IF %archPath% == x64 (
   mkdir %instPath%\32\
-  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\SbieSvc.exe %instPath%\32\
-  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\SbieSvc.pdb %instPath%\32\
-  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\SbieDll.dll %instPath%\32\
-  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\SbieDll.pdb %instPath%\32\
+  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\MySvc.exe %instPath%\32\
+  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\MySvc.pdb %instPath%\32\
+  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\MyDll.dll %instPath%\32\
+  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\MyDll.pdb %instPath%\32\
 
-  copy /y %~dp0..\SandboxiePlus\x64\Release\SbieShellExt.dll %instPath%\
+  copy /y %~dp0..\SandboxiePlus\x64\Release\MyShellExt.dll %instPath%\
   copy /y %~dp0..\SandboxiePlus\x64\Release\SbieShellPkg.msix %instPath%\
 )
 IF %archPath% == ARM64 (
   mkdir %instPath%\32\
-  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\SbieSvc.exe %instPath%\32\
-  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\SbieSvc.pdb %instPath%\32\
-  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\SbieDll.dll %instPath%\32\
-  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\SbieDll.pdb %instPath%\32\
+  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\MySvc.exe %instPath%\32\
+  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\MySvc.pdb %instPath%\32\
+  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\MyDll.dll %instPath%\32\
+  copy /y %~dp0..\Sandboxie\Bin\Win32\SbieRelease\MyDll.pdb %instPath%\32\
 
   mkdir %instPath%\64\
-  copy /y %~dp0..\Sandboxie\Bin\ARM64EC\SbieRelease\SbieDll.dll %instPath%\64\
-  copy /y %~dp0..\Sandboxie\Bin\ARM64EC\SbieRelease\SbieDll.pdb %instPath%\64\
+  copy /y %~dp0..\Sandboxie\Bin\ARM64EC\SbieRelease\MyDll.dll %instPath%\64\
+  copy /y %~dp0..\Sandboxie\Bin\ARM64EC\SbieRelease\MyDll.pdb %instPath%\64\
 
-  copy /y %~dp0..\SandboxiePlus\ARM64\Release\SbieShellExt.dll %instPath%\
+  copy /y %~dp0..\SandboxiePlus\ARM64\Release\MyShellExt.dll %instPath%\
   copy /y %~dp0..\SandboxiePlus\ARM64\Release\SbieShellPkg.msix %instPath%\
 )
 

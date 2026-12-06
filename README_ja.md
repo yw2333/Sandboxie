@@ -83,7 +83,7 @@ Sandboxie Classic には、もはや開発されていない MFC ベースの旧
 Sandboxie の機能は、次のような専門的なツールで強化できます:
 
   * [LogApiDll](https://github.com/sandboxie-plus/LogApiDll) - Sandboxie のトレース ログに詳細な出力を追加し、関連する Windows API 関数の呼び出しを一覧表示します
-  * [SbieHide](https://github.com/VeroFess/SbieHide) - サンドボックス化されているアプリケーションから SbieDll.dll の存在を隠そうとします
+  * [SbieHide](https://github.com/VeroFess/SbieHide) - サンドボックス化されているアプリケーションから MyDll.dll の存在を隠そうとします
   * [SandboxToys2](https://github.com/blap/SandboxToys2) - サンドボックス内のファイルとレジストリの変更を監視できます
   * [Sbiextra](https://github.com/sandboxie-plus/sbiextra) - サンドボックス化されたプロセスに追加のユーザー モード制限を追加します
   * [WrapLocale](https://github.com/UserUnknownFactor/WrapLocale) - ネイティブの LangId 機能よりも柔軟なロケール偽装オプションを提供します

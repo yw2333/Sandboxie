@@ -90,9 +90,9 @@
 "SBIE2115: File is too large to copy into sandbox, opening in read only": "SBIE2115: 파일이 너무 커서 샌드박스에 복사할 수 없습니다. 읽기 전용으로 열립니다.",
 "File is too large to copy into sandbox, opening in read only": "파일이 너무 커서 샌드박스에 복사할 수 없습니다. 읽기 전용으로 열립니다.",
 
-"SBIE2181: Failed to load SbieDll.dll": "SBIE2181: SbieDll.dll을 로드하지 못했습니다.",
+"SBIE2181: Failed to load MyDll.dll": "SBIE2181: MyDll.dll을 로드하지 못했습니다.",
 "Fix the DACLs of Sandboxie's home folder": "Sandboxie 홈 폴더의 DACL 수정",
-"Failures to load SbieDll.dll when encountered by Chrome, or another software employing app containers, it is often caused by invalid DACL entries for the Sandboxie home directory. This mitigation measure will fix them, for this reason it will prompt for admin privileges which need to be granted for kmdutil.exe.": "Chrome 또는 앱 컨테이너를 사용하는 다른 소프트웨어에서 SbieDll.dll을 로드하지 못하는 경우 이는 종종 Sandboxie 홈 디렉터리에 대한 잘못된 DACL 항목으로 인해 발생합니다. 이 완화 조치는 문제를 해결하므로 kmdutil.exe에 부여해야 하는 관리자 권한을 묻는 메시지가 표시됩니다.",
+"Failures to load MyDll.dll when encountered by Chrome, or another software employing app containers, it is often caused by invalid DACL entries for the Sandboxie home directory. This mitigation measure will fix them, for this reason it will prompt for admin privileges which need to be granted for kmdutil.exe.": "Chrome 또는 앱 컨테이너를 사용하는 다른 소프트웨어에서 MyDll.dll을 로드하지 못하는 경우 이는 종종 Sandboxie 홈 디렉터리에 대한 잘못된 DACL 항목으로 인해 발생합니다. 이 완화 조치는 문제를 해결하므로 kmdutil.exe에 부여해야 하는 관리자 권한을 묻는 메시지가 표시됩니다.",
 "The DACLs have been adjusted, please try to run your application again and indicate if the issue has been resolved.": "DACL이 조정되었습니다. 응용 프로그램을 다시 실행하고 문제가 해결되었는지 표시해 주세요.",
 "DACLs fix did not resolve the issue": "DACL 수정으로 문제가 해결되지 않았습니다.",
 

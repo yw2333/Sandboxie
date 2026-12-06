@@ -15,7 +15,7 @@ const char* const CMcpClientSetup::kServerName = "sandboxie";
 
 QString CMcpClientSetup::GetShimPath()
 {
-	return QDir::toNativeSeparators(QApplication::applicationDirPath() + "/SbieMcp.exe");
+	return QDir::toNativeSeparators(QApplication::applicationDirPath() + "/MyMcp.exe");
 }
 
 bool CMcpClientSetup::IsShimAvailable()
@@ -170,7 +170,7 @@ bool CMcpClientSetup::WriteConfig(const SClient& Client, QString* pError, QStrin
 		return false;
 	}
 	if (!IsShimAvailable()) {
-		*pError = QObject::tr("SbieMcp.exe was not found next to SandMan.");
+		*pError = QObject::tr("MyMcp.exe was not found next to SandMan.");
 		return false;
 	}
 
@@ -244,7 +244,7 @@ bool CMcpClientSetup::PrepareAgentFolder(QString* pError)
 	const QString Folder = GetAgentFolder();
 
 	if (!IsShimAvailable()) {
-		if (pError) *pError = QObject::tr("SbieMcp.exe was not found next to SandMan.");
+		if (pError) *pError = QObject::tr("MyMcp.exe was not found next to SandMan.");
 		return false;
 	}
 

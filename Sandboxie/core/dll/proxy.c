@@ -139,7 +139,7 @@ _FX BOOLEAN socks5_handshake(SOCKET s, BOOLEAN auth, WCHAR login[SOCKS_AUTH_BUFF
         goto on_error;
 
     if (res[0] != SOCKS_VERSION) {
-        SbieApi_Log(2360, L"SOCKS version mismatch: expected '%d', got '%d'", SOCKS_VERSION, res[0]);
+        MyApi_Log(2360, L"SOCKS version mismatch: expected '%d', got '%d'", SOCKS_VERSION, res[0]);
         goto on_error;
     }
 
@@ -148,7 +148,7 @@ _FX BOOLEAN socks5_handshake(SOCKET s, BOOLEAN auth, WCHAR login[SOCKS_AUTH_BUFF
         return TRUE;
     case SOCKS_USERNAME_PASSWORD:
         if (!auth || !login || !pass) {
-            SbieApi_Log(2360, L"authentication required, but no credentials provided");
+            MyApi_Log(2360, L"authentication required, but no credentials provided");
             goto on_error;
         }
         char l[SOCKS_AUTH_MAX_SIZE];
@@ -157,14 +157,14 @@ _FX BOOLEAN socks5_handshake(SOCKET s, BOOLEAN auth, WCHAR login[SOCKS_AUTH_BUFF
         size_t pass_len;
         if (!socks5_encode_credential(login, l, &login_len) ||
                 !socks5_encode_credential(pass, p, &pass_len)) {
-            SbieApi_Log(2360, L"SOCKS credentials cannot be encoded within the 255-byte limit");
+            MyApi_Log(2360, L"SOCKS credentials cannot be encoded within the 255-byte limit");
             goto on_error;
         }
 
         size_t auth_buf_len = 1 + 1 + login_len + 1 + pass_len;
         char* auth_buf = Dll_AllocTemp(auth_buf_len);
         if (!auth_buf) {
-            SbieApi_Log(2305, NULL);
+            MyApi_Log(2305, NULL);
             goto on_error;
         }
 
@@ -187,18 +187,18 @@ _FX BOOLEAN socks5_handshake(SOCKET s, BOOLEAN auth, WCHAR login[SOCKS_AUTH_BUFF
             goto on_error;
 
         if (res[0] != SOCKS_SUBVERSION) {
-            SbieApi_Log(2360, L"subnegotiation version mismatch: expected '%d', got '%d'", SOCKS_SUBVERSION, res[0]);
+            MyApi_Log(2360, L"subnegotiation version mismatch: expected '%d', got '%d'", SOCKS_SUBVERSION, res[0]);
             goto on_error;
         }
 
         if (res[1] != SOCKS_SUCCESS) {
-            SbieApi_Log(2360, L"authentication failed");
+            MyApi_Log(2360, L"authentication failed");
             goto on_error;
         }
 
         return TRUE;
     default:
-        SbieApi_Log(2360, L"no acceptable authentication method");
+        MyApi_Log(2360, L"no acceptable authentication method");
         break;
     }
 
@@ -273,25 +273,25 @@ _FX void socks5_report_error(int code, const char* buf)
 
     switch (code) {
     case SOCKS_SERVER_FAILURE:
-        SbieApi_Log(2360, L"general server failure (%s:%hu)", host, port);
+        MyApi_Log(2360, L"general server failure (%s:%hu)", host, port);
         break;
     case SOCKS_DENIED:
-        SbieApi_Log(2360, L"connection denied by server ruleset (%s:%hu)", host, port);
+        MyApi_Log(2360, L"connection denied by server ruleset (%s:%hu)", host, port);
         break;
     case SOCKS_NETWORK_UNREACHABLE:
-        SbieApi_Log(2360, L"network unreachable (%s:%hu)", host, port);
+        MyApi_Log(2360, L"network unreachable (%s:%hu)", host, port);
         break;
     case SOCKS_HOST_UNREACHABLE:
-        SbieApi_Log(2360, L"host unreachable (%s:%hu)", host, port);
+        MyApi_Log(2360, L"host unreachable (%s:%hu)", host, port);
         break;
     case SOCKS_CONNECTION_REFUSED:
-        SbieApi_Log(2360, L"connection refused (%s:%hu)", host, port);
+        MyApi_Log(2360, L"connection refused (%s:%hu)", host, port);
         break;
     case SOCKS_TTL_EXPIRED:
-        SbieApi_Log(2360, L"TTL expired (%s:%hu)", host, port);
+        MyApi_Log(2360, L"TTL expired (%s:%hu)", host, port);
         break;
     default:
-        SbieApi_Log(2360, L"request failed with status %d (%s:%hu)", code, host, port);
+        MyApi_Log(2360, L"request failed with status %d (%s:%hu)", code, host, port);
         break;
     }
 

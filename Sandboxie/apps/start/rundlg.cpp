@@ -327,8 +327,8 @@ void PrepareRunAsAdmin(HWND hwnd, const WCHAR *BoxName, BOOLEAN JustAdmin)
     if (BoxName) {
 
         if ((BoxName == (WCHAR *)-1) ||
-                SbieApi_QueryConfBool(BoxName, L"UseSecurityMode", FALSE) ||
-                SbieApi_QueryConfBool(BoxName, L"DropAdminRights", FALSE)) {
+                MyApi_QueryConfBool(BoxName, L"UseSecurityMode", FALSE) ||
+                MyApi_QueryConfBool(BoxName, L"DropAdminRights", FALSE)) {
 
             run_elevated_2 = FALSE;
             disable_button = TRUE;
@@ -336,7 +336,7 @@ void PrepareRunAsAdmin(HWND hwnd, const WCHAR *BoxName, BOOLEAN JustAdmin)
 
     } else {
 
-        ULONG64 ProcessFlags = SbieApi_QueryProcessInfo(0, 0);
+        ULONG64 ProcessFlags = MyApi_QueryProcessInfo(0, 0);
         if (ProcessFlags & SBIE_FLAG_DROP_RIGHTS) {
 
             run_elevated_2 = FALSE;
@@ -563,9 +563,9 @@ INT_PTR RunDialogProc(
             // set window title to include box name, unless BoxNameTitle=y
             //
 
-            if (! SbieApi_QueryConfBool(NULL, L"BoxNameTitle", FALSE)) {
+            if (! MyApi_QueryConfBool(NULL, L"BoxNameTitle", FALSE)) {
 
-                SbieApi_QueryProcess(NULL, boxname, NULL, NULL, NULL);
+                MyApi_QueryProcess(NULL, boxname, NULL, NULL, NULL);
                 displayName = GetBoxDisplayName(boxname,
                     boxdisplay, ARRAYSIZE(boxdisplay), FALSE);
 

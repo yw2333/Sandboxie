@@ -3545,7 +3545,7 @@ void CBoxPage::UserAccounts_OnOK(CBox &box)
     box.GetSetUserAccounts(TRUE, users);
 
     if ((! UserAccounts_restricted) && (STATUS_ACCOUNT_RESTRICTION ==
-                            SbieApi_IsBoxEnabled(box.GetName()))) {
+                            MyApi_IsBoxEnabled(box.GetName()))) {
 
         UserAccounts_restricted = true;
         CMyApp::MsgBox(GetParent(), MSG_5107, MB_OK);

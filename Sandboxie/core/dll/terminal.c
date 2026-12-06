@@ -270,7 +270,7 @@ _FX void *Terminal_Alloc(ULONG len)
 
     ULONG64 *p_tzuk = LocalAlloc(LMEM_FIXED, sizeof(ULONG64) + len);
     if (! p_tzuk) {
-        SbieApi_Log(2305, NULL);
+        MyApi_Log(2305, NULL);
         ExitProcess(-1);
     }
     *p_tzuk = tzuk;
@@ -771,7 +771,7 @@ _FX BOOLEAN Terminal_Init_WinSta(HMODULE module)
 _FX BOOL Terminal_WTSQueryUserToken(ULONG SessionId, HANDLE *pToken)
 {
     if (Dll_SbieTrace) {
-        SbieApi_MonitorPut2(MONITOR_OTHER | MONITOR_TRACE, L"WTSQueryUserToken", FALSE);
+        MyApi_MonitorPut2(MONITOR_OTHER | MONITOR_TRACE, L"WTSQueryUserToken", FALSE);
     }
 
     // WTSQueryUserToken needs SE_TCB_NAME privilege and some IPC paths
@@ -819,17 +819,17 @@ _FX BOOL Terminal_WTSQueryUserToken(ULONG SessionId, HANDLE *pToken)
     *pToken = NULL;
 
     ULONG pid_count = 0;
-    SbieApi_EnumProcessEx(NULL, FALSE, -1, NULL, &pid_count); // query count
+    MyApi_EnumProcessEx(NULL, FALSE, -1, NULL, &pid_count); // query count
     pid_count += 128;
 
     pids = Dll_AllocTemp(sizeof(ULONG) * pid_count);
-    SbieApi_EnumProcessEx(NULL, FALSE, -1, pids, &pid_count); // query pids
+    MyApi_EnumProcessEx(NULL, FALSE, -1, pids, &pid_count); // query pids
 
     for (i = 0; i < pid_count; ++i) {
 
         WCHAR image[128];
         HANDLE pids_i = (HANDLE) (ULONG_PTR) pids[i];
-        SbieApi_QueryProcess(pids_i, NULL, image, NULL, NULL);
+        MyApi_QueryProcess(pids_i, NULL, image, NULL, NULL);
         if (_wcsicmp(image, Ipc_SandboxieRpcSs) == 0) {
 
             HANDLE process = OpenProcess(

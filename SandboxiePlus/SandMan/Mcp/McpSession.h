@@ -179,7 +179,7 @@ public:
 	// bridge, which is one process per client launch, so the useful identity is
 	// its parent - but the parent is only trusted when the peer is verifiably
 	// our bridge, compared by full path against our own install directory. A
-	// process that merely calls itself SbieMcp.exe does not get to nominate
+	// process that merely calls itself MyMcp.exe does not get to nominate
 	// what it is a child of.
 	static QString	ResolveIdentity(quint32 PeerPid);
 

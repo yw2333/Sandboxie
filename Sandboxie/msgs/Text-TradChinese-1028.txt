@@ -423,7 +423,7 @@ SBIE2180 LowLevel.dll 錯誤 %2
 .
 
 2181;pop;inf;01
-SBIE2181 LowLevel.dll 攔截程序無法將 SbieDll.dll 載入目標處理程序。
+SBIE2181 LowLevel.dll 攔截程序無法將 MyDll.dll 載入目標處理程序。
 .
 
 2189;pop;inf;01
@@ -3488,7 +3488,7 @@ BT 種子(Torrent)客戶端
 #----------------------------------------------------------------------------
 
 6001;txt;01
-Sandboxie Classic 的經典檢視(SbieCtrl.exe)
+Sandboxie Classic 的經典檢視(MyCtrl.exe)
 具有非常有限的資源監視和事件追蹤功能。
 
 為了實現最佳的故障排除效果，強烈建議安裝

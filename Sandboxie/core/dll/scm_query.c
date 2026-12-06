@@ -476,7 +476,7 @@ _FX void *Scm_QueryBoxedServiceByName(
         WCHAR *ptr, *ptr2;
 
         pid = *(ULONG *)u.info.Data;
-        status = SbieApi_QueryProcess(
+        status = MyApi_QueryProcess(
             (HANDLE)(ULONG_PTR)pid, boxname, imagename, NULL, &session_id);
 
         if (NT_SUCCESS(status) &&
@@ -520,7 +520,7 @@ _FX void *Scm_QueryBoxedServiceByName(
                 //
                 // special cases for unsadboxed system services running
                 // as sandboxed services, where the sandboxed process
-                // name is SandboxieXxx.exe and does not match the
+                // name is MyXxx.exe and does not match the
                 // service image name as specified in the registry
                 //
 

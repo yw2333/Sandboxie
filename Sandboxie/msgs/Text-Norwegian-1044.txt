@@ -423,7 +423,7 @@ SBIE2180 LowLevel.dll feil %2
 .
 
 2181;pop;inf;01
-SBIE2181 LowLevel.dll detour klarte ikke å laste SbieDll.dll til målprosess.
+SBIE2181 LowLevel.dll detour klarte ikke å laste MyDll.dll til målprosess.
 .
 
 # %2 = Mozilla Firefox
@@ -3748,7 +3748,7 @@ Flytt &til
 #----------------------------------------------------------------------------
 
 6001;txt;01
-Den klassiske Sandboxie UI (SbieCtrl.exe) har svært begrenset
+Den klassiske Sandboxie UI (MyCtrl.exe) har svært begrenset
 ressursovervåking og hendelsessporing.
 
 For optimal feilsøking er det svært tilrådelig 

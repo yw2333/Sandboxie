@@ -3465,7 +3465,7 @@ Verplaa&tsen naar
 #----------------------------------------------------------------------------
 
 6001;txt;01
-De klassieke Sandboxie UI (SbieCtrl.exe) heeft beperkte
+De klassieke Sandboxie UI (MyCtrl.exe) heeft beperkte
 mogelijkheden voor bronmonitoring en gebeurtenistracering.
 
 Voor optimale probleemoplossing is het sterk aanbevolen
